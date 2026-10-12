@@ -80,6 +80,8 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
   // ---------- Download page ----------
   'download.title': 'osu!mania 4K Tournament Pack Downloads',
   'download.subtitle': 'Grouped by real key pattern, covering every map in the recorded tournaments',
+  'download.typeGuide': 'Pattern type guide',
+  'download.typeGuideHint': 'Parts are grouped by real pattern type — open this to see what each code means',
   'download.back': '← Back to ladder',
   'download.csvIntro': 'You can also download a CSV and use 凛澪’s downloader.',
   'download.csvHint': 'One CSV per pattern includes all parts. The downloader must support this format. Maps without valid IDs may be unavailable from mirrors; NSV and local edits can differ from online originals.',

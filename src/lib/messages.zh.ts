@@ -79,6 +79,8 @@ export const messagesZh = {
   // ---------- Download page ----------
   'download.title': 'osu!mania 4K 比赛合包下载',
   'download.subtitle': '按真实键型分类，包含所有已收录比赛的对应谱面',
+  'download.typeGuide': '键型说明',
+  'download.typeGuideHint': '每个分包按真实键型分类，点开查看各键型含义',
   'download.back': '← 返回天梯榜',
   'download.csvIntro': '也可以下载csv，然后通过凛澪的下载器进行下载',
   'download.csvHint': '每个键型一份 CSV，包含所有分包。下载器需支持此格式；无有效 ID 的谱面可能无法从镜像下载，NSV 和本地修改版也可能与镜像原图不同。',

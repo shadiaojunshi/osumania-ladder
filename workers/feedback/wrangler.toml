@@ -30,9 +30,12 @@ tag = "v1"
 new_sqlite_classes = ["QuotaCoordinator"]
 
 [vars]
-# ⚠️ 总开关，**默认关闭**。方案第 9 节第 1 步的前置条件（额度逐项实测、
-# 静态路由不触发 Functions、建议桶建好、协调器就位）全部完成后再改成 "true"。
-FEEDBACK_WRITES_ENABLED = "false"
+# ⚠️ 总开关。方案第 9 节第 1 步的前置条件（额度逐项实测、静态路由不触发 Functions、
+# 建议桶建好、协调器就位）全部完成后才改成 "true"。
+# 2026-09-24 开闸：桶/DO/两条 secret/Turnstile widget/Pages 变量与绑定都已就位，
+# 前一个版本 91b45e64-9b2b-4b10-b1ac-2edd08b8f0b7（关闸态）可作回滚目标。
+# 紧急关闭：把这里改回 "false" 再 `wrangler deploy`，不重建 Pages、不碰比赛数据。
+FEEDBACK_WRITES_ENABLED = "true"
 
 # siteverify 要核对的 hostname 与允许的 Origin（精确匹配，逗号分隔）。
 TURNSTILE_HOSTNAME = "osumania-ladder.pages.dev"

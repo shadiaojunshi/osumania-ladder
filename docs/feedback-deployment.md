@@ -38,6 +38,30 @@ Pages 原有登录、GitHub、KV 绑定继续使用。公开 Worker 不得绑定
 下面每一步都写清了"点什么、期望看到什么"。**顺序不能换**：桶没建好 `wrangler deploy` 会直接失败；
 总开关开在验收之前，等于把没验过的入口放给公网。
 
+### 本次部署的实际值（2026-09-24，事后核对 / 恢复时用）
+
+| 项 | 值 |
+| --- | --- |
+| 反馈 Worker | `osumania-ladder-feedback` → `https://osumania-ladder-feedback.dongmingxin20060909.workers.dev` |
+| Pages 项目 / 生产域名 | `osumania-ladder` / `osumania-ladder.pages.dev`（已连仓库，push 会触发构建） |
+| 建议正文桶 | `osumania-ladder-suggestions`（Worker 的 `SUGGESTIONS` + Pages 的 `SUGGESTIONS`） |
+| 审核状态桶 | `osumania-ladder-suggestion-reviews`（**只给 Pages** 的 `SUGGESTION_REVIEWS`） |
+| 已有的其它绑定 | Pages: `R2_BUCKET`（maps 桶）、`LADDER_KV` —— 加新绑定时**别弄丢这两个** |
+
+版本记录（回滚用）：
+
+| 版本 ID | 状态 | 说明 |
+| --- | --- | --- |
+| `91b45e64-9b2b-4b10-b1ac-2edd08b8f0b7` | **关闸态** | 加 `IP_HASH_SALT` 时产生；要回到"能浏览不能提交"就 `wrangler rollback 91b45e64…` |
+| `fc87cf6d-0de3-4b6b-87a9-aad3dd5bb222` | **开闸态（当前）** | 2026-09-24 17:39 把 `FEEDBACK_WRITES_ENABLED` 改为 `"true"` 后部署 |
+
+⚠️ `wrangler.toml` 里这次改动**是否已提交进仓库**要确认：若仓库里仍是 `"false"`，那么将来任何人
+从干净检出跑一次 `wrangler deploy`，**会把闸悄悄关回去**（部署以本地 `wrangler.toml` 为准）。
+
+只读核对方式（不用翻面板）：`wrangler whoami` 拿账号 id，再
+`GET /accounts/{id}/pages/projects/osumania-ladder`，看 `deployment_configs.production` 下的
+`env_vars` 与 **`r2_buckets`（是 object，不是数组：`{ R2_BUCKET: { name } }`）**。
+
 ### 0. 前置确认（免费套餐够用）
 
 - R2 已启用（本站已有 maps / packs 桶，说明早就开了）。
@@ -47,15 +71,44 @@ Pages 原有登录、GitHub、KV 绑定继续使用。公开 Worker 不得绑定
   本站反馈预算（300 接纳/天、2000 验证/天）远低于这些上限。
 - ⚠️ 2026-01-07 起 SQLite DO 存储超出免费额度开始计费；这不是"永远不花钱"的保证。
 
-### 1. 建正文桶
+### 1. 建两个桶（正文 + 审核状态）
 
-面板 **R2 → Create bucket** → 名称 `osumania-ladder-suggestions` → 创建后**不要**开 Public access、
-**不要**绑自定义域。（等价命令：`npx wrangler r2 bucket create osumania-ladder-suggestions`）
+面板 **R2 → Create bucket** 建**两个**，都**不要**开 Public access、**不要**绑自定义域：
 
-### 2. 建 Turnstile 站点
+| 桶名 | 绑定给谁 | 装什么 |
+| --- | --- | --- |
+| `osumania-ladder-suggestions` | Worker 的 `SUGGESTIONS` **和** Pages 的 `SUGGESTIONS` | 建议正文 `suggest/items/YYYY/MM/DD/<uuid>.json` |
+| `osumania-ladder-suggestion-reviews` | **只给 Pages** 的 `SUGGESTION_REVIEWS` | 审核状态 + 批次记录；**绝不给公开 Worker** |
 
-面板 **Turnstile → Add site** → Hostname 填 `osumania-ladder.pages.dev` → Widget 模式选 Managed。
-建完拿两个值：**Site Key**（公开，进前端）和 **Secret Key**（服务端，只进 Worker secret）。
+等价命令：
+
+```bash
+npx wrangler r2 bucket create osumania-ladder-suggestions
+npx wrangler r2 bucket create osumania-ladder-suggestion-reviews
+```
+
+⚠️ 第二个桶容易漏。漏了不会影响"提交"（那是 Worker 写正文桶），但第 6 步里后台「反馈审核」
+会**直接 503「反馈存储尚未配置」** —— `functions/api/_lib/suggestions.ts` 是 fail-closed 的
+（缺任一绑定就整体拒绝，而不是"能看不能改"）。
+
+### 2. 建 Turnstile widget
+
+面板 **Turnstile**（左栏 Application security 下）→ **右上角 `Add widget manually`**
+（⚠️ **别点**蓝色的 `Set up with Spin`：那是让 AI 代管的流程，会自己挑嵌入位置、还可能迁移账号里
+已有的 reCAPTCHA/hCaptcha，对我们这种"只要两个 key"的场景是多余的绕路）→ 按下面填：
+
+| 字段 | 填什么 |
+| --- | --- |
+| Widget name | `osumania-ladder-feedback`（随便起，方便日后辨认） |
+| Hostnames | `osumania-ladder.pages.dev`（**精确匹配**；以后绑了自定义域要回来补上） |
+| Widget Mode | **Managed**（默认，推荐） |
+| Pre-clearance | 保持**关闭** |
+
+创建后**立刻**复制两个值（**Secret Key 只在创建时显示一次**，丢了只能 rotate 出新的一对）：
+
+- **Site Key** —— 公开，第 5 步进前端构建变量 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- **Secret Key** —— 服务端，第 3 步 `wrangler secret put TURNSTILE_SECRET`
+
 **不需要**在面板配 action —— action 由前端 widget 渲染时指定（`feedback_submit`，见
 `TurnstileChallenge.tsx`），服务端按 siteverify 回值核对（`policy.ts` 的 `TURNSTILE_ACTION`）。
 
@@ -63,7 +116,7 @@ Pages 原有登录、GitHub、KV 绑定继续使用。公开 Worker 不得绑定
 
 ```bash
 cd workers/feedback
-npx wrangler login                          # 浏览器 OAuth；首次会让账号选一个 *.workers.dev 子域
+npx wrangler login                          # 浏览器 OAuth
 npx wrangler secret put TURNSTILE_SECRET    # 粘贴第 2 步的 Secret Key
 npx wrangler secret put IP_HASH_SALT        # 独立随机串，别复用别的盐
 npx wrangler deploy
@@ -71,8 +124,41 @@ npx wrangler deploy
 
 生成盐（本机）：`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
+三个会遇到的交互提示（2026-09-24 复核：本机**从未装过 wrangler、也从未登录**，所以都会出现）：
+
+1. 第一次 `npx wrangler …` 会问 `Need to install the following packages: wrangler@x.y.z  Ok to proceed? (y)` → 输 `y`。
+   这不是装到项目里，只是 npx 的临时缓存，不用改 `package.json`。
+2. `wrangler login` 会弹浏览器 → 点 **Allow**。终端出现 `Successfully logged in` 才算完。
+   ⚠️ 如果账号**从没建过 workers.dev 子域**，会先让你**注册一个子域**（取个名字）。**这个子域决定最终 URL**，
+   记下来 —— 第 5 步的 `NEXT_PUBLIC_FEEDBACK_ENDPOINT` 就靠它。
+3. `secret put` 会提示 `Enter a secret value:` → **粘贴后回车**（屏幕上不显示任何字符，正常）。
+   两条都要做：`TURNSTILE_SECRET`（第 2 步的 Secret Key）与 `IP_HASH_SALT`（上面生成的随机串）。
+
 部署完会打印 `https://osumania-ladder-feedback.<你的子域>.workers.dev`。此时
 `FEEDBACK_WRITES_ENABLED` 在 `wrangler.toml` 里仍是 `"false"` —— **先别动它**。
+
+常见失败对照：
+
+| 报错 | 原因 / 处理 |
+| --- | --- |
+| `bucket not found` / `The bucket ... does not exist` | 桶名与 `wrangler.toml` 不一致 → 回第 1 步确认桶名，或按实际桶名改 `wrangler.toml` |
+| `You are not logged in` | `wrangler login` 没走完（浏览器那步没点 Allow） |
+| `A Durable Object namespace ... requires ...` | 套餐/账号未启用 DO → 回第 0 步核对 |
+| 其它 | 原样把报错贴出来再查，别自己改 `wrangler.toml` 里的绑定 |
+
+**⚠️ Windows 终端多行粘贴会把换行吞掉**（2026-09-24 站长实测）：把 `secret put` 那几行一起粘进 cmd，
+会得到 `npx wrangler secret put TURNSTILE_SECRETnpx wrangler secret put …` 这样一条乱命令，
+报 `Unknown arguments: wrangler, secret, put, …`。**一次只粘一行**，或用下面的面板方式绕开。
+（顺带：退出时那句 `Assertion failed: !(handle->flags & UV_HANDLE_CLOSING) win\async.c` 是 Node 在 Windows
+上的已知退出噪音，无害、与命令本身无关。）
+
+**不想在终端里粘密钥就用面板**（推荐给不常开终端的人）：
+
+1. 先只跑 `npx wrangler deploy` 把 Worker 建出来（这条没有任何交互）；
+2. 面板 **Workers & Pages → `osumania-ladder-feedback` → Settings → Variables and Secrets → Add**
+   → 类型选 **Secret** → 分别加 `TURNSTILE_SECRET`（第 2 步的 Secret Key）与 `IP_HASH_SALT`（随机盐）。
+
+面板加的 Secret 之后每次 `wrangler deploy` 都会保留 —— `wrangler.toml` 里没有这两项，不会被覆盖。
 
 ### 4. 验证 Worker 活着、且确实关着
 
@@ -85,31 +171,96 @@ curl -i -X POST https://osumania-ladder-feedback.<你的子域>.workers.dev/v1/s
 这条同时证明了路由通、配置读得到、闸是关的。返回 404 = URL 写错；返回 500/1101 = 跑
 `npx wrangler tail` 看日志（日志里**不会**有 IP 或 ipHash，只有 clientRequestId）。
 
-### 5. Pages 加两个构建期变量并重建
+**不开终端也能做这一步**（2026-09-24 站长实测可用）：浏览器地址栏直接打开
 
-面板 **Workers & Pages → 该项目 → Settings → Variables and Secrets**，在 **Production** 加：
+```
+https://osumania-ladder-feedback.<你的子域>.workers.dev/v1/suggestions
+```
+
+看到 `{"ok":false,"code":"DISABLED","errors":[]}` = 通过。这一步**顺便还验了"这个域名在你这边可达"** ——
+比 curl 更贴近玩家真实情况（浏览器就是玩家用的东西）。
+
+**第 3 步的密钥到底配上没有，用这条核对**（只列名字，不显示值，随时可跑）：
+
+```bash
+cd workers/feedback && npx wrangler secret list
+```
+
+期望列出 `TURNSTILE_SECRET` 与 `IP_HASH_SALT` 两条；返回 `[]` 就说明一条都没配上
+（`secret put` 的交互没走完时最容易这样 —— 命令报过错就等于没配）。
+⚠️ `secret list` 为空时 Worker 依然会回 `503 DISABLED`，**所以第 4 步通过并不代表密钥配好了**。
+
+### 5. Pages 侧配置（两个构建期变量 + 两个 R2 绑定）并重建
+
+**5a. 构建期变量** —— 面板 **Workers & Pages → 该项目 → Settings → Variables and Secrets**，
+在 **Production** 加：
 
 | 变量 | 值 |
 | --- | --- |
 | `NEXT_PUBLIC_FEEDBACK_ENDPOINT` | `https://osumania-ladder-feedback.<你的子域>.workers.dev/v1/suggestions` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | 第 2 步的 Site Key |
 
-然后 **Deployments → 最新一次 → Retry deployment**。`NEXT_PUBLIC_*` 是构建时内联的，只存变量不重建不生效。
+**5b. R2 绑定**（页面读取靠 `NEXT_PUBLIC_*`，后台「反馈审核」靠绑定）—— 同一页
+**Settings → Bindings**（旧界面在 **Functions → R2 bucket bindings**）加两条：
+
+| Variable name | R2 bucket |
+| --- | --- |
+| `SUGGESTIONS` | `osumania-ladder-suggestions` |
+| `SUGGESTION_REVIEWS` | `osumania-ladder-suggestion-reviews` |
+
+⚠️ 这两个绑定是给 **Pages Functions** 的，**不要**加到 Worker 上 —— 公开写入口能读审核状态
+就等于把"谁审了哪条"暴露给公网。
+
+**5c. 这一步最容易踩的两个坑（2026-09-24 实测都踩了）**
+
+| 现象 | 原因 |
+| --- | --- |
+| 重建后 `/feedback` 的 HTML 里**仍然**有"反馈提交暂未开放" | 判据是 `!endpoint \|\| !siteKey`，**两个 `NEXT_PUBLIC_*` 缺任何一个都会命中**。只加了 `NEXT_PUBLIC_FEEDBACK_ENDPOINT`、漏了 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` 时就是"端点内联成功了、页面仍然降级"。 |
+| 后台审核报 **500**，而不是那句友好的 503「反馈存储尚未配置」 | 把桶名填成了**普通环境变量**而不是 **R2 绑定**：`env.SUGGESTION_REVIEWS` 会拿到一个**非空字符串**，骗过 `functions/api/_lib/suggestions.ts` 的 fail-closed 检查（`!env.SUGGESTIONS \|\| !env.SUGGESTION_REVIEWS`），然后在 `.get()` 上炸成 500。**桶必须加在 Bindings 那一栏，不是 Variables 那一栏。** |
+
+自查方式（都不需要登录后台）：
+
+- **构建期变量**：打开 `https://osumania-ladder.pages.dev/feedback`，页面里不再出现"反馈提交暂未开放"；
+  或用 `curl -s <站点>/feedback` 搜这句话，应为 0 次。
+  进阶（能确认"值真的进了产物"）：页面引用的 JS chunk 里能搜到 worker 端点域名与 `0x4AAA…` 形态的 Site Key。
+- **R2 绑定**：Pages 项目 **Settings → Bindings**，应看到已有的 `R2_BUCKET` 旁边多出
+  `SUGGESTIONS` 与 `SUGGESTION_REVIEWS` 两条；`SUGGESTION_REVIEWS` 在 **Variables** 那一栏里
+  **不应该**再出现（同名变量会被当成字符串）。
+
+然后 **Deployments → 最新一次 → Retry deployment**：`NEXT_PUBLIC_*` 是构建时内联的，
+**绑定的改动也要新一次部署才生效**，所以 5a/5b 一起改完再 Retry 一次即可。
 
 验证：`curl -s https://osumania-ladder.pages.dev/feedback | grep -c 反馈提交暂未开放` 应为 **0**。
 
-### 6. 验收（开总开关之前）
+### 6. 验收（**先做完第 7 步再回来做这一步**）
+
+⚠️ **顺序更正（2026-09-24）**：本节原先的标题是"验收（开总开关之前）"，但下面的条目要求**真的提交成功**，
+而闸关着时每次提交都会拿到 `503 DISABLED`（`src/index.ts` 在 Turnstile 之前就返回）——
+**这两件事不可能同时成立**。正确顺序是：**第 7 步开闸 → 本节验收 → 有问题再关回去**。
 
 - 匿名打开 `/feedback`，选一张谱，填一条，走完验证提交 → 看到"已收到，等待审核。收据编号：…"。
 - 不刷新再点一次 → 应返回**同一张收据**，不产生第二条。
 - 刷新 → 草稿还在；换隐身窗口 → 同 IP 当天第 10 条之后应被限流。
 - 后台"反馈审核"能看到这条；采纳到暂存、忽略各试一次；"保存全部"确认只产生一个数据 commit。
-- 把 Worker 写入改回 `false` 重新 deploy → 页面仍能浏览填写，提交提示"反馈提交暂未开放"。
+- 最后把 Worker 写入改回 `false` 重新 deploy → 页面仍能浏览填写，提交提示"反馈提交暂未开放"
+  （这条是"紧急刹车还灵不灵"的验证，验完记得再打开）。
 
 ### 7. 开闸
 
 把 `workers/feedback/wrangler.toml` 的 `FEEDBACK_WRITES_ENABLED` 改成 `"true"` → `npx wrangler deploy`。
 **这一步不重建 Pages、不碰比赛数据。** 紧急关闭就是把它改回 `"false"` 再 deploy 一次。
+
+开闸之后**立刻回第 6 步验收** —— 验收通不过就把开关关回去，不要让它带着问题上线。
+
+**怎么确认闸真的开了**（2026-09-24 实测）：浏览器打开
+`https://osumania-ladder-feedback.<你的子域>.workers.dev/v1/suggestions`
+
+- 开闸**前**：`503` + `{"ok":false,"code":"DISABLED"}`
+- 开闸**后**：`400` + `{"ok":false,"code":"BAD_REQUEST"}`（GET 不是允许的方法）
+
+从 `503 DISABLED` 变成 `400 BAD_REQUEST` 就是证据。而且这一条同时证明了**配置完整** ——
+`src/index.ts` 在闸门那一步同时检查 `writesEnabled` 与 `readConfig`（缺 `TURNSTILE_SECRET` / `IP_HASH_SALT` /
+`TURNSTILE_HOSTNAME` / `ALLOWED_ORIGINS` / `QUOTA` 任意一项都会继续回 503）。
 
 ### 已知偏差：v1 走 workers.dev
 

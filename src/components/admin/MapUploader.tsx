@@ -1775,11 +1775,11 @@ function MapUploadCell({
   const [autoError, setAutoError] = useState<string | null>(null)
   const [reuploading, setReuploading] = useState(false)
 
-  // 重传完成后(uploadStatus 变 success 且不再 uploading)自动收回到 ✓ 状态。
-  // 这是纯派生:条件成立时它就该是 false,渲染期直接调整即可(React 官方的
-  // "adjusting state when a prop changes"),不必走 effect —— 放 effect 里反而多一次级联渲染。
-  if (reuploading && uploadStatus === 'success' && !isUploading) {
-    setReuploading(false)
+  // 只有本次上传结束才收起，旧 success 不能取消刚打开的下一次重传。
+  const [wasUploading, setWasUploading] = useState(isUploading)
+  if (wasUploading !== isUploading) {
+    setWasUploading(isUploading)
+    if (wasUploading && !isUploading && uploadStatus === 'success') setReuploading(false)
   }
 
   const inputId = `osz-${roundId}-${slot}-${isNsv ? 'nsv' : 'main'}`

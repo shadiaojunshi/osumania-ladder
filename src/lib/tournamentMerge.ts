@@ -268,6 +268,15 @@ function mergeRounds(base: Round[], mine: Round[], theirs: Round[], ctx: Ctx): R
   // 服务器独有的轮次(别处新增的)要带上,否则你这次保存会把它抹掉。
   for (const theirsRound of theirs) {
     if (claimed.has(theirsRound)) continue
+    const nth = (theirsGroups.get(theirsRound.id) ?? []).indexOf(theirsRound)
+    const baseRound = baseGroups.get(theirsRound.id)?.[nth]
+    if (baseRound) {
+      if (!eq(baseRound, theirsRound)) {
+        ctx.conflicts.push({ path: roundLabel(theirsRound), roundId: theirsRound.id,
+          field: '(整轮)', base: baseRound, mine: undefined, theirs: theirsRound })
+      }
+      continue
+    }
     result.push(structuredClone(theirsRound))
     ctx.followed.push({ path: roundLabel(theirsRound), value: '(服务器新增的轮次)' })
   }
@@ -276,8 +285,13 @@ function mergeRounds(base: Round[], mine: Round[], theirs: Round[], ctx: Ctx): R
 
 function mergeRound(base: Round | undefined, mine: Round, theirs: Round, ctx: Ctx): Round {
   const merged = structuredClone(mine)
-  // 你新加的轮次没有基准可比 —— 原样保留。
-  if (!base) return merged
+  if (!base) {
+    if (!eq(mine, theirs)) {
+      ctx.conflicts.push({ path: roundLabel(mine), roundId: mine.id,
+        field: '(整轮)', base: undefined, mine, theirs })
+    }
+    return merged
+  }
 
   const mergedRaw = merged as unknown as Record<string, unknown>
   const loc = { roundId: mine.id, roundLabel: roundLabel(mine) }
@@ -373,6 +387,16 @@ function mergeMaps(base: BeatmapMeta[], mine: BeatmapMeta[], theirs: BeatmapMeta
 
   for (const theirsMap of theirs) {
     if (claimed.has(theirsMap)) continue
+    const nth = (theirsGroups.get(theirsMap.slot) ?? []).indexOf(theirsMap)
+    const baseMap = baseGroups.get(theirsMap.slot)?.[nth]
+    if (baseMap) {
+      if (!eq(baseMap, theirsMap)) {
+        ctx.conflicts.push({ path: locPath({ ...loc, slot: theirsMap.slot, field: '(整槽)' }),
+          roundId: loc.roundId ?? '', slot: theirsMap.slot, field: '(整槽)',
+          base: baseMap, mine: undefined, theirs: theirsMap })
+      }
+      continue
+    }
     result.push(structuredClone(theirsMap))
     ctx.followed.push({ path: locPath({ ...loc, slot: theirsMap.slot, field: '' }), value: '(服务器新增的谱面)' })
   }
@@ -381,7 +405,14 @@ function mergeMaps(base: BeatmapMeta[], mine: BeatmapMeta[], theirs: BeatmapMeta
 
 function mergeMap(base: BeatmapMeta | undefined, mine: BeatmapMeta, theirs: BeatmapMeta, loc: Omit<Loc, 'field'>, ctx: Ctx): BeatmapMeta {
   const merged = structuredClone(mine)
-  if (!base) return merged
+  if (!base) {
+    if (!eq(mine, theirs)) {
+      ctx.conflicts.push({ path: locPath({ ...loc, slot: mine.slot, field: '(整槽)' }),
+        roundId: loc.roundId ?? '', slot: mine.slot, field: '(整槽)',
+        base: undefined, mine, theirs })
+    }
+    return merged
+  }
   mergeFieldSet(
     merged as unknown as Record<string, unknown>,
     base as unknown as Record<string, unknown>,

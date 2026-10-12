@@ -394,3 +394,51 @@ function sampleFor(key) {
   }
   return samples[key]
 }
+
+for (const kind of ['round', 'slot']) {
+  const remove = t => { if (kind === 'round') t.rounds.splice(1, 1); else t.rounds[0].maps.splice(1, 1) }
+  const change = t => { if (kind === 'round') t.rounds[1].name = 'remote edit'; else t.rounds[0].maps[1].name = 'remote edit' }
+  const add = (t, name) => {
+    if (kind === 'round') t.rounds.push({ ...structuredClone(t.rounds[1]), id: 'new-round', name })
+    else t.rounds[0].maps.push({ ...t.rounds[0].maps[1], slot: 'NEW1', name })
+  }
+  test(kind + ': different concurrent additions require manual conflict resolution', () => {
+    const base = baseTournament(), mine = structuredClone(base), theirs = structuredClone(base)
+    add(mine, 'mine'); add(theirs, 'theirs')
+    const out = planConflictRecovery(base, mine, theirs, 'latest')
+    assert.equal(out.action, 'manual')
+    assert.equal(out.conflicts.length, 1)
+    assert.equal(out.conflicts[0].base, undefined)
+  })
+  test(kind + ': identical concurrent additions merge once', () => {
+    const base = baseTournament(), mine = structuredClone(base), theirs = structuredClone(base)
+    add(mine, 'same'); add(theirs, 'same')
+    const out = planConflictRecovery(base, mine, theirs, 'latest')
+    assert.equal(out.action, 'retry')
+    assert.deepEqual(out.tournament, mine)
+  })
+  test(kind + ': local deletion survives an unrelated remote edit', () => {
+    const base = baseTournament(), mine = structuredClone(base), theirs = structuredClone(base)
+    remove(mine); theirs.name = 'remote edit'
+    const out = planConflictRecovery(base, mine, theirs, 'latest')
+    assert.equal(out.action, 'retry')
+    assert.deepEqual(out.tournament.rounds, mine.rounds)
+    assert.equal(out.tournament.name, 'remote edit')
+    assert.equal(out.followed.length, 1)
+  })
+  test(kind + ': local deletion conflicts with a remote change to that entry', () => {
+    const base = baseTournament(), mine = structuredClone(base), theirs = structuredClone(base)
+    remove(mine); change(theirs)
+    const out = planConflictRecovery(base, mine, theirs, 'latest')
+    assert.equal(out.action, 'manual')
+    assert.equal(out.conflicts.length, 1)
+    assert.equal(out.conflicts[0].mine, undefined)
+  })
+  test(kind + ': deletion on both sides is retained', () => {
+    const base = baseTournament(), mine = structuredClone(base), theirs = structuredClone(base)
+    remove(mine); remove(theirs)
+    const out = planConflictRecovery(base, mine, theirs, 'latest')
+    assert.equal(out.action, 'retry')
+    assert.deepEqual(out.tournament, mine)
+  })
+}

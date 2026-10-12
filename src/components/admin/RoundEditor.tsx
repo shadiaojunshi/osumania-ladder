@@ -80,11 +80,13 @@ export function RoundEditor({ round, index, onChange, onRemove, getMapHistory, s
 
   const addMap = (category: MapCategory, slotPrefix?: string) => {
     const prefix = slotPrefix || category
-    const existingCount = round._maps.filter((m) => m.slot.startsWith(prefix)).length
-    const slotNum = existingCount + 1
+    const usedSlots = new Set(round._maps.map((m) => m.slot))
+    let slotNum = 1
+    const slotFor = (n: number) => prefix === 'TB' && n === 1 ? 'TB' : `${prefix}${n}`
+    while (usedSlots.has(slotFor(slotNum)) || (prefix === 'TB' && slotNum === 1 && usedSlots.has('TB1'))) slotNum++
     // TB 习惯上单张就叫 TB,只在出现第二张时才编号 TB2/TB3...。
     // 跟 generate-pack.js 的 TB1→TB 显示规则保持一致。
-    const slot = prefix === 'TB' && slotNum === 1 ? 'TB' : `${prefix}${slotNum}`
+    const slot = slotFor(slotNum)
     // 新谱面默认挂该大类的 Pending 键型(PDEX 表示特殊),而不是 SS/HB1/RE ——
     // 默认成具体键型会让"忘了改"的图看起来像已分类,是历史误标的根源。
     const realType = defaultRealTypeFor(category)

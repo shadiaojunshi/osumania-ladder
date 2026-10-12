@@ -9,6 +9,7 @@ import { useT, type MessageKey } from '@/lib/i18n'
 import { useMapHistory } from '@/hooks/useMapHistory'
 import { tournaments as allKnownTournaments } from '@/generated/tournaments'
 import { normalizeRealType } from '@/lib/realType'
+import { recalcDifficulty } from '@/lib/roundDifficulty'
 
 interface Props {
   onUpdate: (tournament: Tournament | null) => void
@@ -19,7 +20,10 @@ interface Props {
   // 当前编辑对象的编辑基准(读取时的 blob sha)。本地草稿会连它一起存,
   // 恢复旧草稿时用它当基准,绝不拿最新 SHA 去覆盖别人已保存的改动。
   baseSha?: string | null
-  onBaseShaChange?: (sha: string | null) => void
+  baseline?: Tournament | null
+  onRestoreBase?: (sha: string | null, baseline: Tournament | null) => void
+  // 保存期间的新输入重新应用到已保存版本后，仍属于未保存修改。
+  preserveDirty?: boolean
 }
 
 const EMPTY_TOURNAMENT: Tournament = {
@@ -33,7 +37,7 @@ const EMPTY_TOURNAMENT: Tournament = {
   customTypes: [],
 }
 
-const TOURNAMENT_DRAFT_VERSION = 2
+const TOURNAMENT_DRAFT_VERSION = 3
 type TournamentDraft = {
   version: number
   mode: 'create' | 'edit'
@@ -44,28 +48,30 @@ type TournamentDraft = {
   step: number
   // 写这份草稿时用到的编辑基准(null = 当时是新建)
   baseSha?: string | null
+  baseline?: Tournament | null
 }
 
-export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChange, baseSha = null, onBaseShaChange }: Props) {
+export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChange, baseSha = null, baseline = null, onRestoreBase, preserveDirty = false }: Props) {
   const t = useT()
   const [step, setStep] = useState(0)
   const [tournament, setTournament] = useState<Tournament>(EMPTY_TOURNAMENT)
   const [rounds, setRounds] = useState<RoundWithMeta[]>([])
   const [isDirty, setIsDirty] = useState(false)
   const checkedDraftKeys = useRef(new Set<string>())
-  const skipDraftCleanupSave = useRef(false)
-  // 用 ref 保存当前基准:草稿写入时读它,避免把 baseSha 塞进依赖导致 effect 反复重建
-  const baseShaRef = useRef<string | null>(baseSha)
-  // 回调也走 ref:恢复草稿时调用它不能触发这个 effect 重跑(否则刚恢复的内容会被重置掉)
-  const onBaseShaChangeRef = useRef(onBaseShaChange)
+  const initializedDraftKey = useRef<string | null>(null)
+  const initializedSaveSignal = useRef(saveSignal)
+  // 回调和重置策略走 ref，避免恢复基准时再次重置刚恢复的表单。
+  const onRestoreBaseRef = useRef(onRestoreBase)
+  const preserveDirtyRef = useRef(preserveDirty)
   // 同步这两个 ref 放到 effect 里,而不是渲染期直接赋值 —— 渲染期改 ref 在并发渲染下不安全
   // (react-hooks/refs 报的就是这个)。本 effect 声明在下面那个草稿 effect 之前,同一次提交里
   // 先执行,所以那边读到的必然是本轮最新值。两者只被事件处理器和后续 effect 读取,不参与渲染。
   useEffect(() => {
-    baseShaRef.current = baseSha
-    onBaseShaChangeRef.current = onBaseShaChange
+    onRestoreBaseRef.current = onRestoreBase
+    preserveDirtyRef.current = preserveDirty
   })
   const draftKey = `osumania-ladder:tournament-draft:v${TOURNAMENT_DRAFT_VERSION}:${initialData ? `edit:${initialData.id}` : 'create'}`
+  const legacyDraftKey = draftKey.replace(':v3:', ':v2:')
 
   // dirty 变化时向上通知(用于跨栏切换拦截)
   useEffect(() => {
@@ -80,6 +86,12 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
   const { getMapHistory } = useMapHistory(allKnownTournaments, initialData?.id || tournament.id || undefined)
 
   useEffect(() => {
+    const previousKey = initializedDraftKey.current
+    const createdNow = initializedDraftKey.current?.endsWith(':create') && !!initialData
+      && initializedSaveSignal.current !== saveSignal
+    const restore = initializedDraftKey.current !== draftKey && !createdNow
+    initializedDraftKey.current = draftKey
+    initializedSaveSignal.current = saveSignal
     const baseTournament = initialData || EMPTY_TOURNAMENT
     const baseRounds = initialData ? initialData.rounds.map(roundToMeta) : []
     const baseStep = initialData ? 1 : 0
@@ -89,17 +101,20 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
     setTournament(baseTournament)
     setRounds(baseRounds)
     setStep(baseStep)
-    setIsDirty(false)
+    setIsDirty(preserveDirtyRef.current)
+    // 同一表单的保存回写使用已重应用的输入；重新挂载仍需读取更新的本地草稿。
+    if (!restore || (preserveDirtyRef.current && previousKey !== null)) return
 
     // Drafts are deliberately scoped by mode and tournament ID. This keeps a
     // half-finished new tournament from replacing an edit draft (and vice versa).
     try {
-      const raw = window.localStorage.getItem(draftKey)
+      const storageKey = window.localStorage.getItem(draftKey) ? draftKey : legacyDraftKey
+      const raw = window.localStorage.getItem(storageKey)
       if (!raw) return
-      if (checkedDraftKeys.current.has(draftKey)) return
-      checkedDraftKeys.current.add(draftKey)
+      if (checkedDraftKeys.current.has(storageKey)) return
+      checkedDraftKeys.current.add(storageKey)
       const draft = JSON.parse(raw) as Partial<TournamentDraft>
-      const valid = draft.version === TOURNAMENT_DRAFT_VERSION
+      const valid = (draft.version === TOURNAMENT_DRAFT_VERSION || draft.version === 2)
         && draft.mode === (initialData ? 'edit' : 'create')
         && Array.isArray(draft.rounds)
         && !!draft.tournament
@@ -108,14 +123,17 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
       const savedAt = Number(draft.savedAt)
       const when = Number.isFinite(savedAt) ? new Date(savedAt).toLocaleString() : ''
       if (!window.confirm(t('form.draft.restore', { time: when }))) {
-        window.localStorage.removeItem(draftKey)
+        window.localStorage.removeItem(storageKey)
         return
       }
       // 草稿自带的编辑基准可能比刚读到的版本旧:保存时改用草稿自己的基准,
       // 让服务端把它判成冲突,而不是拿最新 SHA 静默覆盖别人的改动。
       const draftBase = typeof draft.baseSha === 'string' ? draft.baseSha : null
-      if (initialData && draftBase && draftBase !== baseShaRef.current) {
-        onBaseShaChangeRef.current?.(draftBase)
+      if (initialData) {
+        const restoredBaseline = draft.version === TOURNAMENT_DRAFT_VERSION && draft.baseline?.id === initialData.id
+          && Array.isArray(draft.baseline.rounds) ? draft.baseline : null
+        // SHA 与快照必须一同恢复；旧草稿没有快照时不猜合并基准。
+        onRestoreBaseRef.current?.(draftBase, restoredBaseline)
       }
       setTournament(draft.tournament as Tournament)
       setRounds(draft.rounds as RoundWithMeta[])
@@ -124,18 +142,23 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
     } catch {
       try { window.localStorage.removeItem(draftKey) } catch { /* storage may be disabled */ }
     }
-  }, [initialData, draftKey, t])
+    // saveSignal is read only when the input identity changes; staging must not reset the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialData, draftKey, legacyDraftKey, t])
 
   // 远端提交或本地暂存成功后清除 dirty 标志。
+  const previousSaveSignal = useRef(saveSignal)
   useEffect(() => {
-    if (saveSignal) {
-      skipDraftCleanupSave.current = true
+    if (saveSignal !== previousSaveSignal.current) {
+      previousSaveSignal.current = saveSignal
       // 同段还要清掉 localStorage 里的草稿,渲染期不能做副作用,同样无法移出 effect。
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 与 localStorage 清理同段，无法移出 effect
       setIsDirty(false)
       try { window.localStorage.removeItem(draftKey) } catch { /* storage may be disabled */ }
+      try { window.localStorage.removeItem(legacyDraftKey) } catch { /* storage may be disabled */ }
+      checkedDraftKeys.current.add(draftKey)
+      checkedDraftKeys.current.add(legacyDraftKey)
     }
-  }, [saveSignal, draftKey])
+  }, [saveSignal, draftKey, legacyDraftKey])
 
   // 新建成功后会从 "create" 草稿键切到 "edit:<id>" 键:清掉已过期的 create 草稿,
   // 免得下一次新建时又弹出"恢复草稿"。
@@ -145,17 +168,19 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
     prevDraftKeyRef.current = draftKey
     if (previous !== draftKey && previous.endsWith(':create') && !draftKey.endsWith(':create')) {
       try { window.localStorage.removeItem(previous) } catch { /* storage may be disabled */ }
+      try { window.localStorage.removeItem(previous.replace(':v3:', ':v2:')) } catch { /* storage may be disabled */ }
     }
   }, [draftKey])
 
   // Persist edits locally with a short debounce and a periodic safety write.
   // localStorage survives an Edge crash/restart, unlike React state or sessionStorage.
+  const persistedSaveSignal = useRef(saveSignal)
   useEffect(() => {
-    if (!isDirty) {
-      skipDraftCleanupSave.current = false
-      return
-    }
-    skipDraftCleanupSave.current = false
+    const savedNow = persistedSaveSignal.current !== saveSignal
+    persistedSaveSignal.current = saveSignal
+    // 清理旧 effect 后，保存成功的 effect 会删除草稿；dirty 的下一次渲染前
+    // 不能重新启动旧内容的持久化，否则它的 cleanup 会把已删除草稿写回来。
+    if (!isDirty || savedNow) return
     const saveDraft = () => {
       const draft: TournamentDraft = {
         version: TOURNAMENT_DRAFT_VERSION,
@@ -165,18 +190,19 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
         tournament,
         rounds,
         step,
-        baseSha: baseShaRef.current,
+        baseSha,
+        baseline,
       }
       try { window.localStorage.setItem(draftKey, JSON.stringify(draft)) } catch { /* quota/private mode */ }
     }
     const debounce = window.setTimeout(saveDraft, 800)
     const interval = window.setInterval(saveDraft, 60_000)
     return () => {
-      if (!skipDraftCleanupSave.current) saveDraft()
+      saveDraft()
       window.clearTimeout(debounce)
       window.clearInterval(interval)
     }
-  }, [draftKey, initialData, isDirty, rounds, step, tournament])
+  }, [draftKey, initialData, isDirty, rounds, step, tournament, baseSha, baseline, saveSignal])
 
   useEffect(() => {
     const outputRounds = rounds.map(roundWithMetaToOutput)
@@ -293,9 +319,7 @@ function roundWithMetaToOutput(r: RoundWithMeta): Round {
     distributeDiffsForType(maps.filter((m) => m.type === 'TB'), _typeDiffs.tbLnMin, _typeDiffs.tbLnMax, _typeDiffs.tbLn, 'difficultyLn')
   }
 
-  const nonTbDiffs = maps
-    .filter((m) => m.type !== 'TB')
-    .flatMap((m) => [m.difficulty, m.difficultyLn].filter((d): d is number => !!d && d > 0))
+  const calculated = recalcDifficulty(maps)
 
   let min: number, max: number, average: number
 
@@ -303,13 +327,11 @@ function roundWithMetaToOutput(r: RoundWithMeta): Round {
     const userMins = [_typeDiffs.rcMin, _typeDiffs.hbMin, _typeDiffs.lnMin, _typeDiffs.svMin].filter((v) => v > 0)
     const userMaxes = [_typeDiffs.rcMax, _typeDiffs.hbMax, _typeDiffs.lnMax, _typeDiffs.svMax].filter((v) => v > 0)
     const userAvgs = [_typeDiffs.rc, _typeDiffs.hbLn, _typeDiffs.ln, _typeDiffs.sv].filter((v) => v > 0)
-    min = userMins.length > 0 ? Math.min(...userMins) : (nonTbDiffs.length > 0 ? Math.min(...nonTbDiffs) : 0)
-    max = userMaxes.length > 0 ? Math.max(...userMaxes) : (nonTbDiffs.length > 0 ? Math.max(...nonTbDiffs) : 0)
+    min = userMins.length > 0 ? Math.min(...userMins) : calculated.min
+    max = userMaxes.length > 0 ? Math.max(...userMaxes) : calculated.max
     average = userAvgs.length > 0 ? +(userAvgs.reduce((s, v) => s + v, 0) / userAvgs.length).toFixed(2) : 0
   } else {
-    min = nonTbDiffs.length > 0 ? Math.min(...nonTbDiffs) : 0
-    max = nonTbDiffs.length > 0 ? Math.max(...nonTbDiffs) : 0
-    average = nonTbDiffs.length > 0 ? +(nonTbDiffs.reduce((s, d) => s + d, 0) / nonTbDiffs.length).toFixed(2) : 0
+    ;({ min, max, average } = calculated)
   }
 
   return {

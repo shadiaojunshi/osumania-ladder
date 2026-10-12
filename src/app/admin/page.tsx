@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { tournaments as allTournaments } from '@/generated/tournaments'
 import { browserTournamentsWithDrafts } from '@/lib/mapBrowserRows'
 import Link from 'next/link'
@@ -25,7 +25,7 @@ import { AuditLog } from '@/components/admin/AuditLog'
 import type { Tournament } from '@/lib/types'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { findPendingMaps } from '@/lib/tournamentDiagnostics'
-import { planConflictRecovery, type FieldConflict, type FollowNote } from '@/lib/tournamentMerge'
+import { mergeTournament, planConflictRecovery, type FieldConflict, type FollowNote } from '@/lib/tournamentMerge'
 
 type Role = 'readonly' | 'contributor' | 'admin' | 'owner'
 
@@ -92,6 +92,10 @@ export default function AdminPage() {
   const [user, setUser] = useState<SessionUser | null>(null)
 
   const [tournament, setTournament] = useState<Tournament | null>(null)
+  const tournamentRef = useRef<Tournament | null>(null)
+  const editGeneration = useRef(0)
+  const [preserveDirty, setPreserveDirty] = useState(false)
+  const submittedInput = useRef<string | null>(null)
   const [existingList, setExistingList] = useState<TournamentListItem[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingSha, setEditingSha] = useState<string | null>(null)
@@ -332,6 +336,7 @@ export default function AdminPage() {
     const submitted = tournament
     const submittedJson = JSON.stringify(submitted)
     const submittedId = submitted.id
+    const generation = editGeneration.current
     const stagedAtStart = stagedChanges[submittedId]
     const wasEditing = !!(editingId && editingSha)
 
@@ -396,18 +401,22 @@ export default function AdminPage() {
         if (typeof payload.sha === 'string' && payload.sha) newSha = payload.sha
       }
 
-      // 保存成功后一律进入/保持编辑模式,并推进编辑基准 —— 否则连续保存还会带旧 SHA。
+      setBrowserSaved((current) => ({ ...current, [written.id]: written }))
+      if (generation !== editGeneration.current) return
+      // 保存成功后推进与实际保存内容匹配的基准。
       setEditingId(submittedId)
       if (newSha) setEditingSha(newSha)
       // 基准和表单都跟随「实际写进服务器的内容」:走过自动合并的话,服务器上现在是 merged。
       setEditingBaseline(written)
-      setBrowserSaved((current) => ({ ...current, [written.id]: written }))
       setEditingLegacy(false)
 
       // unchanged 判断的是「提交请求期间用户有没有新输入」,必须拿点保存那一刻的 submitted 比 ——
       // 不能被合并结果污染,否则会把"合并了服务器改动"误判成"用户又输入了"。
-      const unchanged = JSON.stringify(tournament) === submittedJson
+      const latestInput = tournamentRef.current
+      const unchanged = JSON.stringify(latestInput) === submittedJson
+      submittedInput.current = JSON.stringify(unchanged ? written : latestInput)
       if (unchanged) {
+        setPreserveDirty(false)
         setEditInitialData(written)
         setStagedChanges((current) => {
           // 期间新加的暂存草稿不动
@@ -424,10 +433,19 @@ export default function AdminPage() {
             : { type: 'success', message: t(wasEditing ? 'admin.update.success' : 'admin.create.success', { id: submittedId }) },
         )
       } else {
+        // 将响应期间的编辑重新应用到实际保存内容上，服务器合入的字段也要保留。
+        if (latestInput?.id === submittedId) {
+          const rebased = mergeTournament(submitted, latestInput, written).merged
+          submittedInput.current = JSON.stringify(rebased)
+          tournamentRef.current = rebased
+          setPreserveDirty(true)
+          setEditInitialData(rebased)
+        }
         setSubmitStatus({ type: 'local', message: t('admin.save.unsavedInput', { id: submittedId }) })
       }
       fetchList()
     } catch (e) {
+      if (generation !== editGeneration.current) return
       const err = e as Error & { code?: string; conflicts?: FieldConflict[] }
       setSubmitStatus({
         type: 'error',
@@ -480,6 +498,7 @@ export default function AdminPage() {
       message: t('admin.stage.success', { id: tournament.id }),
     })
     setSaveSignal((current) => current + 1)
+    setPreserveDirty(false)
     setFormDirty(false)
   }
 
@@ -744,12 +763,22 @@ export default function AdminPage() {
   }
 
   const handleTournamentUpdate = useCallback((value: Tournament | null) => {
+    tournamentRef.current = value
     setTournament(value)
-    setSubmitStatus(null)
+    if (JSON.stringify(value) !== submittedInput.current) setSubmitStatus(null)
+  }, [])
+
+  const handleRestoreBase = useCallback((sha: string | null, baseline: Tournament | null) => {
+    setEditingSha(sha)
+    setEditingBaseline(baseline)
+    // 未带 SHA 的历史草稿必须先人工核对，不能退化成 POST 或使用新版本号。
+    setEditingLegacy(!sha)
   }, [])
 
   const handleEdit = async (id: string) => {
+    const generation = ++editGeneration.current
     const loaded = await fetchAuthoritative(id)
+    if (generation !== editGeneration.current) return
     if (!loaded) {
       alert(t('admin.load.errorAlert'))
       return
@@ -758,7 +787,8 @@ export default function AdminPage() {
     setEditingId(id)
     // 基准快照要和 baseSha 是同一份内容:打开已暂存草稿时优先用草稿自己的 baseline,
     // 否则会出现 baseline=最新内容 / baseSha=旧版本 的不一致。
-    setEditingBaseline(staged?.baseline ?? loaded.tournament)
+    setPreserveDirty(false)
+    setEditingBaseline(staged ? staged.baseline : loaded.tournament)
     if (staged?.legacy) {
       // 旧格式草稿没有编辑基准 → 打开仅供查看/导出,保存被拒。
       setEditingSha(null)
@@ -797,6 +827,9 @@ export default function AdminPage() {
   }
 
   const handleNewTournament = () => {
+    editGeneration.current++
+    tournamentRef.current = null
+    setPreserveDirty(false)
     setEditingId(null)
     setEditingSha(null)
     setEditingBaseline(null)
@@ -959,7 +992,9 @@ export default function AdminPage() {
                 saveSignal={saveSignal}
                 onDirtyChange={setFormDirty}
                 baseSha={editingSha}
-                onBaseShaChange={setEditingSha}
+                baseline={editingBaseline}
+                onRestoreBase={handleRestoreBase}
+                preserveDirty={preserveDirty}
               />
               <JsonPreview
                 tournament={tournament}

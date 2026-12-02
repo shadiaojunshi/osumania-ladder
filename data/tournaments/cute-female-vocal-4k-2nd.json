@@ -1,0 +1,929 @@
+{
+  "id": "cute-female-vocal-4k-2nd",
+  "name": "Cute Female Vocal 4k 2nd",
+  "abbreviation": "CFV4K 2nd",
+  "keyCount": 4,
+  "year": 2026,
+  "tags": [],
+  "rounds": [
+    {
+      "id": "round-1",
+      "name": "Qualifiers",
+      "abbreviation": "Qual",
+      "order": 1,
+      "isQualifier": true,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "ST1",
+          "type": "LN",
+          "realType": "RE",
+          "name": "onoken feat. moco - Light up my love!! [Stage 1: Koi]",
+          "difficulty": 0,
+          "beatmapId": 5903015,
+          "beatmapsetId": 2626910
+        },
+        {
+          "slot": "ST2",
+          "type": "RC",
+          "realType": "SJ",
+          "name": "Perfume - Daijobanai (Cut Ver.) [Stage 2: BABY]",
+          "difficulty": 0,
+          "beatmapId": 5903022,
+          "beatmapsetId": 2626916
+        },
+        {
+          "slot": "ST3",
+          "type": "LN",
+          "realType": "LNTC",
+          "name": "Seina - Bubble Gun [Stage 3: Reminiscent]",
+          "difficulty": 0,
+          "beatmapId": 5902998,
+          "beatmapsetId": 2626904
+        },
+        {
+          "slot": "ST4",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "SAWTOWNE - M@GICAL*CURE! LOVE <3 SHOT! [Stage 4: Cure All]",
+          "difficulty": 0,
+          "beatmapId": 5903019,
+          "beatmapsetId": 2626914
+        },
+        {
+          "slot": "ST5",
+          "type": "RC",
+          "realType": "DP",
+          "name": "BEMANI Sound Team 'HuMeR x Yvya' feat. Shimura Kasumi - ANEMONE [Stage 5: Expectation]",
+          "difficulty": 0,
+          "beatmapId": 5903101,
+          "beatmapsetId": 2626943
+        },
+        {
+          "slot": "ST6",
+          "type": "RC",
+          "realType": "SA",
+          "name": "yuikonnu - caramel heaven (Sped Up Ver.) [Stage 6: Sweet Heaven]",
+          "difficulty": 0,
+          "beatmapId": 5903072,
+          "beatmapsetId": 2626929
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-2",
+      "name": "Play-In",
+      "abbreviation": "Playin",
+      "order": 2,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "DAOKO x Yasutaka Nakata - Bokurano Network (Cut Ver.) [my WiFi]",
+          "difficulty": 0,
+          "beatmapId": 5924780,
+          "beatmapsetId": 2632949
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "JS",
+          "name": "MIMI - Mirai Reflect [Reverse(edit)]",
+          "difficulty": 0,
+          "beatmapId": 5924467,
+          "beatmapsetId": 1989440
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "SJ",
+          "name": "Tokiwa feat. Nakamura Sanso - Kotodama Refrain (Cut Ver.) [Matsuri]",
+          "difficulty": 0,
+          "beatmapId": 5924782,
+          "beatmapsetId": 2632951
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "DP",
+          "name": "Giga - CH4NGE feat. KAFU [INS4NE]",
+          "difficulty": 0,
+          "beatmapId": 4671027,
+          "beatmapsetId": 1854144
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "MX",
+          "name": "Laur - Laur-chan Taisou Daiichi [Insane]",
+          "difficulty": 0,
+          "beatmapId": 5924514,
+          "beatmapsetId": 2632889
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "Kashii Moimi feat. KAFU - Atashi: Update [Insane]",
+          "difficulty": 0,
+          "beatmapId": 5924513,
+          "beatmapsetId": 2632888
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "LNmainHB",
+          "name": "uniy - Amairo*TeaParty [MD's Hard]",
+          "difficulty": 0,
+          "beatmapId": 4334898,
+          "beatmapsetId": 2071596
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "RE",
+          "name": "Shan Bao x Du Song Zi - Bu De Bu Ai (Cut Ver.) [Sweet Love (CFV edit)]",
+          "difficulty": 0,
+          "beatmapId": 5924479,
+          "beatmapsetId": 2632869
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "DE",
+          "name": "sana - Datte Kimi wa Taisetsu na Hito (Cut Ver.) [Heartstring Sunset (edit)]",
+          "difficulty": 0,
+          "beatmapId": 5924482,
+          "beatmapsetId": 2632871
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "LNMX",
+          "name": "OR3O - Doki Doki Forever (ft. rachie, Chi-chi, Kathy-chan*) [Doki Doki]",
+          "difficulty": 0,
+          "beatmapId": 5924781,
+          "beatmapsetId": 2632950
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Nufucha & Kohaku & Hoshi - Bon Appetit S [Super Girl]",
+          "difficulty": 0,
+          "beatmapId": 5924515,
+          "beatmapsetId": 2632890
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-3",
+      "name": "Round of 16 Week 1",
+      "abbreviation": "RO16 Week1",
+      "order": 3,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "Sangatsu no Phantasia - Golden Ray [Golden Memories]",
+          "difficulty": 0,
+          "beatmapId": 5952124,
+          "beatmapsetId": 2639799
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Hakui Koyori - WAO!! [Insane]",
+          "difficulty": 0,
+          "beatmapId": 5951935,
+          "beatmapsetId": 2639726
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "FCJ",
+          "name": "takehirotei - See you next time! [challenge]",
+          "difficulty": 0,
+          "beatmapId": 5951932,
+          "beatmapsetId": 2639725
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "MX",
+          "name": "Sakura Miko - Sakurairo High Tension! (Game Ver.) [Insane]",
+          "difficulty": 0,
+          "beatmapId": 5156727,
+          "beatmapsetId": 2382741
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "ADP",
+          "name": "Yunomi - Jellyfish (feat. Roller Girl) (Cut Ver.) [floating...]",
+          "difficulty": 0,
+          "beatmapId": 4671092,
+          "beatmapsetId": 2206235
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB2",
+          "name": "Kotoha - Cherry Pop [Cherry w/ Drum-Hitnormal]",
+          "difficulty": 0,
+          "beatmapId": 5952154,
+          "beatmapsetId": 2639819
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "Masarada - Liar Dancer [Insane (Cut)]",
+          "difficulty": 0,
+          "beatmapId": 5952130,
+          "beatmapsetId": 2563095
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "CO",
+          "name": "aran - Yoake Mae feat. shully (Cut Ver.) [Awaken from Twilight, I'll keep searching for your voice]",
+          "difficulty": 0,
+          "beatmapId": 5951976,
+          "beatmapsetId": 2639743
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "DE",
+          "name": "namigroove - DENNO MIENMIEN MAO [010101010101010]",
+          "difficulty": 0,
+          "beatmapId": 5952125,
+          "beatmapsetId": 2639800
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "LNMX",
+          "name": "Aso Natsuko - Perfect-area complete! (Cut Ver.) [F-Class]",
+          "difficulty": 0,
+          "beatmapId": 5951967,
+          "beatmapsetId": 2639737
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Yunomi - Kokoro Float (feat. nicamoq) [Sweet and Bitter Together (w/ Yuiesta)]",
+          "difficulty": 0,
+          "beatmapId": 5951977,
+          "beatmapsetId": 2639744
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-4",
+      "name": "Round of 16 Week 2",
+      "abbreviation": "RO16 Week2",
+      "order": 4,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "Pastel*Palettes - Yura-Yura Ring-Dong-Dance [Dessert (181bpm)]",
+          "difficulty": 0,
+          "beatmapId": 5965417,
+          "beatmapsetId": 2643511
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "SA",
+          "name": "hime mori ru-na - Fuwa Fuwa Time [fwafwa 200bpm]",
+          "difficulty": 0,
+          "beatmapId": 5962548,
+          "beatmapsetId": 2642761
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "FCJ",
+          "name": "Vivid BAD SQUAD x Kagamine Rin x Megurine Luka - drop pop candy (Cut Ver.) [sweetie]",
+          "difficulty": 0,
+          "beatmapId": 5965530,
+          "beatmapsetId": 2643543
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "MX",
+          "name": "TSAR feat. Sleep1st - Ravings [Buff Buzz 1.0x]",
+          "difficulty": 0,
+          "beatmapId": 5966067,
+          "beatmapsetId": 2643619
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "DP",
+          "name": "Naisho no Piasu - Propose (Cut Ver.) [aishite (CFV Edit)]",
+          "difficulty": 0,
+          "beatmapId": 5965566,
+          "beatmapsetId": 2643546
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "TC",
+          "name": "Risa Yuzuki - Endroll syndrome (feat. KOTONOHOUSE) [So, I get to see you.]",
+          "difficulty": 0,
+          "beatmapId": 5978587,
+          "beatmapsetId": 2647288
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 5965492
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "HB2",
+          "name": "P*Light feat. mow*2 - Homeneko*Sensation (Game Ver.) [\"HB Jack\" 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 5965915,
+          "beatmapsetId": 2643565
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "HB4",
+          "name": "Yunomi - Aimai Trip (with Momobako & miko) [Extra]",
+          "difficulty": 0,
+          "beatmapId": 5965924,
+          "beatmapsetId": 2643567
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "CO",
+          "name": "Nanahira - I'm a Messenger for U [Releaser]",
+          "difficulty": 0,
+          "beatmapId": 5965476,
+          "beatmapsetId": 2643520
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "DE",
+          "name": "Freezer feat. Kiichigo - everything in scarlet [Yueast edit]",
+          "difficulty": 0,
+          "beatmapId": 5962208,
+          "beatmapsetId": 2642673
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "LNWC",
+          "name": "ONGEKI SHOOTER - No Limit RED Force (Game Ver.) [CFV Edit]",
+          "difficulty": 0,
+          "beatmapId": 5965520,
+          "beatmapsetId": 2552450
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "ReeK & Asatsumei - Deity Mode (feat. L4hee) [Edgerunners]",
+          "difficulty": 0,
+          "beatmapId": 5965453,
+          "beatmapsetId": 2643517
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-5",
+      "name": "Quarterfinals",
+      "abbreviation": "QF",
+      "order": 5,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "sana x HoneyWorks - Yakimochi no Kotae [Edit]",
+          "difficulty": 0,
+          "beatmapId": 5740973,
+          "beatmapsetId": 2577052
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "SA",
+          "name": "Aqu3ra feat. Leo/need x Kagamine Rin - Toumei na Palette [Apple Pie 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 5978888,
+          "beatmapsetId": 2644046
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "CJ",
+          "name": "Camellia feat. Nanahira - Beni Kanzashi [Jack (cut)]",
+          "difficulty": 0,
+          "beatmapId": 5978745,
+          "beatmapsetId": 2647350
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "TC",
+          "name": "F Rabbeat feat. Mustard - How to make OTOGE MUSIC! [Open Editor 1.0x]",
+          "difficulty": 0,
+          "beatmapId": 5978910,
+          "beatmapsetId": 2647403
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "DP",
+          "name": "ShinRa-Bansho - Sayonara Monstre [To my best friend that I left behind. To myself that said goodbye.]",
+          "difficulty": 0,
+          "beatmapId": 5978777,
+          "beatmapsetId": 2647365
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "DP",
+          "name": "Natsuiro Matsuri - uunyaka [Unyanya]",
+          "difficulty": 0,
+          "beatmapId": 5978782,
+          "beatmapsetId": 2647368
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "Camellia feat. Aitsuki Nakuru - Oborozuki Oou Kumo wo mo Sakinu [Obscured]",
+          "difficulty": 0,
+          "beatmapId": 5978789,
+          "beatmapsetId": 2647372
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "HB2",
+          "name": "Ryu* feat. moimoi - Shironeko San [White]",
+          "difficulty": 0,
+          "beatmapId": 5978788,
+          "beatmapsetId": 2647371
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "HB3",
+          "name": "Masarada - Outlaws [Hide]",
+          "difficulty": 0,
+          "beatmapId": 5978729,
+          "beatmapsetId": 2647344
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "namigroove feat. Zundamon, Hatsune Miku - Uni Kurage [~(ow<~) x1.05x (~>wo)~]",
+          "difficulty": 0,
+          "beatmapId": 5978834,
+          "beatmapsetId": 2647376
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Tsumiki feat. KAFU - phony (K*C*HACK bootleg) [Fake Density 1.0x]",
+          "difficulty": 0,
+          "beatmapId": 5978883,
+          "beatmapsetId": 2647399
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Chimame-tai - Nakayoshi! Maru! Nakayoshi! (Kirara Magic Bootleg Remix) [LoliLN]",
+          "difficulty": 0,
+          "beatmapId": 5978933,
+          "beatmapsetId": 2647410
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Innocent Key - Toho-Assisted-Speedrun!!! [Lott vs. S1SW // Denpa Gamers' Showdown]",
+          "difficulty": 0,
+          "beatmapId": 5978851,
+          "beatmapsetId": 2647382
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-6",
+      "name": "Semifinals",
+      "abbreviation": "SF",
+      "order": 6,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Perfume - Saisei (Cut Ver.) [Revive / 1.00]",
+          "difficulty": 0,
+          "beatmapId": 5111964,
+          "beatmapsetId": 2369338
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Imy - Countdown (feat. Aitsuki Nakuru) [Towards a bright future 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 5995166,
+          "beatmapsetId": 2651770
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Helblinde & Shoujo - Aniki Aniki! [Aniki! [1.1x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 5995210,
+          "beatmapsetId": 2651781
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "WEDNESDAY CAMPANELLA - Buckingham (Cut ver.) [157-0064 (edit)]",
+          "difficulty": 0,
+          "beatmapId": 5995339,
+          "beatmapsetId": 2651829
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Yunomi - Koi no Uta (feat. Yuzaki Tsukasa (CV: Kito Akari)) [Love]",
+          "difficulty": 0,
+          "beatmapId": 5995241,
+          "beatmapsetId": 2651793
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "jixwang - Moons Voice Ends, Hearts Light Shines [Where Silence Keeps a Light (Cut)]",
+          "difficulty": 0,
+          "beatmapId": 5995212,
+          "beatmapsetId": 2651782
+        },
+        {
+          "slot": "RC7",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Hai Nan - Ai La La [wo hui //]",
+          "difficulty": 0,
+          "beatmapId": 5212179,
+          "beatmapsetId": 2403230
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Ponchi feat. haxchi - Nyanderful <3 Summer!! [Looking For A New Adventure (Short Ver.)]",
+          "difficulty": 0,
+          "beatmapId": 5995353,
+          "beatmapsetId": 2651838
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Primastella - Koigokoro [Innocent Love (cut)]",
+          "difficulty": 0,
+          "beatmapId": 5995205,
+          "beatmapsetId": 2651778
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "DJ'TEKINA//SOMETHING - Internet bitch (Nightcore Mix) [Limerence [1.05x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 5995207,
+          "beatmapsetId": 2651779
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "P-Maru Sama. covered by Chihaya - Nai Vitality [C'est La Vie]",
+          "difficulty": 0,
+          "beatmapId": 5995238,
+          "beatmapsetId": 2651791
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Mafumafu feat. IA - Yuugure Semi Nikki [Ephemeral (Edit)]",
+          "difficulty": 0,
+          "beatmapId": 5995282,
+          "beatmapsetId": 2651805
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "IZ*ONE - FIESTA [BAILA]",
+          "difficulty": 0,
+          "beatmapId": 5246429,
+          "beatmapsetId": 2414484
+        },
+        {
+          "slot": "LN4",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "AZKi - Intersection [Can't Stop love with LN]",
+          "difficulty": 0,
+          "beatmapId": 5539431,
+          "beatmapsetId": 2511745
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Spacelectro feat. momogami - Colorless [Colorful]",
+          "difficulty": 0,
+          "beatmapId": 4954286,
+          "beatmapsetId": 2314977
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-7",
+      "name": "Finals & Grand Finals",
+      "abbreviation": "F&GF",
+      "order": 7,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Yunomi - Tokyo Snorkel (feat. nicamoq) [altruism (edit)]",
+          "difficulty": 0,
+          "beatmapId": 6007944,
+          "beatmapsetId": 2655440
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Diarays - Yume no Akuma [DrEaMON]",
+          "difficulty": 0,
+          "beatmapId": 6008143,
+          "beatmapsetId": 2655495
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Slax - Kazusa [ww (1.05x)]",
+          "difficulty": 0,
+          "beatmapId": 6009192,
+          "beatmapsetId": 2655814
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Daibaku Hashin feat. Zundamon, Hatsune Miku, Kasane Teto - Noda [Unscripted, unfiltered, entirely me noda.]",
+          "difficulty": 0,
+          "beatmapId": 6008440,
+          "beatmapsetId": 2655562
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "RiraN, EmoCosine - Sky Adventure (feat. Risa Yuzuki) [Seeking the future, I search for you.]",
+          "difficulty": 0,
+          "beatmapId": 6008279,
+          "beatmapsetId": 2655543
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Osanzi feat. Aitsuki Nakuru - Geranium [Pure White]",
+          "difficulty": 0,
+          "beatmapId": 6009874,
+          "beatmapsetId": 2656037
+        },
+        {
+          "slot": "RC7",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Kocchi no Kento - Hai Yorokonde (Magens Remix) feat. Hatsune Miku [Gladly!!]",
+          "difficulty": 0,
+          "beatmapId": 6008144,
+          "beatmapsetId": 2655496
+        },
+        {
+          "slot": "RC8",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Fukuga Kurumi (CV Suzuki Aina) - FX Fighter KURUMICHAN (TV Size) (Pause Edit) [PP Fighter AWMRone]",
+          "difficulty": 0,
+          "beatmapId": 6008679,
+          "beatmapsetId": 2655633
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Iyowa feat. Kasane Teto - BABEL [MODORENAI KAKO]",
+          "difficulty": 0,
+          "beatmapId": 6009191,
+          "beatmapsetId": 2655813
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Camellia feat. Nanahira - Voice 7 Voice!!!!!!! [67]",
+          "difficulty": 0,
+          "beatmapId": 6007797,
+          "beatmapsetId": 2655412
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Laur feat. Aitsuki Nakuru - Collapse [True End (cut)]",
+          "difficulty": 0,
+          "beatmapId": 6008169,
+          "beatmapsetId": 2655507
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "nao - Toaru Shoukoku no Ohimesama ga... (Cut Ver.) [ardor]",
+          "difficulty": 0,
+          "beatmapId": 6008186,
+          "beatmapsetId": 2655512
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "HoneyWorks feat. Kaguya (CV: Yuko Natsuyoshi) - Watashi wa, Watashi no Koto ga Suki. (Cut Ver.) [Suki]",
+          "difficulty": 0,
+          "beatmapId": 6009271,
+          "beatmapsetId": 2655853
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Aitsuki Nakuru - Gotyumonhaeienni [Extra]",
+          "difficulty": 0,
+          "beatmapId": 5006022,
+          "beatmapsetId": 2332854
+        },
+        {
+          "slot": "LN4",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "IOSYS TRAX with Chiyoko - DX Choyasei! Survival Zundoko Chan [mint's DX Temple Run!]",
+          "difficulty": 0,
+          "beatmapId": 4598929,
+          "beatmapsetId": 2177636
+        },
+        {
+          "slot": "LN5",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "K2 SOUND - Fairy stage [LN]",
+          "difficulty": 0,
+          "beatmapId": 5007580,
+          "beatmapsetId": 2333465
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "takehirotei - SEISHUN://NO_HACKING [https://cute.female.vocal:2026/2nd]",
+          "difficulty": 0,
+          "beatmapId": 6008673,
+          "beatmapsetId": 2655627
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    }
+  ],
+  "customTypes": [],
+  "priority": 3,
+  "forumUrl": "https://osu.ppy.sh/community/forums/topics/2239183",
+  "sheetUrl": "https://docs.google.com/spreadsheets/d/1Z9VE9XClYAJ8R29qG7l3CJjLqTLrq1s67ZNOoFaZnGU/edit?usp=sharing",
+  "wikiUrl": "https://tourneymethod.com/tournaments/7469"
+}

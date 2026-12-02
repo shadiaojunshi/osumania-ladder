@@ -56,6 +56,14 @@ test('staticCandidates：多余的 / 与 . 段被规范化，不影响映射', (
   assert.deepEqual(staticCandidates('/./admin'), ['admin.html', 'admin/index.html'])
 })
 
+test('staticCandidates resolves flattened Next page prefetch paths to exported segments', () => {
+  assert.deepEqual(staticCandidates('/admin/__next.admin.__PAGE__.txt'), [
+    'admin/__next.admin.__PAGE__.txt',
+    'admin/__next.admin/__PAGE__.txt',
+  ])
+  assert.deepEqual(staticCandidates('/admin/other.__PAGE__.txt'), ['admin/other.__PAGE__.txt'])
+})
+
 test('staticCandidates：目录穿越一律拒绝（含编码形式）', () => {
   for (const bad of [
     '/../etc/passwd',

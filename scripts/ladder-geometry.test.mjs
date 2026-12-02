@@ -12,6 +12,7 @@ import {
 } from '../src/lib/ladderGeometry.ts'
 import { scopeToFilter, isLnBased, getLnDiff, LN_REAL_TYPES, HB_REAL_TYPES } from '../src/lib/ladderScope.ts'
 import { REAL_TYPES, PENDING_REAL_TYPE_BY_CATEGORY } from '../src/lib/realTypeCatalog.ts'
+import { createLadderAxis, DEFAULT_LADDER_TOP_DAN, LADDER_TOP_DAN } from '../src/lib/ladderAxis.ts'
 
 // 与 src/lib/difficulty.ts 的 difficultyToY 相同的公式(该文件因 @data 别名无法在
 // node --test 下导入,这里锁定两处实现一致;改动 difficultyToY 必须同步)。
@@ -22,6 +23,60 @@ function referenceDifficultyToY(difficulty, containerHeight, range) {
 
 const RANGE = { min: 0.5, max: 16.5 }
 const PLOT = 3200
+
+test('rate spacing uses one old row for 1.08 and adds consecutive log intervals', () => {
+  const { project, rfAt } = createLadderAxis('rate', 10, 10)
+  assert.ok(Math.abs(project(14, 'rf') - project(13, 'rf') - 1) < 1e-10)
+  const combined = Math.log(1.04 * 1.135) / Math.log(1.08)
+  assert.ok(Math.abs(project(4, 'rf') - project(2, 'rf') - combined) < 1e-10)
+  assert.ok(Math.abs(project(1, 'rf') - project(0.25, 'rf') - Math.log(1.03) / Math.log(1.08)) < 1e-10)
+  assert.ok(Math.abs(rfAt(project(0.25, 'rf')) - 0.25) < 1e-10)
+  assert.ok(Math.abs(rfAt(project(3.7, 'rf')) - 3.7) < 1e-10)
+})
+
+test('LN applies the configured display scaling below 13', () => {
+  const rates = [1.08, 1.08, 1.08, 1.08, 1.08, 1.08, 1.05, 1.08, 1.1, 1.08, 1.06, 1.08, 1.08, 1.08, 1.08, 1.08]
+  const displayScales = [0.95, 0.95, 0.95, 0.85, 0.85, 0.85, 1, 0.65, 0.65, 0.8, 0.8, 0.8, 1, 1, 1, 1]
+  for (const spacing of ['rate', 'linear']) {
+    const { project } = createLadderAxis(spacing, 10, 10)
+    assert.equal(project(10, 'ln'), project(10, 'rf'))
+    for (const [index, rate] of rates.entries()) {
+      const lower = index + 1
+      const baseGap = spacing === 'rate' ? Math.log(rate) / Math.log(1.08) : 1
+      assert.ok(Math.abs(project(lower + 1, 'ln') - project(lower, 'ln') - baseGap * displayScales[index]) < 1e-10)
+    }
+  }
+})
+
+test('RC and LN anchor ranks occupy exactly the same Y after changing alignment', () => {
+  const original = createLadderAxis('rate', 10, 10)
+  const aligned = createLadderAxis('rate', 11, 12)
+  const { bounds, project } = aligned
+  assert.equal(project(11, 'rf'), original.project(11, 'rf'))
+  assert.equal(yForDifficulty(project(11, 'rf'), PLOT, bounds), yForDifficulty(project(12, 'ln'), PLOT, bounds))
+  assert.notEqual(project(11, 'ln'), project(11, 'rf'))
+  assert.equal(bounds.max, original.bounds.max)
+})
+
+test('the default plot includes LN17- and the selected alignment can bring in higher ranks', () => {
+  for (const spacing of ['rate', 'linear']) {
+    const defaultAxis = createLadderAxis(spacing, 10, 10)
+    assert.equal(defaultAxis.bounds.max, Math.max(defaultAxis.project(DEFAULT_LADDER_TOP_DAN, 'rf'), defaultAxis.project(16.7, 'ln')))
+    assert.ok(defaultAxis.project(17, 'ln') > defaultAxis.bounds.max)
+    assert.equal(computeRangeGeometry(defaultAxis.project(17, 'rf'), defaultAxis.project(16, 'rf'), PLOT, defaultAxis.bounds).above, true)
+    const lnShifted = createLadderAxis(spacing, 10, 13)
+    assert.equal(lnShifted.bounds.max, defaultAxis.bounds.max)
+    assert.ok(defaultAxis.project(LADDER_TOP_DAN, 'ln') > defaultAxis.bounds.max)
+    assert.ok(lnShifted.project(LADDER_TOP_DAN, 'ln') <= lnShifted.bounds.max)
+    const { bounds, project } = createLadderAxis(spacing, LADDER_TOP_DAN, LADDER_TOP_DAN)
+    for (const kind of ['rf', 'ln']) {
+      assert.ok(Math.abs(project(18, kind) - project(17, kind) - 1) < 1e-10)
+      assert.ok(Math.abs(project(18.3, kind) - project(18, kind) - 0.3) < 1e-10)
+      assert.equal(yForDifficulty(project(18.3, kind), PLOT, bounds), ORIGIN_Y)
+      assert.equal(computeRangeGeometry(project(18.31, kind), project(18, kind), PLOT, bounds).above, true)
+    }
+  }
+})
 
 test('layout partitions: origin equals header 32px + overflow band 32px', () => {
   assert.equal(COLUMN_HEADER_HEIGHT, 32)

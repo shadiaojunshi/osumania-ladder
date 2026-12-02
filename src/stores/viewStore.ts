@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { ViewMode } from '@/lib/types'
+import { DEFAULT_LADDER_ANCHOR, type LadderSpacing } from '@/lib/ladderAxis'
 
 export type SortMode = 'default' | 'difficulty-asc' | 'difficulty-desc'
 
@@ -8,7 +9,9 @@ interface ViewStore {
   zoom: number
   rowHeight: number
   columnWidth: number
-  rfLnOffset: number
+  spacing: LadderSpacing
+  rfAnchor: number
+  lnAnchor: number
   activeFilter: string | null
   searchQuery: string
   sortMode: SortMode
@@ -22,7 +25,9 @@ interface ViewStore {
   setZoom: (zoom: number) => void
   setRowHeight: (h: number) => void
   setColumnWidth: (w: number) => void
-  setRfLnOffset: (offset: number) => void
+  setSpacing: (spacing: LadderSpacing) => void
+  setRfAnchor: (dan: number) => void
+  setLnAnchor: (dan: number) => void
   setActiveFilter: (filter: string | null) => void
   setSearchQuery: (query: string) => void
   setSortMode: (sort: SortMode) => void
@@ -38,7 +43,9 @@ export const useViewStore = create<ViewStore>((set) => ({
   zoom: 2,
   rowHeight: 100,
   columnWidth: 140,
-  rfLnOffset: 0,
+  spacing: 'rate',
+  rfAnchor: DEFAULT_LADDER_ANCHOR,
+  lnAnchor: DEFAULT_LADDER_ANCHOR,
   activeFilter: null,
   searchQuery: '',
   sortMode: 'default',
@@ -54,7 +61,9 @@ export const useViewStore = create<ViewStore>((set) => ({
   setZoom: (zoom) => set({ zoom }),
   setRowHeight: (h) => set({ rowHeight: h }),
   setColumnWidth: (w) => set({ columnWidth: w }),
-  setRfLnOffset: (offset) => set({ rfLnOffset: offset }),
+  setSpacing: (spacing) => set({ spacing }),
+  setRfAnchor: (rfAnchor) => set({ rfAnchor }),
+  setLnAnchor: (lnAnchor) => set({ lnAnchor }),
   setActiveFilter: (filter) => set({ activeFilter: filter }),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSortMode: (sortMode) => set({ sortMode, customOrder: null }),

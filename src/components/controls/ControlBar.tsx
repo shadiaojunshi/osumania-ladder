@@ -5,15 +5,24 @@ import type { SortMode } from '@/stores/viewStore'
 import { usePrefsStore } from '@/stores/prefsStore'
 import { tournaments } from '@/generated/tournaments'
 import { useT } from '@/lib/i18n'
+import { DEFAULT_LADDER_TOP_DAN, LADDER_TOP_DAN } from '@/lib/ladderAxis'
+import reformDanData from '@data/scales/reform-dan.json'
+import lnDanData from '@data/scales/ln-dan.json'
 
 const COMMON_ROUNDS = ['Qual', 'RO32', 'RO16', 'QF', 'SF', 'F', 'GF']
+const isAnchor = ({ numericValue }: { numericValue: number }) =>
+  numericValue === DEFAULT_LADDER_TOP_DAN || numericValue === LADDER_TOP_DAN
+  || (numericValue >= 1 && numericValue <= LADDER_TOP_DAN && Number.isInteger(numericValue))
+const rfAnchors = reformDanData.levels.filter(isAnchor).reverse()
+const lnAnchors = lnDanData.levels.filter(isAnchor).reverse()
+const axisSelectClass = 'rounded border border-gray-300 bg-white px-1 py-1 text-xs text-indigo-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-indigo-300'
 
 export function ControlBar() {
   const {
     zoom, setZoom,
     columnWidth, setColumnWidth,
     rowHeight, setRowHeight,
-    rfLnOffset, setRfLnOffset,
+    spacing, setSpacing, rfAnchor, setRfAnchor, lnAnchor, setLnAnchor,
     sortMode, setSortMode,
     hideQualifiers, setHideQualifiers,
     yearFilter, setYearFilter,
@@ -42,7 +51,7 @@ export function ControlBar() {
   const availableRounds = COMMON_ROUNDS.filter((r) => presentRoundAbbrs.has(r))
 
   return (
-    <footer className="border-t border-gray-200 dark:border-neutral-800 flex items-center px-2 sm:px-4 gap-2 sm:gap-4 shrink-0 bg-gray-50 dark:bg-neutral-900 flex-wrap xl:flex-nowrap min-h-14 py-1 xl:py-0 xl:h-14">
+    <footer className="border-t border-gray-200 dark:border-neutral-800 flex items-center px-2 sm:px-4 md:pr-24 gap-2 sm:gap-4 shrink-0 bg-gray-50 dark:bg-neutral-900 flex-wrap min-h-14 py-1">
       <div className="flex items-center gap-1.5">
         <span className="text-xs text-gray-500 dark:text-neutral-400">{t('control.zoom')}</span>
         <button
@@ -91,19 +100,26 @@ export function ControlBar() {
       <div className="w-px h-6 bg-gray-300 dark:bg-neutral-700 hidden md:block" />
 
       <div className="flex items-center gap-1.5">
-        <span className="text-xs text-gray-500 dark:text-neutral-400">{t('control.rfLnAlign')}</span>
-        <input
-          type="range"
-          min={-3}
-          max={3}
-          step={0.5}
-          value={rfLnOffset}
-          onChange={(e) => setRfLnOffset(Number(e.target.value))}
-          className="w-16 h-1 accent-indigo-500"
-        />
-        <span className="text-xs font-mono text-indigo-600 dark:text-indigo-300">
-          rf10=ln{10 + rfLnOffset}
-        </span>
+        <select
+          aria-label={t('control.spacing')}
+          value={spacing}
+          onChange={(e) => setSpacing(e.target.value === 'linear' ? 'linear' : 'rate')}
+          className={axisSelectClass}
+        >
+          <option value="rate">{t('control.spacing.rate')}</option>
+          <option value="linear">{t('control.spacing.linear')}</option>
+        </select>
+      </div>
+
+      <div className="flex items-center gap-1.5" role="group" aria-label={t('control.rfLnAlign')}>
+        <span className="text-xs text-gray-500 dark:text-neutral-400">{t('control.align')}</span>
+        <select aria-label={t('control.align.rc')} value={rfAnchor} onChange={(e) => setRfAnchor(Number(e.target.value))} className={axisSelectClass}>
+          {rfAnchors.map((level) => <option key={level.id} value={level.numericValue}>RC{level.name}</option>)}
+        </select>
+        <span aria-hidden className="text-xs text-gray-500 dark:text-neutral-400">=</span>
+        <select aria-label={t('control.align.ln')} value={lnAnchor} onChange={(e) => setLnAnchor(Number(e.target.value))} className={axisSelectClass}>
+          {lnAnchors.map((level) => <option key={level.id} value={level.numericValue}>LN{level.name}</option>)}
+        </select>
       </div>
 
       <div className="w-px h-6 bg-gray-300 dark:bg-neutral-700 hidden md:block" />

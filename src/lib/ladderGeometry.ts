@@ -6,11 +6,13 @@
 // ORIGIN_Y = 64 是绘图区顶;所有列都预留同样的 64px,防止某列出现超界标记
 // 导致它的难度坐标相对其他列整体错开。
 //
-// 注意:此处的线性映射与 src/lib/difficulty.ts 的 difficultyToY 保持同一公式
-// (后者因 @data JSON 别名无法在 node --test 下导入,故此处独立实现,
-// 由 scripts/ladder-geometry.test.mjs 锁定两者公式一致,改动需同步)。
+// 未配置视觉压缩时，沿用 difficulty.ts 的线性坐标。
 
-export type Bounds = { min: number; max: number }
+export type Bounds = {
+  min: number
+  max: number
+  compression?: { start: number; bottomScale: number }
+}
 
 export interface RangeGeometry {
   // 真实坐标(可能落在 ORIGIN_Y 之外),给解释、hover 和连接线用。
@@ -41,9 +43,23 @@ export function computeRangeSurface(geometry: RangeGeometry) {
   }
 }
 
-// 绘图区内的偏移(0 = 绘图区顶)。与 difficulty.ts 的 difficultyToY 同公式。
+function displayPosition(position: number, { min, compression }: Bounds): number {
+  if (!compression || position >= compression.start) return position
+  const span = compression.start - min
+  const depth = compression.start - position
+  const transitionDepth = Math.min(depth, span)
+  // 间距倍率随深度线性降低，积分后得到累计压缩量。底部之外沿用底部倍率。
+  const reduction = (1 - compression.bottomScale) * transitionDepth / span
+  return position + reduction * (depth - transitionDepth / 2)
+}
+
+export function plotSpan(bounds: Bounds): number {
+  return displayPosition(bounds.max, bounds) - displayPosition(bounds.min, bounds)
+}
+
+// 绘图区内的偏移(0 = 绘图区顶)。标尺和图框共用视觉压缩。
 export function plotOffsetY(difficulty: number, plotHeight: number, bounds: Bounds): number {
-  const ratio = (bounds.max - difficulty) / (bounds.max - bounds.min)
+  const ratio = (displayPosition(bounds.max, bounds) - displayPosition(difficulty, bounds)) / plotSpan(bounds)
   return ratio * plotHeight
 }
 

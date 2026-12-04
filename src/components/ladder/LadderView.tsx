@@ -1,10 +1,11 @@
 'use client'
 
-import { useViewStore } from '@/stores/viewStore'
+import { DEFAULT_LADDER_ZOOM, useViewStore } from '@/stores/viewStore'
 import { getDifficultyColor } from '@/lib/difficulty'
-import type { Tournament, Round } from '@/lib/types'
+import type { Tournament, Round, ReferencePoint } from '@/lib/types'
 import { tournaments } from '@/generated/tournaments'
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
+import type { WheelEvent } from 'react'
 import { HoverCard } from './HoverCard'
 import { RoundDetailModal } from './RoundDetailModal'
 import { countableMaps } from '@/lib/difficultyCount'
@@ -14,8 +15,9 @@ import { createTournamentSearchIndex, searchTournaments } from '@/lib/tournament
 import { LadderSearchResults } from './LadderSearchResults'
 import { useT } from '@/lib/i18n'
 import type { RoundLayout } from '@/lib/roundLabelLayout'
-import { ORIGIN_Y, yForDifficulty, computeRangeGeometry, computeScalarGeometry } from '@/lib/ladderGeometry'
-import { createLadderAxis, LADDER_TOP_DAN, type LadderAxis } from '@/lib/ladderAxis'
+import { COLUMN_HEADER_HEIGHT, ORIGIN_Y, plotSpan, yForDifficulty, computeRangeGeometry, computeScalarGeometry } from '@/lib/ladderGeometry'
+import { createLadderAxis, LADDER_TOP_DAN, LN_TOP_BADGE_DAN, RF_EPSILON_DAN, type LadderAxis } from '@/lib/ladderAxis'
+import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '@/lib/referencePointLayout'
 import { roundAtBoxHeight, updateLadderHover, type LadderHover } from '@/lib/ladderHover'
 import { ladderRangeGradient, RangeDecoration, rangeSurface } from './RangeSurface'
 import { TournamentIdentity } from './TournamentIdentity'
@@ -27,7 +29,7 @@ const BOX_HEIGHT_TYPE = 28
 type RegisterRangeHover = (element: HTMLButtonElement, update: (x: number, y: number) => void) => () => void
 
 export function LadderView() {
-  const { mode, zoom, columnWidth, rowHeight, spacing, rfAnchor, lnAnchor, activeFilter, searchQuery, sortMode, customOrder, hideQualifiers, yearFilter, roundFilter, roundBorderAlways } = useViewStore()
+  const { mode, zoom, columnWidth, rowHeight, spacing, rfAnchor, lnAnchor, showHighRanks, activeFilter, searchQuery, sortMode, customOrder, hideQualifiers, yearFilter, roundFilter, roundBorderAlways } = useViewStore()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const leftRef = useRef<HTMLDivElement>(null)
   const rightRef = useRef<HTMLDivElement>(null)
@@ -46,10 +48,16 @@ export function LadderView() {
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const detailTriggerRef = useRef<HTMLElement | null>(null)
 
-  const axis = useMemo(() => createLadderAxis(spacing, rfAnchor, lnAnchor), [spacing, rfAnchor, lnAnchor])
+  const axis = useMemo(() => createLadderAxis(spacing, rfAnchor, lnAnchor, showHighRanks), [spacing, rfAnchor, lnAnchor, showHighRanks])
   const gradient = useMemo(() => ladderRangeGradient(axis), [axis])
-  const plotHeight = (axis.bounds.max - axis.bounds.min) * rowHeight * zoom
+  const zoomScale = zoom / DEFAULT_LADDER_ZOOM
+  const scaledColumnWidth = columnWidth * zoomScale
+  const columnGap = 8 * zoomScale
+  const plotHeight = plotSpan(axis.bounds) * rowHeight * zoom
   const contentHeight = ORIGIN_Y + plotHeight
+  const alignmentY = yForDifficulty(axis.project(rfAnchor, 'rf'), plotHeight, axis.bounds)
+  const previousLayout = useRef({ zoom, rowHeight, axis, plotHeight, rfAnchor, lnAnchor, showHighRanks })
+  const lastScrollTop = useRef(0)
 
   const searchResults = useMemo(() => searchTournaments(searchIndex, searchQuery).filter(({ tournament }) => {
     if (yearFilter !== null && tournament.year !== yearFilter) return false
@@ -79,6 +87,7 @@ export function LadderView() {
     const el = scrollContainerRef.current
     if (!el) return
     const scrollTop = el.scrollTop
+    lastScrollTop.current = scrollTop
     if (leftRef.current) leftRef.current.scrollTop = scrollTop
     if (rightRef.current) rightRef.current.scrollTop = scrollTop
     if (mode !== 'tournament' || scrollFrameRef.current !== null) return
@@ -95,6 +104,35 @@ export function LadderView() {
       else setHoveredRound(null)
     })
   }, [mode])
+
+  const scrollFromSidebar = (event: WheelEvent<HTMLDivElement>) => {
+    const el = scrollContainerRef.current
+    if (!el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1
+    el.scrollTop += event.deltaY * unit
+  }
+
+  useLayoutEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    const previous = previousLayout.current
+    previousLayout.current = { zoom, rowHeight, axis, plotHeight, rfAnchor, lnAnchor, showHighRanks }
+    const anchorsChanged = rfAnchor !== previous.rfAnchor || lnAnchor !== previous.lnAnchor
+    const zoomRatio = zoom / previous.zoom
+    if (zoomRatio !== 1) el.scrollLeft += (el.scrollLeft + el.clientWidth / 2) * (zoomRatio - 1)
+    if (anchorsChanged && showHighRanks && (rfAnchor > RF_EPSILON_DAN || lnAnchor > LN_TOP_BADGE_DAN)) {
+      const visibleHeight = Math.max(0, el.clientHeight - COLUMN_HEADER_HEIGHT)
+      el.scrollTop = alignmentY - COLUMN_HEADER_HEIGHT - visibleHeight / 3
+    } else if (showHighRanks !== previous.showHighRanks || lastScrollTop.current > 0) {
+      // Use the offset before the DOM resized: the browser may already have clamped scrollTop.
+      const scale = zoomRatio * rowHeight / previous.rowHeight
+      const center = (el.clientHeight + COLUMN_HEADER_HEIGHT) / 2
+      const oldTop = yForDifficulty(previous.axis.standardTop, previous.plotHeight, previous.axis.bounds)
+      const newTop = yForDifficulty(axis.standardTop, plotHeight, axis.bounds)
+      el.scrollTop = newTop + (lastScrollTop.current + center - oldTop) * scale - center
+    }
+    handleScroll()
+  }, [zoom, rowHeight, axis, plotHeight, rfAnchor, lnAnchor, alignmentY, showHighRanks, handleScroll])
 
   const showHover = useCallback((round: Round, tournament: Tournament, x: number, y: number, type?: string, slot?: string) => {
     if (hideTimeoutRef.current) {
@@ -165,30 +203,35 @@ export function LadderView() {
         />
       )}
       <div className="flex-1 flex overflow-hidden">
-        <LeftScaleInner ref={leftRef} plotHeight={plotHeight} axis={axis} />
+        <LeftScaleInner ref={leftRef} plotHeight={plotHeight} axis={axis} onWheel={scrollFromSidebar} />
 
         <div
           data-ladder-scroll
-          className="flex-1 overflow-auto"
+          className="flex-1 overflow-auto [overflow-anchor:none]"
           ref={scrollContainerRef}
           onScroll={handleScroll}
           onMouseMove={(e) => { pointerRef.current = { x: e.clientX, y: e.clientY } }}
           onMouseLeave={() => { pointerRef.current = null }}
         >
           <div
-            className="relative flex gap-2 px-2"
+            className="relative flex"
             style={{
               height: contentHeight,
-              minWidth: sortedTournaments.length * (columnWidth + 8),
+              minWidth: sortedTournaments.length * (scaledColumnWidth + columnGap),
+              gap: columnGap,
+              paddingInline: columnGap,
             }}
           >
+            {alignmentY >= ORIGIN_Y && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-indigo-400/40" style={{ top: alignmentY }} />
+            )}
             {sortedTournaments.map((tournament) => (
               <TournamentColumn
                 key={tournament.id}
                 tournament={tournament}
                 mode={mode}
                 plotHeight={plotHeight}
-                columnWidth={columnWidth}
+                columnWidth={scaledColumnWidth}
                 activeFilter={activeFilter}
                 axis={axis}
                 gradient={gradient}
@@ -204,7 +247,7 @@ export function LadderView() {
           </div>
         </div>
 
-        <RightRefInner ref={rightRef} plotHeight={plotHeight} axis={axis} />
+        <RightRefInner ref={rightRef} plotHeight={plotHeight} axis={axis} onWheel={scrollFromSidebar} />
 
         {hoveredRound && (
           <HoverCard
@@ -313,8 +356,10 @@ function useViewportTier(): ViewportTier {
   return tier
 }
 
-const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: LadderAxis }>(
-  function LeftScaleInner({ plotHeight, axis }, ref) {
+type LadderSidebarProps = { plotHeight: number; axis: LadderAxis; onWheel: (event: WheelEvent<HTMLDivElement>) => void }
+
+const LeftScaleInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
+  function LeftScaleInner({ plotHeight, axis, onWheel }, ref) {
     const { activeFilter, rfAnchor, lnAnchor } = useViewStore()
     const theme = usePrefsStore((s) => s.theme)
     const showOnlyLn = activeFilter === 'LN'
@@ -336,16 +381,23 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
 
     // 任务 D:与三视图共用同一原点。标尺顶部同样预留列头+超界带 64px。
     const contentHeight = ORIGIN_Y + plotHeight
-    const pixelsPerRow = plotHeight / (axis.bounds.max - axis.bounds.min)
+    const pixelsPerRow = plotHeight / plotSpan(axis.bounds)
     const compact = pixelsPerRow < 70
     const majorBadgeSize = Math.min(tiny ? 15 : narrow ? 18 : 21, pixelsPerRow * 0.32)
     const minorBadgeSize = majorBadgeSize * 0.72
     // The top tick is centered on the plot origin, so leave room for its upper half.
     const scaleClipTop = ORIGIN_Y - majorBadgeSize / 2 - 1
     const tachyonY = yForDifficulty(axis.project(13.5, 'rf'), plotHeight, axis.bounds)
+    const alignedY = yForDifficulty(axis.project(rfAnchor, 'rf'), plotHeight, axis.bounds)
 
     return (
-      <div className={`border-r border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0`} style={{ width: totalWidth }} ref={ref}>
+      <div className={`border-r border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0`} style={{ width: totalWidth }} ref={ref} onWheel={onWheel}>
+        <div className="sticky top-0 z-20 h-0">
+          <div className="flex h-8 items-center bg-white text-center text-[10px] font-semibold text-gray-500 dark:bg-neutral-950 dark:text-neutral-400">
+            {!showOnlyLn && <span style={{ width: rfWidth }}>RC</span>}
+            {!showOnlyRf && <span style={{ width: lnWidth }}>LN</span>}
+          </div>
+        </div>
         <div
           data-ladder-scale
           className="relative"
@@ -357,7 +409,7 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
             const y = yForDifficulty(position, plotHeight, axis.bounds)
             const isMajor = MAJOR_RF.has(level.id)
             const aligned = level.numericValue === rfAnchor
-            const visible = isMajor || aligned || !compact
+            const visible = position <= axis.bounds.max && (isMajor || aligned || position >= axis.standardTop || !compact)
             const fontMajor = tiny ? '9px' : narrow ? '10px' : '12px'
             const fontMinor = tiny ? '7px' : narrow ? '8px' : '9px'
             return (
@@ -375,7 +427,7 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
                     opacity: isMajor ? 1 : 0.4,
                   }}>{level.name}</span>
                 ) : (
-                  <DanBadge rank={level.id} name={level.name} side="rc" major={isMajor} size={isMajor ? majorBadgeSize : minorBadgeSize} />
+                  <DanBadge rank={level.id} name={level.name} side="rc" major={isMajor || aligned} size={isMajor || aligned ? majorBadgeSize : minorBadgeSize} />
                 )}
               </div>
             )
@@ -384,7 +436,8 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
           {!showOnlyLn && (
             <div
               data-rf-rank="tachyon"
-              className="absolute flex -translate-y-1/2 items-center justify-center"
+              data-aligned={rfAnchor === 13.5 || undefined}
+              className={`absolute flex -translate-y-1/2 items-center justify-center ${rfAnchor === 13.5 ? 'border-y border-indigo-400/40 bg-indigo-500/10' : ''}`}
               style={{ top: tachyonY, left: 0, width: rfWidth, paddingRight: innerPadding }}
             >
               <DanBadge rank="tachyon" name="T" side="rc" major size={minorBadgeSize} />
@@ -397,7 +450,8 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
             const lnY = yForDifficulty(position, plotHeight, axis.bounds)
             const isMajor = MAJOR_LN.has(level.id)
             const aligned = level.numericValue === lnAnchor
-            const visible = isMajor || aligned || level.id === 'ln17-' || !compact
+            const prominent = isMajor || aligned
+            const visible = position <= axis.bounds.max && (isMajor || aligned || level.numericValue >= LN_TOP_BADGE_DAN || !compact)
             return (
               <div
                 key={level.id}
@@ -406,8 +460,21 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
                 className={`absolute flex -translate-y-1/2 items-center justify-center ${aligned ? 'border-y border-indigo-400/40 bg-indigo-500/10' : ''}`}
                 style={{ top: lnY, right: 0, width: lnWidth, paddingLeft: innerPadding, visibility: visible ? undefined : 'hidden' }}
               >
-                <DanBadge rank={level.id} name={level.name} side="ln" major={isMajor} size={isMajor ? majorBadgeSize : minorBadgeSize} />
+                <DanBadge rank={level.id} name={level.name} side="ln" major={prominent} size={prominent ? majorBadgeSize : minorBadgeSize} />
               </div>
+            )
+          })}
+          {(['rf', 'ln'] as const).map(side => {
+            const isRf = side === 'rf'
+            const anchor = isRf ? rfAnchor : lnAnchor
+            if ((isRf ? showOnlyLn : showOnlyRf) || anchor % 1 !== 0.5 || (isRf && anchor === 13.5) || alignedY < ORIGIN_Y) return null
+            const base = (isRf ? reformLevels : lnLevels).find(level => level.numericValue === Math.floor(anchor))
+            return (
+              <span key={side} data-aligned="true"
+                className="absolute -translate-y-1/2 border-y border-indigo-400/40 bg-indigo-500/10 text-center text-[10px] font-semibold leading-tight text-indigo-700 dark:text-indigo-300"
+                style={{ top: alignedY, [isRf ? 'left' : 'right']: 0, width: isRf ? rfWidth : lnWidth }}>
+                {base?.name}.5
+              </span>
             )
           })}
         </div>
@@ -418,46 +485,21 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: La
 
 import referencesData from '@data/references.json'
 
-interface RefPoint {
-  label: string
-  difficulty: number
-  type?: 'rice' | 'ln' | 'both'
-}
-
-const LABEL_HEIGHT = 16
-
-const RightRefInner = forwardRef<HTMLDivElement, { plotHeight: number; axis: LadderAxis }>(
-  function RightRefInner({ plotHeight, axis }, ref) {
-    const points = referencesData.points as RefPoint[]
-
+const RightRefInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
+  function RightRefInner({ plotHeight, axis, onWheel }, ref) {
     // 任务 D:与三视图共用同一原点与内容高度。
     const contentHeight = ORIGIN_Y + plotHeight
 
-    const positioned = points
-      .flatMap((point) => {
-        const position = axis.project(point.difficulty, point.type === 'ln' ? 'ln' : 'rf')
-        if (position > axis.bounds.max) return []
-        const y = yForDifficulty(position, plotHeight, axis.bounds)
-        return [{ ...point, rawY: y, displayY: y }]
-      })
-      .sort((a, b) => a.rawY - b.rawY)
-
-    for (let i = 1; i < positioned.length; i++) {
-      const prev = positioned[i - 1]
-      const curr = positioned[i]
-      if (curr.displayY - prev.displayY < LABEL_HEIGHT) {
-        curr.displayY = prev.displayY + LABEL_HEIGHT
-      }
-    }
+    const positioned = layoutReferencePoints(referencesData.points as ReferencePoint[], axis, plotHeight)
 
     return (
-      <div className="w-[88px] md:w-[160px] border-l border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0" ref={ref}>
-        <div className="relative" style={{ height: contentHeight }}>
-          {positioned.map((point, i) => (
+      <div className="w-[88px] md:w-[160px] border-l border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0" ref={ref} onWheel={onWheel}>
+        <div data-ladder-references className="relative" style={{ height: contentHeight }}>
+          {positioned.map(({ point, y }, i) => (
             <div
               key={`${point.label}-${i}`}
               className="absolute left-0 right-0 flex items-center"
-              style={{ top: point.displayY - 8 }}
+              style={{ top: ORIGIN_Y + y - REFERENCE_LABEL_HEIGHT / 2, height: REFERENCE_LABEL_HEIGHT }}
             >
               <div className={`w-2 md:w-3 h-px mr-1 shrink-0 ${point.type === 'ln' ? 'bg-indigo-400' : 'bg-purple-300 dark:bg-purple-400'}`} />
               <span className={`text-[10px] md:text-xs truncate ${point.type === 'ln' ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>

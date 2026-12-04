@@ -34,12 +34,17 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
 
   // ---------- ControlBar ----------
   'control.zoom': 'Zoom',
+  'control.zoom.out': 'Zoom out ladder',
+  'control.zoom.in': 'Zoom in ladder',
   'control.columnWidth': 'Col W',
   'control.rowHeight': 'Row H',
   'control.rfLnAlign': 'RF/LN Align',
   'control.align': 'Align',
   'control.align.rc': 'RC alignment rank',
   'control.align.ln': 'LN alignment rank',
+  'control.showHighRanks': '↑ Expand high ranks',
+  'control.hideHighRanks': '↓ Collapse high ranks',
+  'control.highRanks.hint': 'Expand to scroll higher. Selecting an alignment above ε or LN16+ expands it automatically.',
   'control.spacing': 'Rank spacing',
   'control.spacing.rate': 'Rate spacing',
   'control.spacing.linear': 'Equal spacing',
@@ -424,7 +429,8 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
   'refs.saveSuccess': 'Reference points updated; the site will rebuild in a few minutes',
   'refs.saveFailed': 'Save failed',
   'refs.preview.title': 'Preview',
-  'refs.preview.hint': 'Purple = RF point, blue = LN point (follows the align slider)',
+  'refs.preview.hint': 'Purple marks RF and blue marks LN. The preview follows the ladder spacing, alignment, and visible range.',
+  'refs.preview.local': 'Local preview',
 
   // ---------- DifficultyRefPicker ----------
   'refPicker.button': 'Ref',
@@ -495,6 +501,7 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
   'difficultyFit.dimension.tbLn': 'TB · LN side',
   'difficultyFit.gap.title': 'Dan gap multiplier',
   'difficultyFit.gap.summary': 'Calibrate the real climb between adjacent dan levels. RF defaults to treating 14→15 as 1.5 ordinary levels.',
+  'difficultyFit.gap.summaryLn': 'LN fits use the ladder’s rank spacing. Enable to apply an extra multiplier to a selected interval.',
   'difficultyFit.gap.lower': 'Start dan',
   'difficultyFit.gap.upper': 'End dan',
   'difficultyFit.gap.multiplier': 'Gap multiplier',

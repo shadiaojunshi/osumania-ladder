@@ -1,14 +1,14 @@
 import { getDifficultyColor, getGradientForRange } from '@/lib/difficulty'
-import { computeRangeSurface, ORIGIN_Y, OVERFLOW_BAND_HEIGHT, type RangeGeometry } from '@/lib/ladderGeometry'
+import { computeRangeSurface, ORIGIN_Y, OVERFLOW_BAND_HEIGHT, plotOffsetY, type RangeGeometry } from '@/lib/ladderGeometry'
 import type { LadderAxis } from '@/lib/ladderAxis'
 import reformDanData from '@data/scales/reform-dan.json'
 
 export function ladderRangeGradient(axis: LadderAxis) {
   const { min, max } = axis.bounds
-  if (axis.spacing === 'linear') return getGradientForRange(min, max)
+  if (axis.spacing === 'linear') return getGradientForRange(axis.bounds)
   const stops = reformDanData.levels.flatMap(level => {
     const pos = axis.project(level.numericValue, 'rf')
-    return pos > min && pos < max ? [`${level.color} ${(max - pos) / (max - min) * 100}%`] : []
+    return pos > min && pos < max ? [`${level.color} ${plotOffsetY(pos, 100, axis.bounds)}%`] : []
   })
   return `linear-gradient(to bottom, ${getDifficultyColor(axis.rfAt(max))} 0%, ${stops.join(', ')}, ${getDifficultyColor(axis.rfAt(min))} 100%)`
 }

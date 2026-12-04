@@ -4,18 +4,18 @@ import { useEffect, useMemo, useState } from 'react'
 import ladderData from '@data/ref-ladder.json'
 import { tournaments } from '@/generated/tournaments'
 import { useT, type MessageKey } from '@/lib/i18n'
+import { useViewStore } from '@/stores/viewStore'
 import type { Tournament } from '@/lib/types'
 import type { LadderEntry } from '@/lib/referenceData'
 import {
   DIFFICULTY_DIMENSIONS,
-  applyDifficultyGapCalibration,
   buildLadderPositionMap,
+  createDifficultyFitScale,
   findNearestKnownRounds,
   getRoundDifficulty,
   isValidGapCalibration,
   linearRegression,
   linearRegressionWithSlope,
-  removeDifficultyGapCalibration,
   roundKey,
   type DifficultyGapCalibration,
   type DifficultyDimensionId,
@@ -69,6 +69,7 @@ function parseFinite(raw: string): number | null {
 
 export function DifficultyFitTool() {
   const t = useT()
+  const spacing = useViewStore((state) => state.spacing)
   const [dimensionId, setDimensionId] = useState<DifficultyDimensionId>('rc-rf')
   const [entries, setEntries] = useState<LadderEntry[]>(
     (ladderData.entries as LadderEntry[]) || [],
@@ -187,13 +188,17 @@ export function DifficultyFitTool() {
   }, [gapSetting])
   const calibration = isValidGapCalibration(requestedCalibration) ? requestedCalibration : null
   const calibrationInvalid = gapSetting.enabled && !calibration
+  const fitScale = useMemo(() => createDifficultyFitScale(dimensionId, spacing, calibration), [dimensionId, spacing, calibration])
+  const { calibrated } = fitScale
 
   const fitPoints = useMemo(
     () => plottedSamples.map((sample) => ({
       x: sample.position,
-      y: applyDifficultyGapCalibration(sample.reading.value, calibration),
+      y: fitScale.toFit(sample.reading.value),
+      rawY: sample.reading.value,
+      label: getRoundLabel(sample.tournament, sample.round),
     })),
-    [calibration, plottedSamples],
+    [fitScale, plottedSamples],
   )
   const automaticFit = useMemo(() => linearRegression(fitPoints), [fitPoints])
   const manualSlopeEnabled = manualSlopeDimensions.has(dimensionId)
@@ -222,7 +227,7 @@ export function DifficultyFitTool() {
   const calibratedPrediction = fit && targetPosition !== null ? fit.predict(targetPosition) : null
   const prediction = calibratedPrediction === null
     ? null
-    : removeDifficultyGapCalibration(calibratedPrediction, calibration)
+    : fitScale.toDan(calibratedPrediction)
   const nearestRounds = useMemo(
     () => prediction === null
       ? []
@@ -363,7 +368,7 @@ export function DifficultyFitTool() {
                 {t('difficultyFit.gap.title')}
               </span>
               <span className="block mt-0.5 text-[11px] text-gray-500 dark:text-neutral-400">
-                {t('difficultyFit.gap.summary')}
+                {t(dimensionId.endsWith('-ln') ? 'difficultyFit.gap.summaryLn' : 'difficultyFit.gap.summary')}
               </span>
             </span>
             <input
@@ -636,17 +641,12 @@ export function DifficultyFitTool() {
 
         <div className="min-w-0 space-y-5">
           <FitChart
-            points={plottedSamples.map((sample) => ({
-              x: sample.position,
-              y: applyDifficultyGapCalibration(sample.reading.value, calibration),
-              rawY: sample.reading.value,
-              label: getRoundLabel(sample.tournament, sample.round),
-            }))}
+            points={fitPoints}
             fit={fit}
             targetPosition={targetPosition}
             prediction={calibratedPrediction}
             displayPrediction={prediction}
-            calibrated={!!calibration}
+            calibrated={calibrated}
           />
 
           <section className="border-t border-gray-200 dark:border-neutral-800 pt-4">
@@ -691,13 +691,13 @@ export function DifficultyFitTool() {
               <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 border-y border-gray-100 dark:border-neutral-800 py-4">
                 <Metric label={t('difficultyFit.prediction')} value={prediction.toFixed(2)} primary />
                 <Metric
-                  label={t(calibration ? 'difficultyFit.slopeCalibrated' : 'difficultyFit.slope')}
+                  label={t(calibrated ? 'difficultyFit.slopeCalibrated' : 'difficultyFit.slope')}
                   value={fit.slope.toFixed(3)}
                 />
                 {/* 样本 y 全相等时 R² 未定义,显示 N/A 而不是假装 1.000 */}
                 <Metric label="R²" value={fit.rSquared === null ? 'N/A' : fit.rSquared.toFixed(3)} />
                 <Metric
-                  label={t(calibration ? 'difficultyFit.rmseCalibrated' : 'difficultyFit.rmse')}
+                  label={t(calibrated ? 'difficultyFit.rmseCalibrated' : 'difficultyFit.rmse')}
                   value={`±${fit.rmse.toFixed(2)}`}
                 />
               </div>
@@ -721,7 +721,7 @@ export function DifficultyFitTool() {
               )}
               {fit && (
                 <p className="text-gray-500 dark:text-neutral-400">
-                  {t(calibration ? 'difficultyFit.formulaCalibrated' : 'difficultyFit.formula', {
+                  {t(calibrated ? 'difficultyFit.formulaCalibrated' : 'difficultyFit.formula', {
                     slope: fit.slope.toFixed(3),
                     intercept: fit.intercept.toFixed(3),
                   })}

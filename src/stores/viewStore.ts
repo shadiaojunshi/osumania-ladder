@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import type { ViewMode } from '@/lib/types'
-import { DEFAULT_LADDER_ANCHOR, type LadderSpacing } from '@/lib/ladderAxis'
+import { DEFAULT_LADDER_ANCHOR, LN_TOP_BADGE_DAN, RF_EPSILON_DAN, type LadderSpacing } from '@/lib/ladderAxis'
 
 export type SortMode = 'default' | 'difficulty-asc' | 'difficulty-desc'
+export const DEFAULT_LADDER_ZOOM = 2
 
 interface ViewStore {
   mode: ViewMode
@@ -12,6 +13,7 @@ interface ViewStore {
   spacing: LadderSpacing
   rfAnchor: number
   lnAnchor: number
+  showHighRanks: boolean
   activeFilter: string | null
   searchQuery: string
   sortMode: SortMode
@@ -28,6 +30,7 @@ interface ViewStore {
   setSpacing: (spacing: LadderSpacing) => void
   setRfAnchor: (dan: number) => void
   setLnAnchor: (dan: number) => void
+  toggleHighRanks: () => void
   setActiveFilter: (filter: string | null) => void
   setSearchQuery: (query: string) => void
   setSortMode: (sort: SortMode) => void
@@ -40,12 +43,13 @@ interface ViewStore {
 
 export const useViewStore = create<ViewStore>((set) => ({
   mode: 'tournament',
-  zoom: 2,
+  zoom: DEFAULT_LADDER_ZOOM,
   rowHeight: 100,
   columnWidth: 140,
   spacing: 'rate',
   rfAnchor: DEFAULT_LADDER_ANCHOR,
   lnAnchor: DEFAULT_LADDER_ANCHOR,
+  showHighRanks: false,
   activeFilter: null,
   searchQuery: '',
   sortMode: 'default',
@@ -62,8 +66,9 @@ export const useViewStore = create<ViewStore>((set) => ({
   setRowHeight: (h) => set({ rowHeight: h }),
   setColumnWidth: (w) => set({ columnWidth: w }),
   setSpacing: (spacing) => set({ spacing }),
-  setRfAnchor: (rfAnchor) => set({ rfAnchor }),
-  setLnAnchor: (lnAnchor) => set({ lnAnchor }),
+  setRfAnchor: (rfAnchor) => set(state => ({ rfAnchor, showHighRanks: state.showHighRanks || rfAnchor > RF_EPSILON_DAN || state.lnAnchor > LN_TOP_BADGE_DAN })),
+  setLnAnchor: (lnAnchor) => set(state => ({ lnAnchor, showHighRanks: state.showHighRanks || state.rfAnchor > RF_EPSILON_DAN || lnAnchor > LN_TOP_BADGE_DAN })),
+  toggleHighRanks: () => set(state => ({ showHighRanks: !state.showHighRanks })),
   setActiveFilter: (filter) => set({ activeFilter: filter }),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSortMode: (sortMode) => set({ sortMode, customOrder: null }),

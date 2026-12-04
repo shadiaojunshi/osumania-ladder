@@ -5,16 +5,24 @@ import type { SortMode } from '@/stores/viewStore'
 import { usePrefsStore } from '@/stores/prefsStore'
 import { tournaments } from '@/generated/tournaments'
 import { useT } from '@/lib/i18n'
-import { DEFAULT_LADDER_TOP_DAN, LADDER_TOP_DAN } from '@/lib/ladderAxis'
+import { LADDER_TOP_DAN } from '@/lib/ladderAxis'
 import reformDanData from '@data/scales/reform-dan.json'
 import lnDanData from '@data/scales/ln-dan.json'
 
 const COMMON_ROUNDS = ['Qual', 'RO32', 'RO16', 'QF', 'SF', 'F', 'GF']
-const isAnchor = ({ numericValue }: { numericValue: number }) =>
-  numericValue === DEFAULT_LADDER_TOP_DAN || numericValue === LADDER_TOP_DAN
+const isAnchor = ({ id, numericValue }: { id: string; numericValue: number }) =>
+  id === 'zeta+' || id === 'ln16+' || numericValue === LADDER_TOP_DAN
   || (numericValue >= 1 && numericValue <= LADDER_TOP_DAN && Number.isInteger(numericValue))
 const rfAnchors = reformDanData.levels.filter(isAnchor).reverse()
 const lnAnchors = lnDanData.levels.filter(isAnchor).reverse()
+function fineAnchors(levels: typeof rfAnchors) {
+  const variants = levels.filter(level => level.numericValue >= 1 && !isAnchor(level))
+  const halfSteps = levels.filter(level => Number.isInteger(level.numericValue) && level.numericValue + 0.5 <= LADDER_TOP_DAN)
+    .map(level => ({ id: `${level.id}-half`, name: `${level.name}.5`, numericValue: level.numericValue + 0.5 }))
+  return [...variants, ...halfSteps].sort((a, b) => a.numericValue - b.numericValue)
+}
+const rfFineAnchors = fineAnchors(reformDanData.levels)
+const lnFineAnchors = fineAnchors(lnDanData.levels)
 const axisSelectClass = 'rounded border border-gray-300 bg-white px-1 py-1 text-xs text-indigo-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-indigo-300'
 
 export function ControlBar() {
@@ -23,6 +31,7 @@ export function ControlBar() {
     columnWidth, setColumnWidth,
     rowHeight, setRowHeight,
     spacing, setSpacing, rfAnchor, setRfAnchor, lnAnchor, setLnAnchor,
+    showHighRanks, toggleHighRanks,
     sortMode, setSortMode,
     hideQualifiers, setHideQualifiers,
     yearFilter, setYearFilter,
@@ -55,6 +64,7 @@ export function ControlBar() {
       <div className="flex items-center gap-1.5">
         <span className="text-xs text-gray-500 dark:text-neutral-400">{t('control.zoom')}</span>
         <button
+          aria-label={t('control.zoom.out')}
           onClick={() => setZoom(Math.max(0.5, +(zoom - 0.1).toFixed(1)))}
           className="w-6 h-6 rounded bg-gray-200 dark:bg-neutral-700 dark:text-neutral-100 text-sm flex items-center justify-center hover:bg-gray-300 dark:hover:bg-neutral-600"
         >
@@ -62,6 +72,7 @@ export function ControlBar() {
         </button>
         <span className="text-xs w-10 text-center font-mono text-gray-600 dark:text-neutral-300">{Math.round(zoom * 100)}%</span>
         <button
+          aria-label={t('control.zoom.in')}
           onClick={() => setZoom(Math.min(3, +(zoom + 0.1).toFixed(1)))}
           className="w-6 h-6 rounded bg-gray-200 dark:bg-neutral-700 dark:text-neutral-100 text-sm flex items-center justify-center hover:bg-gray-300 dark:hover:bg-neutral-600"
         >
@@ -115,11 +126,28 @@ export function ControlBar() {
         <span className="text-xs text-gray-500 dark:text-neutral-400">{t('control.align')}</span>
         <select aria-label={t('control.align.rc')} value={rfAnchor} onChange={(e) => setRfAnchor(Number(e.target.value))} className={axisSelectClass}>
           {rfAnchors.map((level) => <option key={level.id} value={level.numericValue}>RC{level.name}</option>)}
+          <optgroup label="− / + / .5">
+            {rfFineAnchors.map((level) => <option key={level.id} value={level.numericValue}>RC{level.name}</option>)}
+          </optgroup>
         </select>
         <span aria-hidden className="text-xs text-gray-500 dark:text-neutral-400">=</span>
         <select aria-label={t('control.align.ln')} value={lnAnchor} onChange={(e) => setLnAnchor(Number(e.target.value))} className={axisSelectClass}>
           {lnAnchors.map((level) => <option key={level.id} value={level.numericValue}>LN{level.name}</option>)}
+          <optgroup label="− / + / .5">
+            {lnFineAnchors.map((level) => <option key={level.id} value={level.numericValue}>LN{level.name}</option>)}
+          </optgroup>
         </select>
+        <button
+          type="button"
+          aria-pressed={showHighRanks}
+          title={t('control.highRanks.hint')}
+          onClick={toggleHighRanks}
+          className={`whitespace-nowrap rounded px-2 py-1 text-xs transition-colors ${showHighRanks
+            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+            : 'bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600'}`}
+        >
+          {showHighRanks ? t('control.hideHighRanks') : t('control.showHighRanks')}
+        </button>
       </div>
 
       <div className="w-px h-6 bg-gray-300 dark:bg-neutral-700 hidden md:block" />

@@ -7,12 +7,14 @@ import {
   OVERFLOW_BAND_HEIGHT,
   yForDifficulty,
   plotOffsetY,
+  plotSpan,
   computeRangeGeometry,
   computeScalarGeometry,
 } from '../src/lib/ladderGeometry.ts'
 import { scopeToFilter, isLnBased, getLnDiff, LN_REAL_TYPES, HB_REAL_TYPES } from '../src/lib/ladderScope.ts'
 import { REAL_TYPES, PENDING_REAL_TYPE_BY_CATEGORY } from '../src/lib/realTypeCatalog.ts'
 import { createLadderAxis, DEFAULT_LADDER_TOP_DAN, LADDER_TOP_DAN } from '../src/lib/ladderAxis.ts'
+import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '../src/lib/referencePointLayout.ts'
 
 // 与 src/lib/difficulty.ts 的 difficultyToY 相同的公式(该文件因 @data 别名无法在
 // node --test 下导入,这里锁定两处实现一致;改动 difficultyToY 必须同步)。
@@ -34,9 +36,9 @@ test('rate spacing uses one old row for 1.08 and adds consecutive log intervals'
   assert.ok(Math.abs(rfAt(project(3.7, 'rf')) - 3.7) < 1e-10)
 })
 
-test('LN applies the configured display scaling below 13', () => {
+test('LN applies each configured display segment in both spacing modes', () => {
   const rates = [1.08, 1.08, 1.08, 1.08, 1.08, 1.08, 1.05, 1.08, 1.1, 1.08, 1.06, 1.08, 1.08, 1.08, 1.08, 1.08]
-  const displayScales = [0.95, 0.95, 0.95, 0.85, 0.85, 0.85, 1, 0.65, 0.65, 0.8, 0.8, 0.8, 1, 1, 1, 1]
+  const displayScales = [0.95, 0.95, 0.95, 0.85, 0.85, 0.85, 1.1, 0.7, 0.65, 0.85, 0.8, 0.75, 0.8, 0.8, 0.75, 0.85]
   for (const spacing of ['rate', 'linear']) {
     const { project } = createLadderAxis(spacing, 10, 10)
     assert.equal(project(10, 'ln'), project(10, 'rf'))
@@ -48,6 +50,35 @@ test('LN applies the configured display scaling below 13', () => {
   }
 })
 
+test('LN display positions round-trip through the selected spacing and alignment', () => {
+  for (const spacing of ['rate', 'linear']) {
+    const { project, lnAt } = createLadderAxis(spacing, 11, 12.5)
+    for (const dan of [-1, 0, 0.3, 1, 4, 7, 7.5, 8, 10.3, 11.7, 12, 15.75, 16.7, 17, 18.3, 20]) {
+      assert.ok(Math.abs(lnAt(project(dan, 'ln')) - dan) < 1e-10, `${spacing}: LN${dan}`)
+    }
+  }
+})
+
+test('both axes share the visual taper from RF10 to the bottom after alignment', () => {
+  for (const spacing of ['rate', 'linear']) {
+    const { bounds, project } = createLadderAxis(spacing, 6, 7.5)
+    const start = project(10, 'rf')
+    const bottom = bounds.min
+    const span = start - bottom
+    const height = plotSpan(bounds)
+    const y = (position) => yForDifficulty(position, height, bounds)
+    assert.ok(Math.abs(y(start) - y(start + 1) - 1) < 1e-10)
+    assert.ok(Math.abs(y(bottom) - y(start) - 0.9 * span) < 1e-10)
+    const gap = span / 1000
+    assert.ok(Math.abs((y(start - gap) - y(start)) / gap - 0.9999) < 1e-10)
+    assert.ok(Math.abs((y(bottom) - y(bottom + gap)) / gap - 0.8001) < 1e-10)
+    assert.equal(y(project(6, 'rf')), y(project(7.5, 'ln')))
+    const geometry = computeRangeGeometry(start, bottom, height, bounds)
+    assert.equal(geometry.paintTop, y(start))
+    assert.equal(geometry.paintBottom, y(bottom))
+  }
+})
+
 test('RC and LN anchor ranks occupy exactly the same Y after changing alignment', () => {
   const original = createLadderAxis('rate', 10, 10)
   const aligned = createLadderAxis('rate', 11, 12)
@@ -55,25 +86,65 @@ test('RC and LN anchor ranks occupy exactly the same Y after changing alignment'
   assert.equal(project(11, 'rf'), original.project(11, 'rf'))
   assert.equal(yForDifficulty(project(11, 'rf'), PLOT, bounds), yForDifficulty(project(12, 'ln'), PLOT, bounds))
   assert.notEqual(project(11, 'ln'), project(11, 'rf'))
-  assert.equal(bounds.max, original.bounds.max)
 })
 
-test('the default plot includes LN17- and the selected alignment can bring in higher ranks', () => {
+test('the high-rank switch expands the ladder beyond epsilon and LN16+', () => {
   for (const spacing of ['rate', 'linear']) {
-    const defaultAxis = createLadderAxis(spacing, 10, 10)
-    assert.equal(defaultAxis.bounds.max, Math.max(defaultAxis.project(DEFAULT_LADDER_TOP_DAN, 'rf'), defaultAxis.project(16.7, 'ln')))
-    assert.ok(defaultAxis.project(17, 'ln') > defaultAxis.bounds.max)
-    assert.equal(computeRangeGeometry(defaultAxis.project(17, 'rf'), defaultAxis.project(16, 'rf'), PLOT, defaultAxis.bounds).above, true)
-    const lnShifted = createLadderAxis(spacing, 10, 13)
-    assert.equal(lnShifted.bounds.max, defaultAxis.bounds.max)
-    assert.ok(defaultAxis.project(LADDER_TOP_DAN, 'ln') > defaultAxis.bounds.max)
-    assert.ok(lnShifted.project(LADDER_TOP_DAN, 'ln') <= lnShifted.bounds.max)
-    const { bounds, project } = createLadderAxis(spacing, LADDER_TOP_DAN, LADDER_TOP_DAN)
-    for (const kind of ['rf', 'ln']) {
-      assert.ok(Math.abs(project(18, kind) - project(17, kind) - 1) < 1e-10)
-      assert.ok(Math.abs(project(18.3, kind) - project(18, kind) - 0.3) < 1e-10)
+    const { bounds, standardTop, project } = createLadderAxis(spacing, 10, 10)
+    assert.equal(bounds.max, standardTop)
+    assert.ok(project(15, 'rf') < bounds.max)
+    assert.ok(project(16.3, 'ln') < bounds.max)
+    assert.ok(project(15.3, 'rf') > bounds.max)
+    assert.ok(project(16.7, 'ln') > bounds.max)
+    const expanded = createLadderAxis(spacing, 10, 10, true)
+    assert.equal(expanded.standardTop, standardTop)
+    assert.ok(project(18.3, 'rf') <= expanded.bounds.max)
+    assert.ok(project(18.3, 'ln') <= expanded.bounds.max)
+  }
+})
+
+test('the top follows RF and LN alignment in both spacing modes', () => {
+  for (const spacing of ['rate', 'linear']) {
+    for (const [rf, ln] of [[11, 10], [10, 11], [15.3, 14.5], [18.3, 1], [1, 18.3]]) {
+      const { bounds, standardTop, project } = createLadderAxis(spacing, rf, ln, true)
+      assert.ok(bounds.max >= project(18.3, 'rf'))
+      assert.ok(bounds.max >= project(18.3, 'ln'))
+      assert.ok(standardTop >= project(DEFAULT_LADDER_TOP_DAN, 'rf'))
+      assert.ok(standardTop > project(16.3, 'ln'))
+      assert.ok(bounds.max >= project(rf, 'rf'))
+      assert.equal(project(rf, 'rf'), project(ln, 'ln'))
+    }
+    const shifted = createLadderAxis(spacing, 10, 13)
+    assert.equal(shifted.bounds.max, shifted.project(DEFAULT_LADDER_TOP_DAN, 'rf'))
+
+    const { bounds, project } = createLadderAxis(spacing, LADDER_TOP_DAN, LADDER_TOP_DAN, true)
+    for (const [kind, scale] of [['rf', 1], ['ln', 0.9]]) {
+      assert.ok(Math.abs(project(18, kind) - project(17, kind) - scale) < 1e-10)
+      assert.ok(Math.abs(project(18.3, kind) - project(18, kind) - 0.3 * scale) < 1e-10)
       assert.equal(yForDifficulty(project(18.3, kind), PLOT, bounds), ORIGIN_Y)
       assert.equal(computeRangeGeometry(project(18.31, kind), project(18, kind), PLOT, bounds).above, true)
+    }
+  }
+})
+
+test('reference rows share RF/LN alignment, visual compression and visible bounds', () => {
+  for (const spacing of ['rate', 'linear']) {
+    const axis = createLadderAxis(spacing, 9, 10)
+    const points = [
+      { label: 'Below the plot', difficulty: axis.rfAt(axis.bounds.min) - 1 },
+      { label: 'LN anchor', difficulty: 10, type: 'ln' },
+      { label: 'Above the plot', difficulty: axis.rfAt(axis.bounds.max) + 1 },
+      { label: 'RF anchor', difficulty: 9 },
+      { label: 'Bottom', difficulty: 0.1, type: 'ln' },
+    ]
+    for (const height of [500, PLOT]) {
+      const rows = layoutReferencePoints(points, axis, height)
+      assert.deepEqual(rows.map(row => row.point.label), ['LN anchor', 'RF anchor', 'Bottom'])
+      const center = plotOffsetY(axis.project(9, 'rf'), height, axis.bounds)
+      assert.equal(rows[0].y, center)
+      assert.equal(rows[1].y, center + REFERENCE_LABEL_HEIGHT)
+      const bottomY = plotOffsetY(axis.project(0.1, 'ln'), height, axis.bounds)
+      assert.equal(rows[2].y, Math.min(bottomY, height - REFERENCE_LABEL_HEIGHT / 2))
     }
   }
 })

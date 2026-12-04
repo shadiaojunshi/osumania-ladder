@@ -33,12 +33,17 @@ export const messagesZh = {
 
   // ---------- ControlBar ----------
   'control.zoom': '缩放',
+  'control.zoom.out': '缩小天梯',
+  'control.zoom.in': '放大天梯',
   'control.columnWidth': '列宽',
   'control.rowHeight': '行高',
   'control.rfLnAlign': 'RF/LN 对齐',
   'control.align': '对齐',
   'control.align.rc': 'RC对齐段位',
   'control.align.ln': 'LN对齐段位',
+  'control.showHighRanks': '↑ 展开高段',
+  'control.hideHighRanks': '↓ 收起高段',
+  'control.highRanks.hint': '展开后可向上滚动。选择高于 ε 或 LN16+ 的对齐段位时会自动展开。',
   'control.spacing': '段位间距',
   'control.spacing.rate': '倍速间距',
   'control.spacing.linear': '等距',
@@ -424,7 +429,8 @@ export const messagesZh = {
   'refs.saveSuccess': '参考点已更新，网站将在几分钟内重建',
   'refs.saveFailed': '保存失败',
   'refs.preview.title': '预览',
-  'refs.preview.hint': '紫色=RF参考点，蓝色=LN参考点（跟随对齐滑条）',
+  'refs.preview.hint': '紫色为 RF，蓝色为 LN。预览跟随天梯的间距、对齐和可见范围。',
+  'refs.preview.local': '本地预览',
 
   // ---------- DifficultyRefPicker ----------
   'refPicker.button': '参考',
@@ -495,6 +501,7 @@ export const messagesZh = {
   'difficultyFit.dimension.tbLn': 'TB · LN 侧',
   'difficultyFit.gap.title': '段位跨度倍率',
   'difficultyFit.gap.summary': '校准相邻段位的实际攀升距离；RF 默认将 14→15 按 1.5 个普通段位计算。',
+  'difficultyFit.gap.summaryLn': 'LN 拟合使用左侧标尺的段位间距。开启后可额外调整指定区间的倍率。',
   'difficultyFit.gap.lower': '起始段位',
   'difficultyFit.gap.upper': '结束段位',
   'difficultyFit.gap.multiplier': '跨度倍率',

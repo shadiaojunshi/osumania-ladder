@@ -3,31 +3,33 @@ export interface EstimatorResult {
   numericDifficulty?: number | null
   lnRatio?: number
   columnCount?: number
+  ln: Record<'sunny' | 'sunnyWindow', { label: string; star: number } | null>
 }
 
 type EstimatorModule = {
-  runDefaultEstimatorFromText: (osuText: string) => Promise<EstimatorResult>
+  runWebsiteEstimate: (osuText: string) => Promise<EstimatorResult>
 }
 
-const RUNTIME_ROOT = '/mania-analyser/3.0.0'
+export const ESTIMATOR_VERSION = '3.0.3'
 const ANALYSIS_TIMEOUT_MS = 60_000
-let estimatorModulePromise: Promise<EstimatorModule> | null = null
-let worker: Worker | null = null
+let estimatorModule: Promise<EstimatorModule> | undefined
+let worker: Worker | undefined
 let nextId = 0
 
 // Callers already serialize maps. Reuse one worker and its loaded model across
 // the batch; a failed request releases the worker so the next retry starts clean.
 export async function runManiaEstimator(osuText: string): Promise<EstimatorResult> {
-  if (typeof Worker === 'undefined') {
-    if (!estimatorModulePromise) {
-      const moduleUrl = `${RUNTIME_ROOT}/estimate.js`
-      estimatorModulePromise = (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ moduleUrl) as Promise<EstimatorModule>)
-        .catch(error => { estimatorModulePromise = null; throw error })
+  const runtimeRoot = `/mania-analyser/${ESTIMATOR_VERSION}`
+  if (typeof Worker === 'undefined' || typeof Worker.prototype.addEventListener !== 'function') {
+    if (!estimatorModule) {
+      const moduleUrl = `${runtimeRoot}/estimate.js`
+      estimatorModule = (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ moduleUrl) as Promise<EstimatorModule>)
+        .catch(error => { estimatorModule = undefined; throw error })
     }
-    return (await estimatorModulePromise).runDefaultEstimatorFromText(osuText)
+    return (await estimatorModule).runWebsiteEstimate(osuText)
   }
 
-  const activeWorker = worker ??= new Worker(`${RUNTIME_ROOT}/worker.js`, { type: 'module' })
+  const activeWorker = worker ??= new Worker(`${runtimeRoot}/worker.js`, { type: 'module' })
   const id = ++nextId
   return new Promise((resolve, reject) => {
     const cleanup = () => {
@@ -39,7 +41,7 @@ export async function runManiaEstimator(osuText: string): Promise<EstimatorResul
     const fail = (error: Error) => {
       cleanup()
       activeWorker.terminate()
-      if (worker === activeWorker) worker = null
+      if (worker === activeWorker) worker = undefined
       reject(error)
     }
     const onMessage = (event: MessageEvent) => {

@@ -1,14 +1,13 @@
-import { runManiaEstimator } from './maniaEstimator.ts'
+import { runManiaEstimator, type EstimatorResult } from './maniaEstimator.ts'
 
 export interface ManiaAnalysisEstimate {
   beatmapId: number
-  estDiff: string
+  source?: 'r2' | 'proxy' | 'osu'
   rcLabel: string
-  lnLabel: string
   rcNumeric: number | null
   lnRatio: number
   columnCount: number
-  source?: 'r2' | 'proxy' | 'osu'
+  ln: EstimatorResult['ln']
 }
 
 export interface ManiaAnalysisTarget {
@@ -46,17 +45,6 @@ const MIN_REQUEST_GAP_MS = 300
 const MAX_SERVICE_RETRIES = 2
 const RETRY_BACKOFF_MS = 1_000
 const MAX_RETRY_DELAY_MS = 10_000
-
-function splitDifficulty(value: unknown): { rc: string; ln: string } {
-  const parts = String(value || '')
-    .split('||')
-    .map((part) => part.trim())
-    .filter(Boolean)
-  return {
-    rc: parts[0] || '-',
-    ln: parts[1] || parts[0] || '-',
-  }
-}
 
 function isLikelyServiceFailure(error: unknown): boolean {
   return error instanceof TypeError || (error instanceof Error && /abort|network|failed|cors|fetch|estimation service HTTP (?:429|5\d\d)/i.test(error.message))
@@ -166,22 +154,19 @@ async function fetchEstimate(target: ManiaAnalysisTarget, query: string, retry: 
 
   if (!osuText) throw lastError || new Error('empty beatmap response')
   const data = await runManiaEstimator(osuText)
-  const labels = splitDifficulty(data.estDiff)
-  const numeric = data.numericDifficulty === null || data.numericDifficulty === undefined
-    ? null
-    : Number(data.numericDifficulty)
   const result: ManiaAnalysisEstimate = {
     beatmapId: target.beatmapId || 0,
     source,
-    estDiff: String(data.estDiff || '-'),
-    rcLabel: labels.rc,
-    lnLabel: labels.ln,
-    rcNumeric: numeric !== null && Number.isFinite(numeric) ? numeric : null,
+    rcLabel: data.estDiff?.split('||')[0].trim() || '',
+    rcNumeric: Number.isFinite(data.numericDifficulty) ? data.numericDifficulty! : null,
     lnRatio: Number(data.lnRatio) || 0,
     columnCount: Number(data.columnCount) || 0,
+    ln: data.ln,
   }
   analysisCache.delete(query)
-  analysisCache.set(query, { etag, result })
+  if (result.rcLabel) {
+    analysisCache.set(query, { etag, result })
+  }
   if (analysisCache.size > 300) analysisCache.delete(analysisCache.keys().next().value!)
   return result
 }

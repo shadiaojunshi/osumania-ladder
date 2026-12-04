@@ -388,6 +388,7 @@ export const messagesZh = {
   'mapSlot.estimate.loading': '估算中…',
   'mapSlot.estimate.run': '估算',
   'mapSlot.estimate.apply': '应用',
+  'mapSlot.estimate.mixedBlocks': 'SW 混合段修正（参考）',
   'mapSlot.estimate.source': 'ManiaMapAnalyser v3.0.3。RC采用Mixed，LN分别采用Sunny和SunnyWindow。',
   'mapSlot.estimate.noResult': '无结果',
   'mapSlot.estimate.unavailableShort': '估算不可用',

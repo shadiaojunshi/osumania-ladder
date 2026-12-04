@@ -3,6 +3,7 @@ import { runSunnyEstimatorFromText } from './estimator/sunnyEstimator.js'
 import { runSunnyWindowEstimatorFromText } from './estimator/sunnyWindowEstimator.js'
 import { runMixedEstimatorFromText, applyCompanellaToMixedResult } from './estimator/mixedEstimator.js'
 import { estDiff } from './estimator/reworkEstimatorUtils.js'
+import { calculateLN } from './rework/sunnyWindowAlgorithm.js'
 import { APP_CONFIG } from './config.js'
 
 // Match the Mixed stages of the upstream analysis pipeline. Native ESM lets the WASM loaders
@@ -109,6 +110,17 @@ export async function runWebsiteEstimate(osuText) {
       if (label && sw.lnStar > 0) ln.sunnyWindow = { label, star: sw.lnStar }
     } catch {
       // Preserve the other estimates if SunnyWindow cannot calculate a result.
+    }
+  }
+  if (columnCount === 4 && lnRatio > 0) {
+    try {
+      const result = calculateLN(osuText, 1, null, null, { mixedBlocks: true }, parser)
+      if (Number.isFinite(result.star) && result.star > 0) {
+        const label = estDiff(result.star, lnRatio, 4, settings.extendedEstimationRange, true).split('||')[1]?.trim()
+        if (label) ln.mixedBlocks = { label, star: result.star }
+      }
+    } catch {
+      // Keep the official estimates available if the optional reference fails.
     }
   }
   let mixed

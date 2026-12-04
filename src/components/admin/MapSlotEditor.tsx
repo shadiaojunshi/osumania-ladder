@@ -148,6 +148,9 @@ function EstimateHint({
           </span>
         )
       })}
+      {field === 'ln' && estimate.ln.mixedBlocks && (
+        <span><strong>{t('mapSlot.estimate.mixedBlocks')}</strong> {estimate.ln.mixedBlocks.label} · {estimate.ln.mixedBlocks.star.toFixed(2)}★</span>
+      )}
       <button type="button" onClick={onEstimate} className="hover:underline">{t('mapSlot.estimate.refresh')}</button>
     </span>
   )

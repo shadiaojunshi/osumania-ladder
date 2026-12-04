@@ -48,11 +48,13 @@ test('the website compares raw Sunny and SunnyWindow LN scores from the same cha
   assert.ok(Number.isFinite(result.numericDifficulty))
   assert.match(result.ln.sunny.label, /LN/)
   assert.match(result.ln.sunnyWindow.label, /LN/)
+  assert.match(result.ln.mixedBlocks.label, /LN/)
   assert.notEqual(result.ln.sunny.star, result.ln.sunnyWindow.star)
 
   const scattered = await runWebsiteEstimate(sampleChart(0.1).replaceAll(/,(\d+),128,0,\d+:/g, (_, time) => `,${time},128,0,${Number(time) + 50}:`))
   assert.match(scattered.ln.sunny.label, /LN/)
   assert.equal(scattered.ln.sunnyWindow, null)
+  assert.equal(scattered.ln.mixedBlocks, undefined)
 })
 
 test('HB and LN finish the deferred model stage and preserve the SunnyWindow LN label', async () => {

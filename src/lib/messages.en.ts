@@ -388,6 +388,7 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
   'mapSlot.estimate.loading': 'Calculating estimates…',
   'mapSlot.estimate.run': 'Estimate',
   'mapSlot.estimate.apply': 'Apply',
+  'mapSlot.estimate.mixedBlocks': 'SW mixed-block reference',
   'mapSlot.estimate.source': 'ManiaMapAnalyser v3.0.3. Mixed for RC, Sunny and SunnyWindow for LN.',
   'mapSlot.estimate.noResult': 'No result',
   'mapSlot.estimate.unavailableShort': 'Estimate unavailable',

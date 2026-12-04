@@ -74,7 +74,7 @@ function stepInterp(newX, oldX, oldVals) {
 // clone before converting so later consumers read un-converted data.
 
 
-function preprocessFile(osuText, speedRate, odFlag, cvtFlag, enableAnalyzeLN = false, parsed = null) {
+function preprocessFile(osuText, speedRate, odFlag, cvtFlag, enableAnalyzeLN = false, parsed = null, mixedBlocks = false) {
     // parsed: a shared OsuFileParser instance already processed by the caller.
     // Conversion (modIN/modHO) mutates in place -> run it on a clone so the
     // shared instance stays pristine for later consumers.
@@ -218,7 +218,9 @@ function preprocessFile(osuText, speedRate, odFlag, cvtFlag, enableAnalyzeLN = f
         ]
     }
 
-    const LNParts = getLNParts(false, osuText, speedRate, odFlag, cvtFlag, parsed);
+    const strongBlocks = mixedBlocks ? getLNParts(false, osuText, speedRate, odFlag, null, pObj, "strong") : [];
+    const parts = getLNParts(false, osuText, speedRate, odFlag, null, pObj, mixedBlocks ? "recheck" : "original");
+    const LNParts = parts.length ? parts : strongBlocks;
 
     // enableAnalyzeLN default false = config.js defaults.enableAnalyzeLN;
     // caller (calculateLN via its options) passes the resolved state value.
@@ -252,11 +254,22 @@ function preprocessFile(osuText, speedRate, odFlag, cvtFlag, enableAnalyzeLN = f
         h = Math.floor(h * timeScale);
         t = t >= 0 ? Math.floor(t * timeScale) : t;
 
-        noteSeq_Temp.push([k, h, t]);
+        noteSeq_Temp.push([k, h, t, i]);
     }
     }
 
     const noteSeq = getCuttedNoteSeq(noteSeq_Temp);
+    if (strongBlocks.length) {
+        const kept = new Set(noteSeq.map(note => note[3]));
+        for (const [first, last] of strongBlocks) {
+            for (let i = first; i <= last; i++) {
+                if (kept.has(i)) continue;
+                const head = Math.floor(p.noteStarts[i] * timeScale);
+                const tail = (p.noteTypes[i] & 128) ? Math.floor(p.noteEnds[i] * timeScale) : -1;
+                noteSeq.push([p.columns[i], head, tail, i]);
+            }
+        }
+    }
 
     const typePercentageData = shouldCalcData ? getTypePercentageData(p, noteSeq, osuText, speedRate, odFlag, cvtFlag, parsed) : null;
     if (noteSeq.length <= 0) {
@@ -603,7 +616,7 @@ function computeLNDuration(p, timeStart, timeEnd, noteStartIdx, noteEndIdx) {
     return merged;
 }
 
-function getLNParts(pureLN, osuText, _speedRate, odFlag, cvtFlag, parsed = null) {
+function getLNParts(pureLN, osuText, _speedRate, odFlag, cvtFlag, parsed = null, selection = "original") {
     const MinLNDensity = pureLN ? TYPELN_MIN_LN_DENSITY : MIN_LN_DENSITY;
     // parsed: shared OsuFileParser instance for the note data; SV/timing
     // detection below still parses [TimingPoints] from text (parseTimingsAndDetectSV),
@@ -710,7 +723,13 @@ function getLNParts(pureLN, osuText, _speedRate, odFlag, cvtFlag, parsed = null)
             continue;
         }
 
-        if (isLNPercentageValid(block.riceCount, block.lnCount, MinLNDensity)) {
+        const strong = isLNPercentageValid(block.riceCount, block.lnCount, MinLNDensity);
+        if (selection === "strong") {
+            if (strong) WindowList1.push([block.noteStartIdx, block.noteEndIdx]);
+            blockStart = blockEnd;
+            continue;
+        }
+        if (strong) {
             // 强区块：向后扩展，条件是下一个区块 >25% LN 时长 且 合并后 >20% LN 占比
             let extendEnd = blockEnd;
             let extendNoteEnd = block.noteEndIdx;
@@ -747,6 +766,8 @@ function getLNParts(pureLN, osuText, _speedRate, odFlag, cvtFlag, parsed = null)
                 WindowList1.push([block.noteStartIdx, peek.noteEndIdx]);
                 scanIndex = peek.nextIndex;
                 blockStart = nextEnd;
+            } else if (selection === "recheck") {
+                blockStart = blockEnd;
             } else {
                 scanIndex = peek.nextIndex;
                 blockStart = nextEnd;
@@ -812,10 +833,11 @@ function getCuttedNoteSeq(noteSeq_Temp) {
     // 第二步：返回
     let i = 0;
     const noteSeq = [];
-    for (const [k, start, end] of noteSeq_Temp) {
+    for (const note of noteSeq_Temp) {
+        const start = note[1];
         if (start > LNRangeList[i][1]) i++; // 显而易见的一个note不会连续跳过两个窗口
         if (i >= LNRangeList.length) break;
-        if (start >= LNRangeList[i][0]) noteSeq.push([k, start, end]);
+        if (start >= LNRangeList[i][0]) noteSeq.push(note);
     }
     return noteSeq;
 }
@@ -837,7 +859,7 @@ export function calculateLN(osuText, speedRate = 1.0, odFlag = null, cvtFlag = n
     columnCount,
     typePercentageData,
     lnPartsRatio,
-    } = preprocessFile(osuText, speedRate, odFlag, cvtFlag, enableAnalyzeLN, parsed);
+    } = preprocessFile(osuText, speedRate, odFlag, cvtFlag, enableAnalyzeLN, parsed, options?.mixedBlocks === true);
 
     if (status === "Fail") return -1;
     if (status === "NotMania") return -2;

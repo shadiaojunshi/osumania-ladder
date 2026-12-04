@@ -3,7 +3,7 @@ export interface EstimatorResult {
   numericDifficulty?: number | null
   lnRatio?: number
   columnCount?: number
-  ln: Record<'sunny' | 'sunnyWindow', { label: string; star: number } | null>
+  ln: { mixedBlocks?: { label: string; star: number } } & Record<'sunny' | 'sunnyWindow', { label: string; star: number } | null>
 }
 
 type EstimatorModule = {

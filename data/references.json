@@ -1,13 +1,31 @@
 {
   "points": [
     {
-      "label": "KET2 GF LN",
-      "difficulty": 14.9,
+      "label": "about MWC GF+3 LN",
+      "difficulty": 16.5,
       "type": "ln"
     },
     {
-      "label": "KET2 GF RC",
-      "difficulty": 14.7
+      "label": "CET2 GF LN",
+      "difficulty": 16,
+      "type": "ln"
+    },
+    {
+      "label": "about MWC GF+2 LN",
+      "difficulty": 15,
+      "type": "ln"
+    },
+    {
+      "label": "about MWC GF+3 RC",
+      "difficulty": 15
+    },
+    {
+      "label": "CET2 GF RC",
+      "difficulty": 14.75
+    },
+    {
+      "label": "about MWC GF+2 RC",
+      "difficulty": 14.5
     },
     {
       "label": "o!mLN4 GF LN",
@@ -19,13 +37,13 @@
       "difficulty": 14.2
     },
     {
-      "label": "MCNC 2025 GF RC",
-      "difficulty": 13.8
+      "label": "MCNC 2025 GF LN",
+      "difficulty": 14,
+      "type": "ln"
     },
     {
-      "label": "MCNC 2025 GF LN",
-      "difficulty": 13.7,
-      "type": "ln"
+      "label": "MCNC 2025 GF RC",
+      "difficulty": 13.8
     },
     {
       "label": "MWC 2025 GF RC",

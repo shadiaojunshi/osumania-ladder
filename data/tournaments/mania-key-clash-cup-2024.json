@@ -1,0 +1,1011 @@
+{
+  "id": "mania-key-clash-cup-2024",
+  "name": "Mania Key Clash Cup 2024",
+  "abbreviation": "MKCC 2024",
+  "keyCount": 4,
+  "year": 2024,
+  "tags": [],
+  "rounds": [
+    {
+      "id": "round-1",
+      "name": "Qualifiers",
+      "abbreviation": "Qual",
+      "order": 1,
+      "isQualifier": true,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "SV",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Pegboard Nerds - Heartbit feat. Tia Simone (Nightcore Mix) [Stage 1: Skipped a b1t]",
+          "difficulty": 0,
+          "beatmapId": 4838490,
+          "beatmapsetId": 2271533
+        },
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "ADP",
+          "name": "Terminal 11 - Fractured Sunshine [Reimposed Misconception (vs. Lott)]",
+          "difficulty": 0,
+          "beatmapId": 4838571,
+          "beatmapsetId": 2271123
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "RE",
+          "name": "Astrale - See [Stage 3: how?]",
+          "difficulty": 0,
+          "beatmapId": 4838549,
+          "beatmapsetId": 2271557
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "SA",
+          "name": "soowamisu - purble place bakery rave (Sped Up Ver.) [Stage 4: Ecstatic]",
+          "difficulty": 0,
+          "beatmapId": 4838378,
+          "beatmapsetId": 2271489
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "DE",
+          "name": "ALiCE'S EMOTiON - Dark Flight Dreamer [Stage 5: Soaring]",
+          "difficulty": 0,
+          "beatmapId": 4838412,
+          "beatmapsetId": 2271506
+        },
+        {
+          "slot": "TB",
+          "type": "HB",
+          "realType": "MNTB",
+          "name": "ROKINA - Kimi to boku heno sousouka [Stage 6: Entombment]",
+          "difficulty": 0,
+          "beatmapId": 4838610,
+          "beatmapsetId": 2271590
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-2",
+      "name": "Round of 32",
+      "abbreviation": "RO32",
+      "order": 2,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "REDALiCE VS DJ Technorch - Alice In Wonderland Syndrome -Minamotoya's Re:Creation- [Colorful Adventure x1.1]",
+          "difficulty": 0,
+          "beatmapId": 4195087,
+          "beatmapsetId": 2015410
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "LV.4 feat. Chiaki Iwasaki - B.O.L. (Cut Ver.) [Rebellion (-) 1.25x]",
+          "difficulty": 0,
+          "beatmapId": 4848825,
+          "beatmapsetId": 2156169
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Jessie Ware - Please [Midnight]",
+          "difficulty": 0,
+          "beatmapId": 4026907,
+          "beatmapsetId": 1946384
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Se-U-Ra - Tsui no Maihime [DarkistDeci vs. Ragnarok VII's Collab Mega (less LN)]",
+          "difficulty": 0,
+          "beatmapId": 4848826,
+          "beatmapsetId": 2275391
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Clonepa - Naive Hopelessness [Yearning]",
+          "difficulty": 0,
+          "beatmapId": 2481389,
+          "beatmapsetId": 1188949
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Halv - Beyond The 4tmosphere [Hard]",
+          "difficulty": 0,
+          "beatmapId": 4737180,
+          "beatmapsetId": 2206847
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "MYUKKE. - Anti Safety Zone [Collab Hyper]",
+          "difficulty": 0,
+          "beatmapId": 4261166,
+          "beatmapsetId": 2032982
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "LE SSERAFIM - Good Parts (when the quality is bad but I am) [Best Parts]",
+          "difficulty": 0,
+          "beatmapId": 4448608,
+          "beatmapsetId": 2118120
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "SHK - Tsuki Ai Tsuki Yo [MoonLight]",
+          "difficulty": 0,
+          "beatmapId": 4055281,
+          "beatmapsetId": 1957480
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "HowToPlayLN - remembrance; image of him before departure [insane]",
+          "difficulty": 0,
+          "beatmapId": 4262159,
+          "beatmapsetId": 2042525
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "TOKYO MACHINE - TURBO (CUT VER.) [SV on the gas]",
+          "difficulty": 0,
+          "beatmapId": 3207557,
+          "beatmapsetId": 1570808
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "ellis - don't say ur sorry (sickrate remix) [No Thanks]",
+          "difficulty": 0,
+          "beatmapId": 3203798,
+          "beatmapsetId": 1568823
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "AIKA - Misery Fantasy [AlexDunk's my broken wish. (edit v2)]",
+          "difficulty": 0,
+          "beatmapId": 4848901,
+          "beatmapsetId": 2275415
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-3",
+      "name": "Round of 16",
+      "abbreviation": "RO16",
+      "order": 3,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "KERN_BRECHER - Bocch Bocch [Bocch (MKCC cut) 1.1x]",
+          "difficulty": 0,
+          "beatmapId": 4856800,
+          "beatmapsetId": 2278648
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Madonna - Hung Up (Cut Ver.) [Longing 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4856779,
+          "beatmapsetId": 2278639
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4856704
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Slax - Get Michin [Nexium]",
+          "difficulty": 0,
+          "beatmapId": 4856812,
+          "beatmapsetId": 2278652
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4856824
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Tonari no Niwa wa Aoi (NIWASHI + Aoi) - Mukuroju no Hakamori [ALEXA's MASTER]",
+          "difficulty": 0,
+          "beatmapId": 3668212,
+          "beatmapsetId": 1787103
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4856773
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4856765
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Y&Co. - Daisuke [NEO_N]",
+          "difficulty": 0,
+          "beatmapId": 4856831,
+          "beatmapsetId": 2278659
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "SOOJIN - AGASSY [Revivified]",
+          "difficulty": 0,
+          "beatmapId": 4578612,
+          "beatmapsetId": 2169628
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Frums - Nonstopwatch [Flashbacks (edit v2)]",
+          "difficulty": 0,
+          "beatmapId": 4692970,
+          "beatmapsetId": 2214889
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Mican* - Sensitive Crisis [Stage 3: Ichigo]",
+          "difficulty": 0,
+          "beatmapId": 3435276,
+          "beatmapsetId": 1681559
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Kagetora. - UNPR3C3D3NT3D TRAV3L3R (Cut Ver.) [F3ARL3SSN3SS // INSAN3]",
+          "difficulty": 0,
+          "beatmapId": 4856788,
+          "beatmapsetId": 2278642
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-4",
+      "name": "Quarterfinals",
+      "abbreviation": "QF",
+      "order": 4,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "DJ Sharpnel - G.K.Surviver [11bit's a2 1.175x (Edit)]",
+          "difficulty": 0,
+          "beatmapId": 4864599,
+          "beatmapsetId": 2281628
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Linkin Park - The Emptiness Machine (Cut Ver.) [Vekyo's Comeback (edit) 1.1x]",
+          "difficulty": 0,
+          "beatmapId": 4864603,
+          "beatmapsetId": 2281629
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4864128
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Camellia - Welcome To The Cyphisonia [Merian's Echos of Silence (edit) 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4864608,
+          "beatmapsetId": 2281632
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "FukenkouSeizin - Marunouchi Amenpunk [Kingkiller_'s Breakcore Dreams (NLN)]",
+          "difficulty": 0,
+          "beatmapId": 4864631,
+          "beatmapsetId": 2281630
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4636393
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4866230
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "ARForest - The Last Page [Crysarlene's Concordance (edit) 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4664038,
+          "beatmapsetId": 2203508
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "NIWASHI - Y [Funk's J (OD7.2 + edit)]",
+          "difficulty": 0,
+          "beatmapId": 4865254,
+          "beatmapsetId": 2281829
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "tsukimi feat. KAFU - phony [MyZterioN-'s fugue (edit)]",
+          "difficulty": 0,
+          "beatmapId": 4865259,
+          "beatmapsetId": 2281830
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Normal1zer - White Howlerz [I AM THE SIGMA AWOOOOOOOO]",
+          "difficulty": 0,
+          "beatmapId": 4864702,
+          "beatmapsetId": 2281673
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Porter Robinson - Sea Of Voices (Nurture Live Edit) [Ez Clap 1.1x (188bpm)]",
+          "difficulty": 0,
+          "beatmapId": 4864522,
+          "beatmapsetId": 2281598
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Raidek - Cockroach Party [JointhefutureJP]",
+          "difficulty": 0,
+          "beatmapId": 2505653,
+          "beatmapsetId": 1203254
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "DPZ - Count That (Lott's Extended Mix) (Nightcore Mix) [3-2-0]",
+          "difficulty": 0,
+          "beatmapId": 4864580,
+          "beatmapsetId": 2281618
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Wooden - MECHANICAL BLOSSOM [IRON BLOOM]",
+          "difficulty": 0,
+          "beatmapId": 4864541,
+          "beatmapsetId": 2281609
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-5",
+      "name": "Semifinals",
+      "abbreviation": "SF",
+      "order": 5,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Remo Prototype (CV: Hanamori Yumiri) - Sendan Life [Scattered World]",
+          "difficulty": 0,
+          "beatmapId": 4789646,
+          "beatmapsetId": 2252045
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Salmon Mikan - Juusangatsu Loop [CrewK's <edit?> 1.15x]",
+          "difficulty": 0,
+          "beatmapId": 4248210,
+          "beatmapsetId": 2036965
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "The Pillows - Thank you, my twilight (Cut Ver.) [Ska's man (NLN) 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4874085,
+          "beatmapsetId": 2285147
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Nemune Muni - Time Sleep! (Tartarate Remix) [Tragic Time-freezing Love Extra]",
+          "difficulty": 0,
+          "beatmapId": 4873689,
+          "beatmapsetId": 2284994
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "lapix - HiTECH Bass Loops Vol.1 [4000JPY (Edit)]",
+          "difficulty": 0,
+          "beatmapId": 4246883,
+          "beatmapsetId": 2036428
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Hypaton x David Guetta feat. La Bouche - Be My Lover (2023 Mix) [i77's Confession 1.05x (132bpm) OD8]",
+          "difficulty": 0,
+          "beatmapId": 4874095,
+          "beatmapsetId": 2285151
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Synthion - VIVIDVELOCITY [To The Stars 1.1x (141bpm) OD7.5]",
+          "difficulty": 0,
+          "beatmapId": 4872993,
+          "beatmapsetId": 2283664
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "exnoiz - Re-sume [FolAH's Sai-kai (edit v2) 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4874116,
+          "beatmapsetId": 2285157
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4056812
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Yurry Canon - Yueni [There...fore... I am the Ideal Vassal? [1.1x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 4165932,
+          "beatmapsetId": 2003254
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "THE BEAT WIZARD - The Horizon's Encore [Sunset (MKCC Edit)]",
+          "difficulty": 0,
+          "beatmapId": 4873233,
+          "beatmapsetId": 2284829
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Zekk - Ashes [NSV (OD7.6 + edit)]",
+          "difficulty": 0,
+          "beatmapId": 4874675,
+          "beatmapsetId": 2191543
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Getty - GOOD VIBES [HolySteven's SVibin' (edit)]",
+          "difficulty": 0,
+          "beatmapId": 4874121,
+          "beatmapsetId": 2285160
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Chroma - Destroy, Destroy, Destroy The Happy End [Kamikho's DeSVtroy (edit v2)]",
+          "difficulty": 0,
+          "beatmapId": 4874140,
+          "beatmapsetId": 2227060
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "coul as \"alter->surt v^ coul\" - bool time.isDefined() != TRUE [int main() {return main();}]",
+          "difficulty": 0,
+          "beatmapId": 4873318,
+          "beatmapsetId": 2284856
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-6",
+      "name": "Finals",
+      "abbreviation": "F",
+      "order": 6,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Lime - Campanella [Harmony (edit) (243bpm)]",
+          "difficulty": 0,
+          "beatmapId": 4881838,
+          "beatmapsetId": 2172601
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Hizumi Rei feat Meika Mikoto - Bocca della Verita(Under Construction Remix) [frolica's Awakening (edit)]",
+          "difficulty": 0,
+          "beatmapId": 4882591,
+          "beatmapsetId": 2288158
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "inuha - 10-dai no Dilemma (Cut Ver.) [11Bit's a2 (OD8.2 + NLN)]",
+          "difficulty": 0,
+          "beatmapId": 4882592,
+          "beatmapsetId": 2288159
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Kijibato - w/WWW feat. Hoshimiya Toto [Oceanus x Haniwa's Utopia (edit) 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4881377,
+          "beatmapsetId": 2287805
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Sephra's Paradox - Grains [INSUFFICIENT MISCONCEPTION]",
+          "difficulty": 0,
+          "beatmapId": 4882015,
+          "beatmapsetId": 2237125
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "ParagonX9 - Infiltration [riunosk's Trespassing (NLN) 5% faster]",
+          "difficulty": 0,
+          "beatmapId": 4882594,
+          "beatmapsetId": 2288160
+        },
+        {
+          "slot": "RC7",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "DJ SHARPNEL - Tactical Railroad [Express 1.2x (245bpm)]",
+          "difficulty": 0,
+          "beatmapId": 2872125,
+          "beatmapsetId": 1390907
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Ardolf - Split EX [Drater Was Not Ready (for the incident)]",
+          "difficulty": 0,
+          "beatmapId": 4646878,
+          "beatmapsetId": 2196051
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Frums - Orthoplexed [Relentless Exploitation 1.1x]",
+          "difficulty": 0,
+          "beatmapId": 4882483,
+          "beatmapsetId": 2288137
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "FWLR - Hot [Heat Wave 1.15x (145bpm) OD7.7]",
+          "difficulty": 0,
+          "beatmapId": 4880412,
+          "beatmapsetId": 2287379
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Kano - Sukisuki Zecchoushou [Micleak vs. Lott's Tragic Love Story]",
+          "difficulty": 0,
+          "beatmapId": 4713733,
+          "beatmapsetId": 2222964
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Sillot - VOLT.Error [CONNECTION.Cutoff]",
+          "difficulty": 0,
+          "beatmapId": 4882465,
+          "beatmapsetId": 2288132
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Kairiki Bear feat. Hatsune Miku - MELLOMELLOID [I LOVE]",
+          "difficulty": 0,
+          "beatmapId": 4664763,
+          "beatmapsetId": 2203770
+        },
+        {
+          "slot": "LN4",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Lime - BEYOND [FLeVI's LN Extra (edit)]",
+          "difficulty": 0,
+          "beatmapId": 4882606,
+          "beatmapsetId": 2288166
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Wave Racer - Flash Drive [take U on a ride (ft. Znow) (Edit)]",
+          "difficulty": 0,
+          "beatmapId": 4882007,
+          "beatmapsetId": 2220022
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Porter Robinson - Divinity (feat. Amy Millan) (Cut Ver.) [Path Towards Purgatory]",
+          "difficulty": 0,
+          "beatmapId": 4881115,
+          "beatmapsetId": 2287696
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Camellia - FINAL BLENDERMAN APPEARED. (feat. RichaadEB) [Omen of Vicious Slaughter]",
+          "difficulty": 0,
+          "beatmapId": 4231038,
+          "beatmapsetId": 2028820
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-7",
+      "name": "Grand Finals",
+      "abbreviation": "GF",
+      "order": 7,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Shiratori Lanael (CV: Ayase Eli (Nanjou Yoshino) - Kaku mo Yuubi na Hi to Narite [Fate]",
+          "difficulty": 0,
+          "beatmapId": 4890737,
+          "beatmapsetId": 2291161
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "kaza - Summer (special) [Nostalgic]",
+          "difficulty": 0,
+          "beatmapId": 4891698,
+          "beatmapsetId": 2291340
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Nirotiy - Series Planet Exploration - Dione - [Cyclical Extrapolation (edit)]",
+          "difficulty": 0,
+          "beatmapId": 4891696,
+          "beatmapsetId": 2291339
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "N_dog - Neutral [Znow & Oceanus' I Guess]",
+          "difficulty": 0,
+          "beatmapId": 4890783,
+          "beatmapsetId": 2291174
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Rahatt - Hag Punch [haze (edit)]",
+          "difficulty": 0,
+          "beatmapId": 4890753,
+          "beatmapsetId": 2291163
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Sewerslvt - blissful overdose [existential extortion]",
+          "difficulty": 0,
+          "beatmapId": 4890790,
+          "beatmapsetId": 2291176
+        },
+        {
+          "slot": "RC7",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "DJ K1RA - Acid Speed Demon [tininiw]",
+          "difficulty": 0,
+          "beatmapId": 4891721,
+          "beatmapsetId": 2291352
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "tiyu - brilliantly engineered explosive (Rates) [another one [1.05x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 4891056,
+          "beatmapsetId": 2291240
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Tartarate - Mental Mirage [Cognitive Abyss]",
+          "difficulty": 0,
+          "beatmapId": 4891506,
+          "beatmapsetId": 2291283
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Billain - Boogie [Beginner (GBC edit)]",
+          "difficulty": 0,
+          "beatmapId": 4624225,
+          "beatmapsetId": 2145612
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "YurryCanon feat. GUMI - humanly [man (n): [] 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4890138,
+          "beatmapsetId": 2290983
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "linear ring - lalabai call me [sweet dreams 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 4856107,
+          "beatmapsetId": 2278389
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Feryquitous - Ordirehv [Spellbinding]",
+          "difficulty": 0,
+          "beatmapId": 4723728,
+          "beatmapsetId": 2226727
+        },
+        {
+          "slot": "LN4",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 4890791
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Nekoribo - Hecatoncheir [In the midst of darkness]",
+          "difficulty": 0,
+          "beatmapId": 4736043,
+          "beatmapsetId": 2231397
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "Sub Urban - Cradles [Brownie vs. Promachos - The (S)Vagrant.]",
+          "difficulty": 0,
+          "beatmapId": 4891033,
+          "beatmapsetId": 2291232
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Camellia - Operation: Zenithfall [Spec Ops: Rhythm Incarnation // Ultimate]",
+          "difficulty": 0,
+          "beatmapId": 4890814,
+          "beatmapsetId": 2291181
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    }
+  ],
+  "customTypes": [],
+  "priority": 2.8,
+  "sheetUrl": "https://docs.google.com/spreadsheets/d/1v347rj4rZkVSn9n3OpV21ZKptqoduIwW9ythM_9w8-M/edit?usp=sharing",
+  "forumUrl": "https://osu.ppy.sh/community/forums/topics/1984282",
+  "wikiUrl": "https://tourneymethod.com/tournaments/6184"
+}

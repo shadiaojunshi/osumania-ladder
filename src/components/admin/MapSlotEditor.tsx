@@ -10,6 +10,7 @@ import { classifySetConflict } from '@/lib/mapConflictDetection'
 import { normalizeRealType } from '@/lib/realType'
 import { CATEGORY_COLORS, defaultRealTypeFor, needsDualDifficulty, realTypeOptionsFor, type MapCategory } from '@/lib/realTypeCatalog'
 import { estimateBeatmapDifficulty, ManiaAnalysisError, type ManiaAnalysisEstimate } from '@/lib/maniaAnalyserClient'
+import { ESTIMATOR_VERSION } from '@/lib/maniaEstimator'
 import {
   DIFFICULTY_MAX,
   DIFFICULTY_WARN_ABOVE,

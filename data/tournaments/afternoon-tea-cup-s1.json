@@ -1,0 +1,463 @@
+{
+  "id": "afternoon-tea-cup-s1",
+  "name": "Afternoon Tea Cup S1",
+  "abbreviation": "ATC S1",
+  "keyCount": 4,
+  "year": 2026,
+  "tags": [],
+  "rounds": [
+    {
+      "id": "round-1",
+      "name": "Qualifiers",
+      "abbreviation": "Qual",
+      "order": 1,
+      "isQualifier": true,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "SVMX",
+          "name": "HAYAKO - ANALYS [DATA3RR0R]",
+          "difficulty": 0,
+          "beatmapId": 3551118,
+          "beatmapsetId": 1737399
+        },
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "JS",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 5720148
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "MX",
+          "name": "hkmori - anybody can find love (except you.) [stage 3:I Need It]",
+          "difficulty": 0,
+          "beatmapId": 5719931,
+          "beatmapsetId": 2570299
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "CO",
+          "name": "inabakumori - I'm the Rain [Departed [1.1x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 5720529,
+          "beatmapsetId": 2570477
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "LNWC",
+          "name": "Wuthering Waves, jixwang, Tarokiki, Emi Evans - Voyaging Star's Farewell [bon voyage]",
+          "difficulty": 0,
+          "beatmapId": 5719930,
+          "beatmapsetId": 2570298
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "Zennihon Suppoko Nyaago Shineitai - Bon de Nyaago [stage 6 : Nyaago(edit)]",
+          "difficulty": 0,
+          "beatmapId": 5719954,
+          "beatmapsetId": 2570308
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-3",
+      "name": "Quarterfinals",
+      "abbreviation": "QF",
+      "order": 3,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "GM",
+          "name": "Zekk - SUPER * HARAGURO * POP [Magical Beam]",
+          "difficulty": 0,
+          "beatmapId": 4236260,
+          "beatmapsetId": 2032290
+        },
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "xi - Ascension to Heaven [ATC R1 RC1]",
+          "difficulty": 0,
+          "beatmapId": 5743994,
+          "beatmapsetId": 2578164
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "JS",
+          "name": "Bambee - Bumble bee - speed up [TDK - Bee [20]]",
+          "difficulty": 0,
+          "beatmapId": 4471793,
+          "beatmapsetId": 2127199
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "FCJ",
+          "name": "Hiina - Aishite [My love [1.05x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 5744022,
+          "beatmapsetId": 2578177
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "MX",
+          "name": "Arusan - Bohemian Chic [morning]",
+          "difficulty": 0,
+          "beatmapId": 5743979,
+          "beatmapsetId": 2578154
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "RE",
+          "name": "Kessoku Band - Seiza Ni Naretara (Minawa Tsumiki Bootleg) [Bocchi Der Felsen!]",
+          "difficulty": 0,
+          "beatmapId": 4587744,
+          "beatmapsetId": 2173203
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "CO",
+          "name": "yabaissu - Nyan Dead(feat. Hatsune Miku) [^Nyan^]",
+          "difficulty": 0,
+          "beatmapId": 5743985,
+          "beatmapsetId": 2578156
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "DE",
+          "name": "Daizu Shito (D-D-Dice+seatrus) - Lustroustravels [Comet [1.05x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 5743986,
+          "beatmapsetId": 2578157
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "Ikimonogakari - Blue Bird feat. k*chan [ dj-Jo Remix ] (Cut ver.) [Stage 6: Freed]",
+          "difficulty": 0,
+          "beatmapId": 4459862,
+          "beatmapsetId": 2122383
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "LNmainHB",
+          "name": "U-ske feat. Natsume Itsuki - WAIT FOR DAWN [Light]",
+          "difficulty": 0,
+          "beatmapId": 5743987,
+          "beatmapsetId": 2578158
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Ludicin - Cup of Tea [together]",
+          "difficulty": 0,
+          "beatmapId": 5743989,
+          "beatmapsetId": 2578160
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-4",
+      "name": "Semifinals",
+      "abbreviation": "SF",
+      "order": 4,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "SV1",
+          "name": "BEMANI Sound Team \"ZAQUVA\" - ANTI ANTHEM [ANTI SV]",
+          "difficulty": 0,
+          "beatmapId": 3851305,
+          "beatmapsetId": 1871787
+        },
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "cosMo@BousouP - Oceanus (Piano Version) [Riptide x1.1]",
+          "difficulty": 0,
+          "beatmapId": 2779301,
+          "beatmapsetId": 1041313
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "beansclub - look for me in heaven [>< [1.1x Rate]]",
+          "difficulty": 0,
+          "beatmapId": 5758098,
+          "beatmapsetId": 2582631
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "KARUT - Neo City Dive [Dystopia]",
+          "difficulty": 0,
+          "beatmapId": 4461898,
+          "beatmapsetId": 2123210
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Lamp - Autumn In City \"A\" [Stage 2: End of Autumn]",
+          "difficulty": 0,
+          "beatmapId": 4943985,
+          "beatmapsetId": 2311044
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Nanatsukaze - May cat [saisei]",
+          "difficulty": 0,
+          "beatmapId": 5758037,
+          "beatmapsetId": 2582616
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Satou Noco cover by Shiyu - Yuurei Mitai [wander]",
+          "difficulty": 0,
+          "beatmapId": 5409825,
+          "beatmapsetId": 2469916
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "LV.4 - Burning Star [Supernova]",
+          "difficulty": 0,
+          "beatmapId": 4722561,
+          "beatmapsetId": 2226215
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "USAO - Glitch in My System (polytone Edit) [ATC R2 HB1]",
+          "difficulty": 0,
+          "beatmapId": 5759096,
+          "beatmapsetId": 2582851
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "polysha feat. Sennzai - Crazy Sweetie Glitter Candy Color (BMS Edit) [kawaii]",
+          "difficulty": 0,
+          "beatmapId": 5756892,
+          "beatmapsetId": 2582204
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "DeformedEutopia - marguerite inorganique [New World]",
+          "difficulty": 0,
+          "beatmapId": 5758153,
+          "beatmapsetId": 2582657
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    },
+    {
+      "id": "round-5",
+      "name": "Finals",
+      "abbreviation": "F",
+      "order": 5,
+      "difficulty": {
+        "min": 0,
+        "max": 0,
+        "average": 0
+      },
+      "maps": [
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "PDSV",
+          "name": "inabakumori - Lagtrain (Redsign Remix) (Cut Ver.) [Stage 1: Delay]",
+          "difficulty": 0,
+          "beatmapId": 4914479,
+          "beatmapsetId": 2299921
+        },
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "S.S.H. - Intersect Thunderbolt [Rapid Thunder]",
+          "difficulty": 0,
+          "beatmapId": 4703735,
+          "beatmapsetId": 2219080
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Hanon x Kotoha - Kyun tte sasete! [Chu! 1.1x]",
+          "difficulty": 0,
+          "beatmapId": 4974183,
+          "beatmapsetId": 2321743
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Sobrem - slic.hertz [OwO]",
+          "difficulty": 0,
+          "beatmapId": 5780751,
+          "beatmapsetId": 2590437
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Toromaru - instant emotion [Short Night]",
+          "difficulty": 0,
+          "beatmapId": 3724014,
+          "beatmapsetId": 1815292
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "PDRC",
+          "name": "Tim Legend - Soda City funk [CheckY-]",
+          "difficulty": 0,
+          "beatmapId": 4671163,
+          "beatmapsetId": 2206270
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "MIMI feat. Hatsune Miku & Kafu - Mousou Aika [:D]",
+          "difficulty": 0,
+          "beatmapId": 4489848,
+          "beatmapsetId": 2134066
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "Shan Bao - Ji Ming Yue [LNyue]",
+          "difficulty": 0,
+          "beatmapId": 3050846,
+          "beatmapsetId": 1488161
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "PDLN",
+          "name": "I love you Orchestra - Coconut Love [ATC R3 LN3]",
+          "difficulty": 0,
+          "beatmapId": 5778251,
+          "beatmapsetId": 2589837
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "",
+          "difficulty": 0,
+          "beatmapId": 5778244
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "ARForest - The Last Page [Dreaming]",
+          "difficulty": 0,
+          "beatmapId": 4996409,
+          "beatmapsetId": 2329603
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "PDHB",
+          "name": "YUC'e - Sunset Tea Cup [Aria of Tea 1.05x]",
+          "difficulty": 0,
+          "beatmapId": 5780226,
+          "beatmapsetId": 2590252
+        },
+        {
+          "slot": "TB",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Youkai Sound Team - HYPER FLAVOUR [Collabububu]",
+          "difficulty": 0,
+          "beatmapId": 5780224,
+          "beatmapsetId": 2590251
+        }
+      ],
+      "typeDifficulties": {
+        "RC": {},
+        "HB": {},
+        "LN": {},
+        "SV": {},
+        "TB": {}
+      }
+    }
+  ],
+  "customTypes": [],
+  "priority": 1.5,
+  "forumUrl": "https://osu.ppy.sh/community/forums/topics/2204023",
+  "sheetUrl": "https://docs.qq.com/sheet/DQ3J1WWRVSVVSd2Zh?tab=BB08J2",
+  "wikiUrl": "https://tourneymethod.com/tournaments/7138"
+}

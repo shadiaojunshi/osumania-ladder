@@ -60,6 +60,9 @@ export function staticCandidates(rawUrlPath) {
   if (segments.some((s) => s === '..')) return []
   if (segments.length === 0) return ['index.html']
   const joined = segments.join('/')
+  // Next can request the page segment with a dotted suffix, while export uses a subdirectory.
+  const pageSegment = joined.match(/^(.*(?:^|\/)__next\.[^/]+)\.__PAGE__\.txt$/)
+  if (pageSegment) return [joined, `${pageSegment[1]}/__PAGE__.txt`]
   if (path.extname(segments[segments.length - 1])) return [joined]
   return [`${joined}.html`, `${joined}/index.html`]
 }

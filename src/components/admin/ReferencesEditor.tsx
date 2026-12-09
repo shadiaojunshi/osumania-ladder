@@ -1,27 +1,26 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { difficultyToY, getDifficultyColor } from '@/lib/difficulty'
+import referencesData from '@data/references.json'
+import { getDifficultyColor } from '@/lib/difficulty'
 import { useT } from '@/lib/i18n'
+import { createLadderAxis } from '@/lib/ladderAxis'
+import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '@/lib/referencePointLayout'
+import type { ReferencePoint } from '@/lib/types'
+import { useViewStore } from '@/stores/viewStore'
 
-interface RefPoint {
-  label: string
-  difficulty: number
-  type?: 'rice' | 'ln' | 'both'
-}
-
-interface ReferencesData {
-  points: RefPoint[]
-}
-
-const DIFFICULTY_RANGE = { min: 0.5, max: 16.5 }
 const PREVIEW_HEIGHT = 500
+const isLocalPreview = process.env.NODE_ENV === 'development'
 
 export function ReferencesEditor() {
   const t = useT()
-  const [points, setPoints] = useState<RefPoint[]>([])
+  const spacing = useViewStore(state => state.spacing)
+  const rfAnchor = useViewStore(state => state.rfAnchor)
+  const lnAnchor = useViewStore(state => state.lnAnchor)
+  const showHighRanks = useViewStore(state => state.showHighRanks)
+  const [points, setPoints] = useState<ReferencePoint[]>(isLocalPreview ? referencesData.points as ReferencePoint[] : [])
   const [sha, setSha] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!isLocalPreview)
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [newLabel, setNewLabel] = useState('')
@@ -49,13 +48,13 @@ export function ReferencesEditor() {
     // 挂载取数。react-hooks/set-state-in-effect 不建模 await，会把 await 之后的 setState
     // 也算成「同步 setState」，此处属误报（同类先例见 ladder/RoundDetailModal.tsx:122）。
     // eslint-disable-next-line react-hooks/set-state-in-effect -- await 之后的 setState 不是同步 setState
-    fetchRefs()
+    if (!isLocalPreview) fetchRefs()
   }, [])
 
   const addPoint = () => {
     const diff = parseFloat(newDiff)
     if (!newLabel.trim() || isNaN(diff)) return
-    const point: RefPoint = { label: newLabel.trim(), difficulty: diff }
+    const point: ReferencePoint = { label: newLabel.trim(), difficulty: diff }
     if (newType === 'ln') point.type = 'ln'
     const updated = [...points, point].sort((a, b) => b.difficulty - a.difficulty)
     setPoints(updated)
@@ -91,6 +90,9 @@ export function ReferencesEditor() {
   if (loading) {
     return <div className="p-8 text-center text-gray-400 dark:text-neutral-500 text-sm">{t('refs.loading')}</div>
   }
+
+  const axis = createLadderAxis(spacing, rfAnchor, lnAnchor, showHighRanks)
+  const previewPoints = layoutReferencePoints(points, axis, PREVIEW_HEIGHT)
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -156,10 +158,10 @@ export function ReferencesEditor() {
 
         <button
           onClick={handleSubmit}
-          disabled={submitting}
+          disabled={submitting || !sha}
           className="w-full px-4 py-2 bg-purple-600 text-white rounded-md text-sm font-medium hover:bg-purple-700 disabled:opacity-50"
         >
-          {submitting ? t('refs.saving') : t('refs.save')}
+          {isLocalPreview ? t('refs.preview.local') : submitting ? t('refs.saving') : t('refs.save')}
         </button>
 
         {status && (
@@ -172,23 +174,24 @@ export function ReferencesEditor() {
       <div className="bg-white dark:bg-neutral-900 rounded-lg border border-gray-200 dark:border-neutral-800 shadow-sm p-4">
         <h3 className="text-sm font-medium text-gray-900 dark:text-neutral-100 mb-3">{t('refs.preview.title')}</h3>
         <p className="text-xs text-gray-400 dark:text-neutral-500 mb-2">{t('refs.preview.hint')}</p>
-        <div className="relative border border-gray-100 dark:border-neutral-800 rounded overflow-hidden" style={{ height: PREVIEW_HEIGHT }}>
-          {points.map((point, i) => {
-            const y = difficultyToY(point.difficulty, PREVIEW_HEIGHT, DIFFICULTY_RANGE)
-            const isLn = point.type === 'ln'
-            return (
-              <div
-                key={i}
-                className="absolute left-0 right-0 flex items-center px-2"
-                style={{ top: y - 8 }}
-              >
-                <div className={`w-4 h-px mr-2 ${isLn ? 'bg-indigo-400' : 'bg-purple-400'}`} />
-                <span className={`text-xs ${isLn ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>
-                <span className="text-xs text-gray-300 dark:text-neutral-600 ml-auto font-mono">{point.difficulty}</span>
-              </div>
-            )
-          })}
-          <div className="absolute inset-y-0 left-0 w-px bg-gray-200 dark:bg-neutral-700" style={{ marginLeft: '4px' }} />
+        <div className="border border-gray-100 dark:border-neutral-800 rounded overflow-hidden">
+          <div data-reference-preview className="relative" style={{ height: PREVIEW_HEIGHT }}>
+            {previewPoints.map(({ point, y }, i) => {
+              const isLn = point.type === 'ln'
+              return (
+                <div
+                  key={i}
+                  className="absolute left-0 right-0 flex items-center px-2"
+                  style={{ top: y - REFERENCE_LABEL_HEIGHT / 2, height: REFERENCE_LABEL_HEIGHT }}
+                >
+                  <div className={`w-4 h-px mr-2 ${isLn ? 'bg-indigo-400' : 'bg-purple-400'}`} />
+                  <span className={`text-xs truncate ${isLn ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>
+                  <span className="text-xs text-gray-400 dark:text-neutral-500 ml-auto pl-2 shrink-0 font-mono">{point.difficulty}</span>
+                </div>
+              )
+            })}
+            <div className="absolute inset-y-0 left-0 w-px bg-gray-200 dark:bg-neutral-700" style={{ marginLeft: '4px' }} />
+          </div>
         </div>
       </div>
     </div>

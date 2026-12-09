@@ -1,6 +1,7 @@
 import type { Round, Tournament } from './types'
 import type { LadderEntry } from './referenceData'
 import { readMapDifficulty } from './mapDifficultyReading.ts'
+import { createLadderAxis, DEFAULT_LADDER_ANCHOR, type LadderSpacing } from './ladderAxis.ts'
 
 export type DifficultyDimensionId =
   | 'rc-rf'
@@ -105,6 +106,29 @@ export function removeDifficultyGapCalibration(
 
 function dimensionConfig(id: DifficultyDimensionId): DifficultyDimension {
   return DIFFICULTY_DIMENSIONS.find((item) => item.id === id) ?? DIFFICULTY_DIMENSIONS[0]
+}
+
+export function createDifficultyFitScale(
+  dimensionId: DifficultyDimensionId,
+  spacing: LadderSpacing,
+  calibration: DifficultyGapCalibration | null = null,
+) {
+  const isLn = dimensionConfig(dimensionId).field === 'ln'
+  const axis = isLn ? createLadderAxis(spacing, DEFAULT_LADDER_ANCHOR, DEFAULT_LADDER_ANCHOR) : null
+  const project = (dan: number) => axis ? axis.project(dan, 'ln') : dan
+  const projectedCalibration = isValidGapCalibration(calibration) ? {
+    lower: project(calibration.lower),
+    upper: project(calibration.upper),
+    multiplier: calibration.multiplier,
+  } : null
+  return {
+    calibrated: isLn || projectedCalibration !== null,
+    toFit: (dan: number) => applyDifficultyGapCalibration(project(dan), projectedCalibration),
+    toDan: (value: number) => {
+      const position = removeDifficultyGapCalibration(value, projectedCalibration)
+      return axis ? axis.lnAt(position) : position
+    },
+  }
 }
 
 export function roundKey(tournamentId: string, roundId: string): string {

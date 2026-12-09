@@ -101,7 +101,9 @@ export interface ViewState {
   zoom: number
   rowHeight: number
   columnWidth: number
-  rfLnOffset: number
+  spacing: 'linear' | 'rate'
+  rfAnchor: number
+  lnAnchor: number
   activeFilter: string | null
   searchQuery: string
   scrollX: number

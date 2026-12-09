@@ -1,7 +1,36 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { linearRegression, linearRegressionWithSlope } from '../src/lib/difficultyFit.ts'
+import { createDifficultyFitScale, linearRegression, linearRegressionWithSlope } from '../src/lib/difficultyFit.ts'
+import { createLadderAxis } from '../src/lib/ladderAxis.ts'
+
+test('LN-side fits use the ladder spacing and convert predictions back to dan', () => {
+  for (const spacing of ['rate', 'linear']) {
+    const { project } = createLadderAxis(spacing, 10, 10)
+    for (const dimension of ['ln-ln', 'hb-ln', 'tb-ln']) {
+      const scale = createDifficultyFitScale(dimension, spacing)
+      assert.equal(scale.calibrated, true)
+      assert.equal(scale.toFit(10.5), project(10.5, 'ln'))
+      const fit = linearRegression([{ x: 0, y: scale.toFit(13) }, { x: 2, y: scale.toFit(16) }])
+      assert.ok(Math.abs(scale.toDan(fit.predict(1)) - 14.46875) < 1e-10)
+    }
+  }
+})
+
+test('manual gap calibration multiplies the selected interval and is reversible', () => {
+  const gap = { lower: 12.5, upper: 16.3, multiplier: 1.5 }
+  const base = createDifficultyFitScale('ln-ln', 'rate')
+  const adjusted = createDifficultyFitScale('ln-ln', 'rate', gap)
+  const gapSize = (scale) => scale.toFit(gap.upper) - scale.toFit(gap.lower)
+  assert.ok(Math.abs(gapSize(adjusted) - gapSize(base) * gap.multiplier) < 1e-10)
+  for (const dan of [7.5, 12.5, 13.5, 16.3, 18]) {
+    assert.ok(Math.abs(adjusted.toDan(adjusted.toFit(dan)) - dan) < 1e-10)
+  }
+
+  const rc = createDifficultyFitScale('rc-rf', 'rate', { lower: 14, upper: 15, multiplier: 1.5 })
+  assert.equal(rc.toFit(16), 16.5)
+  assert.equal(rc.toDan(14.75), 14.5)
+})
 
 // R18:常数样本(总方差为 0)时 R² 未定义 → null(N/A),不再假装"完美拟合";
 // 同时不对负 R² 做 max(0, ·) 截断。

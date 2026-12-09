@@ -3,6 +3,9 @@
   "name": "Reform Dan Scale",
   "type": "rice",
   "levels": [
+    { "id": "theta+", "name": "θ+", "numericValue": 18.3, "color": "#000000" },
+    { "id": "theta", "name": "θ", "numericValue": 18.0, "color": "#000002" },
+    { "id": "theta-", "name": "θ-", "numericValue": 17.7, "color": "#020204" },
     { "id": "eta+", "name": "η+", "numericValue": 17.3, "color": "#000000" },
     { "id": "eta", "name": "η", "numericValue": 17.0, "color": "#050508" },
     { "id": "eta-", "name": "η-", "numericValue": 16.7, "color": "#0a0a14" },

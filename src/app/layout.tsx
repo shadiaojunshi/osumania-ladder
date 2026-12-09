@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: FOUC_SCRIPT }} />
       </head>
-      <body className="bg-white text-gray-900 dark:bg-neutral-950 dark:text-neutral-100" suppressHydrationWarning>
+      <body className="bg-[#f5f7fb] text-slate-900 dark:bg-[#10131c] dark:text-slate-100 antialiased" suppressHydrationWarning>
         <PrefsHydrator />
         <NumberInputWheelGuard />
         <WelcomeModal />

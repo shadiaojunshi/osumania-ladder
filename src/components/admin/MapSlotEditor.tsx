@@ -120,20 +120,59 @@ function EstimateHint({
   if (status === 'loading') return <span className="text-[10px] text-gray-400 dark:text-neutral-500">{t('mapSlot.estimate.loading')}</span>
   if (status === 'error') return <button type="button" onClick={onEstimate} className="text-[10px] text-gray-400 dark:text-neutral-500 hover:underline" title={t(errorKey || 'mapSlot.estimate.unavailable')}>{t('mapSlot.estimate.unavailableShort')}</button>
   if (!estimate) return null
-  const label = field === 'ln' ? estimate.lnLabel : estimate.rcLabel
-  const parsed = field === 'ln' ? labelToNumeric(estimate.lnLabel) : (estimate.rcNumeric ?? labelToNumeric(estimate.rcLabel))
+  if (field === 'rc') {
+    const label = estimate.rcLabel
+    const parsed = estimate.rcNumeric ?? (label ? labelToNumeric(label) : null)
+    return (
+      <span
+        className="inline-flex flex-wrap items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-300 whitespace-nowrap"
+        title={`${t(estimate.source === 'r2' ? 'mapSlot.estimate.uploadedSource' : 'mapSlot.estimate.onlineSource')} ${t('mapSlot.estimate.source')}`}
+      >
+        <span>{t('mapSlot.estimate.prefix')} {label || t('mapSlot.estimate.noResult')}{parsed != null ? ` (${parsed.toFixed(2)})` : ''}</span>
+        {parsed != null && (
+          <button
+            type="button"
+            aria-label={`${t('mapSlot.estimate.apply')} RC`}
+            onClick={() => onApply(parsed)}
+            className="px-1 py-0.5 border border-emerald-300 dark:border-emerald-700 rounded hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+          >
+            {t('mapSlot.estimate.apply')}
+          </button>
+        )}
+        <button type="button" onClick={onEstimate} className="hover:underline">{t('mapSlot.estimate.refresh')}</button>
+      </span>
+    )
+  }
+
+  const lnResults = [
+    { name: 'Sunny', label: estimate.ln.sunny?.label },
+    { name: 'SW', label: estimate.ln.sunnyWindow?.label },
+    { name: 'SWR', label: estimate.ln.mixedBlocks?.label },
+  ]
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-300 whitespace-nowrap" title={`${t(estimate.source === 'r2' ? 'mapSlot.estimate.uploadedSource' : 'mapSlot.estimate.onlineSource')} ${t('mapSlot.estimate.source')}`}>
-      <span>{t('mapSlot.estimate.prefix')} {label}{parsed != null ? ` (${parsed.toFixed(2)})` : ''}</span>
-      {parsed != null && (
-        <button
-          type="button"
-          onClick={() => onApply(parsed)}
-          className="px-1 py-0.5 border border-emerald-300 dark:border-emerald-700 rounded hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
-        >
-          {t('mapSlot.estimate.apply')}
-        </button>
-      )}
+    <span
+      className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-emerald-700 dark:text-emerald-300"
+      title={`${t(estimate.source === 'r2' ? 'mapSlot.estimate.uploadedSource' : 'mapSlot.estimate.onlineSource')} ${t('mapSlot.estimate.source')}`}
+    >
+      {lnResults.map(({ name, label }) => {
+        const value = label ? labelToNumeric(label) : null
+        return (
+          <span key={name} className="inline-flex flex-wrap items-center gap-1">
+            <strong>{name}</strong>
+            <span>{label || t('mapSlot.estimate.noResult')}{value != null ? ` (${value.toFixed(2)})` : ''}</span>
+            {value != null && (
+              <button
+                type="button"
+                aria-label={`${t('mapSlot.estimate.apply')} ${name} LN`}
+                onClick={() => onApply(value)}
+                className="px-1 py-0.5 border border-emerald-300 dark:border-emerald-700 rounded hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+              >
+                {t('mapSlot.estimate.apply')}
+              </button>
+            )}
+          </span>
+        )
+      })}
       <button type="button" onClick={onEstimate} className="hover:underline">{t('mapSlot.estimate.refresh')}</button>
     </span>
   )

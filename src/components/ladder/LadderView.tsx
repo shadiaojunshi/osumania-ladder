@@ -1,33 +1,37 @@
 'use client'
 
-import { useViewStore } from '@/stores/viewStore'
+import { DEFAULT_LADDER_ZOOM, useViewStore } from '@/stores/viewStore'
 import { getDifficultyColor } from '@/lib/difficulty'
-import type { Tournament, Round } from '@/lib/types'
+import type { Tournament, Round, ReferencePoint } from '@/lib/types'
 import { tournaments } from '@/generated/tournaments'
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
+import type { WheelEvent } from 'react'
 import { HoverCard } from './HoverCard'
 import { RoundDetailModal } from './RoundDetailModal'
 import { countableMaps } from '@/lib/difficultyCount'
 // 键型判读与筛选收敛的唯一实现在 lib（集合从键型目录推导，不再硬编码）
-import { scopeToFilter, isLnBased, getLnDiff, projectedDifficulties, resolveTitleAvg } from '@/lib/ladderScope'
+import { isLnBased, getLnDiff, projectedDifficulties, resolveTitleAvg } from '@/lib/ladderScope'
 import { createTournamentSearchIndex, searchTournaments } from '@/lib/tournamentSearch'
 import { LadderSearchResults } from './LadderSearchResults'
 import { useT } from '@/lib/i18n'
 import type { RoundLayout } from '@/lib/roundLabelLayout'
-import { ORIGIN_Y, yForDifficulty, computeRangeGeometry, computeScalarGeometry } from '@/lib/ladderGeometry'
-import { updateLadderHover, type LadderHover } from '@/lib/ladderHover'
-import { RangeDecoration, rangeSurface } from './RangeSurface'
+import { COLUMN_HEADER_HEIGHT, ORIGIN_Y, plotSpan, yForDifficulty, computeRangeGeometry, computeScalarGeometry } from '@/lib/ladderGeometry'
+import { createLadderAxis, LN_TOP_DAN, LN_TOP_BADGE_DAN, RF_EPSILON_DAN, RF_TOP_DAN, type LadderAxis } from '@/lib/ladderAxis'
+import { sortTournamentsForLadder } from '@/lib/ladderSort'
+import { computeRoundStacking, pickRoundAtColumnY } from '@/lib/roundStacking'
+import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '@/lib/referencePointLayout'
+import { roundAtBoxHeight, updateLadderHover, type LadderHover } from '@/lib/ladderHover'
+import { ladderRangeGradient, RangeDecoration, rangeSurface } from './RangeSurface'
 import { TournamentIdentity } from './TournamentIdentity'
 import { tournamentIcons } from '@/generated/tournamentIcons'
 
 const searchIndex = createTournamentSearchIndex(tournaments)
 
-const DIFFICULTY_RANGE = { min: 0.5, max: 16.5 }
 const BOX_HEIGHT_TYPE = 28
 type RegisterRangeHover = (element: HTMLButtonElement, update: (x: number, y: number) => void) => () => void
 
 export function LadderView() {
-  const { mode, zoom, columnWidth, rowHeight, rfLnOffset, activeFilter, searchQuery, sortMode, customOrder, hideQualifiers, yearFilter, roundFilter, roundBorderAlways } = useViewStore()
+  const { mode, zoom, columnWidth, rowHeight, spacing, rfAnchor, lnAnchor, showHighRanks, activeFilter, searchQuery, sortMode, customOrder, hideQualifiers, yearFilter, roundFilter, roundBorderAlways } = useViewStore()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const leftRef = useRef<HTMLDivElement>(null)
   const rightRef = useRef<HTMLDivElement>(null)
@@ -43,14 +47,20 @@ export function LadderView() {
   // slot = 被悬浮的那个框的槽位名(多 TB/HB 拆框时才有);有它才能按"那张图的实际难度"出段位。
   const [hoveredRound, setHoveredRound] = useState<LadderHover | null>(null)
   const [detailRound, setDetailRound] = useState<{ round: Round; tournament: Tournament } | null>(null)
+  const [hoveredColId, setHoveredColId] = useState<string | null>(null)
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const detailTriggerRef = useRef<HTMLElement | null>(null)
 
-  const diffRange = DIFFICULTY_RANGE.max - DIFFICULTY_RANGE.min
-  // 任务 D 统一几何:比赛列头 32px + 顶部超界带 32px + 常规绘图区。
-  // 所有难度 y = ORIGIN_Y + 线性映射;三视图与左右标尺共用同一 contentHeight。
-  const plotHeight = diffRange * rowHeight * zoom
+  const axis = useMemo(() => createLadderAxis(spacing, rfAnchor, lnAnchor, showHighRanks), [spacing, rfAnchor, lnAnchor, showHighRanks])
+  const gradient = useMemo(() => ladderRangeGradient(axis), [axis])
+  const zoomScale = zoom / DEFAULT_LADDER_ZOOM
+  const scaledColumnWidth = columnWidth * zoomScale
+  const columnGap = 10 * zoomScale
+  const plotHeight = plotSpan(axis.bounds) * rowHeight * zoom
   const contentHeight = ORIGIN_Y + plotHeight
+  const alignmentY = yForDifficulty(axis.project(rfAnchor, 'rf'), plotHeight, axis.bounds)
+  const previousLayout = useRef({ zoom, rowHeight, axis, plotHeight, rfAnchor, lnAnchor, showHighRanks })
+  const lastScrollTop = useRef(0)
 
   const searchResults = useMemo(() => searchTournaments(searchIndex, searchQuery).filter(({ tournament }) => {
     if (yearFilter !== null && tournament.year !== yearFilter) return false
@@ -58,28 +68,35 @@ export function LadderView() {
   }), [searchQuery, yearFilter, roundFilter])
   const filteredTournaments = useMemo(() => searchResults.map(({ tournament }) => tournament), [searchResults])
 
-  const sortedTournaments = (() => {
-    if (customOrder) {
-      return [...filteredTournaments].sort((a, b) => {
-        const ai = customOrder.indexOf(a.id)
-        const bi = customOrder.indexOf(b.id)
-        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
+  const sortedTournaments = useMemo(
+    () =>
+      sortTournamentsForLadder(filteredTournaments, {
+        sortMode,
+        customOrder,
+        activeFilter,
+        hideQualifiers,
+        roundFilter,
+        axis,
+      }),
+    [filteredTournaments, sortMode, customOrder, activeFilter, hideQualifiers, roundFilter, axis],
+  )
+
+  const majorGridLines = useMemo(() => {
+    return reformLevels
+      .filter((l) => GRID_RF_IDS.has(l.id))
+      .map((l) => {
+        const pos = axis.project(l.numericValue, 'rf')
+        if (pos > axis.bounds.max || pos < axis.bounds.min) return null
+        return { id: l.id, y: yForDifficulty(pos, plotHeight, axis.bounds) }
       })
-    }
-    if (sortMode === 'default') return filteredTournaments
-    const getAvg = (t: Tournament) => {
-      const allDiffs = t.rounds.flatMap((r) => countableMaps(r.maps).filter((m) => m.type !== 'TB').map((m) => m.difficulty))
-      return allDiffs.length > 0 ? allDiffs.reduce((s, d) => s + d, 0) / allDiffs.length : 0
-    }
-    return [...filteredTournaments].sort((a, b) =>
-      sortMode === 'difficulty-desc' ? getAvg(b) - getAvg(a) : getAvg(a) - getAvg(b)
-    )
-  })()
+      .filter((item): item is { id: string; y: number } => item !== null)
+  }, [axis, plotHeight])
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current
     if (!el) return
     const scrollTop = el.scrollTop
+    lastScrollTop.current = scrollTop
     if (leftRef.current) leftRef.current.scrollTop = scrollTop
     if (rightRef.current) rightRef.current.scrollTop = scrollTop
     if (mode !== 'tournament' || scrollFrameRef.current !== null) return
@@ -96,6 +113,35 @@ export function LadderView() {
       else setHoveredRound(null)
     })
   }, [mode])
+
+  const scrollFromSidebar = (event: WheelEvent<HTMLDivElement>) => {
+    const el = scrollContainerRef.current
+    if (!el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1
+    el.scrollTop += event.deltaY * unit
+  }
+
+  useLayoutEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    const previous = previousLayout.current
+    previousLayout.current = { zoom, rowHeight, axis, plotHeight, rfAnchor, lnAnchor, showHighRanks }
+    const anchorsChanged = rfAnchor !== previous.rfAnchor || lnAnchor !== previous.lnAnchor
+    const zoomRatio = zoom / previous.zoom
+    if (zoomRatio !== 1) el.scrollLeft += (el.scrollLeft + el.clientWidth / 2) * (zoomRatio - 1)
+    if (anchorsChanged && showHighRanks && (rfAnchor > RF_EPSILON_DAN || lnAnchor > LN_TOP_BADGE_DAN)) {
+      const visibleHeight = Math.max(0, el.clientHeight - COLUMN_HEADER_HEIGHT)
+      el.scrollTop = alignmentY - COLUMN_HEADER_HEIGHT - visibleHeight / 3
+    } else if (showHighRanks !== previous.showHighRanks || lastScrollTop.current > 0) {
+      // Use the offset before the DOM resized: the browser may already have clamped scrollTop.
+      const scale = zoomRatio * rowHeight / previous.rowHeight
+      const center = (el.clientHeight + COLUMN_HEADER_HEIGHT) / 2
+      const oldTop = yForDifficulty(previous.axis.standardTop, previous.plotHeight, previous.axis.bounds)
+      const newTop = yForDifficulty(axis.standardTop, plotHeight, axis.bounds)
+      el.scrollTop = newTop + (lastScrollTop.current + center - oldTop) * scale - center
+    }
+    handleScroll()
+  }, [zoom, rowHeight, axis, plotHeight, rfAnchor, lnAnchor, alignmentY, showHighRanks, handleScroll])
 
   const showHover = useCallback((round: Round, tournament: Tournament, x: number, y: number, type?: string, slot?: string) => {
     if (hideTimeoutRef.current) {
@@ -157,7 +203,7 @@ export function LadderView() {
   }, [])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f5f7fb] dark:bg-[#10131c]">
       {searchQuery.trim() && (
         <LadderSearchResults
           key={`${searchQuery}/${yearFilter}/${roundFilter}`}
@@ -166,35 +212,57 @@ export function LadderView() {
         />
       )}
       <div className="flex-1 flex overflow-hidden">
-        <LeftScaleInner ref={leftRef} plotHeight={plotHeight} />
+        <LeftScaleInner ref={leftRef} plotHeight={plotHeight} axis={axis} onWheel={scrollFromSidebar} />
 
         <div
           data-ladder-scroll
-          className="flex-1 overflow-auto"
+          className="flex-1 overflow-auto [overflow-anchor:none]"
           ref={scrollContainerRef}
           onScroll={handleScroll}
           onMouseMove={(e) => { pointerRef.current = { x: e.clientX, y: e.clientY } }}
-          onMouseLeave={() => { pointerRef.current = null }}
+          onMouseLeave={() => {
+            pointerRef.current = null
+            setHoveredColId(null)
+          }}
         >
           <div
-            className="relative flex gap-2 px-2"
+            className="relative flex"
             style={{
               height: contentHeight,
-              minWidth: sortedTournaments.length * (columnWidth + 8),
+              minWidth: sortedTournaments.length * (scaledColumnWidth + columnGap) + columnGap * 2,
+              gap: columnGap,
+              paddingInline: columnGap,
             }}
           >
+            {/* 极淡主段位水平参考线 */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+              {majorGridLines.map((line) => (
+                <div
+                  key={line.id}
+                  className="absolute inset-x-0 border-t border-slate-300/45 dark:border-slate-400/[0.07]"
+                  style={{ top: line.y }}
+                />
+              ))}
+            </div>
+
+            {alignmentY >= ORIGIN_Y && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-indigo-400/55" style={{ top: alignmentY }} />
+            )}
             {sortedTournaments.map((tournament) => (
               <TournamentColumn
                 key={tournament.id}
                 tournament={tournament}
                 mode={mode}
                 plotHeight={plotHeight}
-                columnWidth={columnWidth}
+                columnWidth={scaledColumnWidth}
                 activeFilter={activeFilter}
-                rfLnOffset={rfLnOffset}
+                axis={axis}
+                gradient={gradient}
                 hideQualifiers={hideQualifiers}
                 roundFilter={roundFilter}
                 roundBorderAlways={roundBorderAlways}
+                isHoveredColumn={hoveredColId === tournament.id}
+                onColumnEnter={() => setHoveredColId(tournament.id)}
                 registerRangeHover={registerRangeHover}
                 onHover={(round, x, y, type, slot) => showHover(round, tournament, x, y, type, slot)}
                 onLeave={scheduleHide}
@@ -204,7 +272,7 @@ export function LadderView() {
           </div>
         </div>
 
-        <RightRefInner ref={rightRef} plotHeight={plotHeight} />
+        <RightRefInner ref={rightRef} plotHeight={plotHeight} axis={axis} onWheel={scrollFromSidebar} />
 
         {hoveredRound && (
           <HoverCard
@@ -238,25 +306,60 @@ export function LadderView() {
 
 /* Inline left scale that scrolls in sync */
 import { forwardRef } from 'react'
-import { difficultyToY as d2y } from '@/lib/difficulty'
 import reformDanData from '@data/scales/reform-dan.json'
 import lnDanData from '@data/scales/ln-dan.json'
 import type { DanLevel } from '@/lib/types'
 import { adjustScaleColorForTheme } from '@/lib/scaleColor'
 import { usePrefsStore } from '@/stores/prefsStore'
 
-const reformLevels = reformDanData.levels as DanLevel[]
-const lnLevels = lnDanData.levels as DanLevel[]
+const reformLevels = (reformDanData.levels as DanLevel[]).filter(level => level.numericValue <= RF_TOP_DAN)
+const lnLevels = (lnDanData.levels as DanLevel[]).filter(level => level.numericValue <= LN_TOP_DAN)
 
 const MAJOR_RF = new Set([
-  'eta', 'zeta', 'epsilon', 'delta', 'gamma', 'beta', 'alpha',
+  'zeta', 'epsilon', 'delta', 'gamma', 'beta', 'alpha',
   'rf10', 'rf9', 'rf8', 'rf7', 'rf6', 'rf5', 'rf4', 'rf3', 'rf2', 'rf1',
   'intro3', 'intro2', 'intro1',
+])
+
+const GRID_RF_IDS = new Set([
+  'zeta', 'epsilon', 'delta', 'gamma', 'beta', 'alpha',
+  'rf10', 'rf9', 'rf8', 'rf7', 'rf6', 'rf5', 'rf4', 'rf3', 'rf2', 'rf1',
 ])
 
 const MAJOR_LN = new Set(
   lnLevels.filter((l) => !l.id.includes('+') && !l.id.includes('-')).map((l) => l.id)
 )
+
+const BADGE_SIZE_MULTIPLIERS: Readonly<Record<string, number>> = {
+  alpha: 0.85,
+  epsilon: 0.95,
+  tachyon: 1.1,
+}
+
+function DanBadge({ rank, name, side, major, size }: {
+  rank: string
+  name: string
+  side: 'rc' | 'ln'
+  major: boolean
+  size: number
+}) {
+  const asset = rank.replace(/^(rf|ln)/, '').replace(/-$/, '-minus').replace(/\+$/, '-plus')
+  const label = rank === 'tachyon' ? 'Tachyon' : `${side.toUpperCase()} ${name}`
+  const displaySize = size * (BADGE_SIZE_MULTIPLIERS[rank.replace(/[+-]$/, '')] ?? 1)
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/dan-badges/${side}/${asset}.png`}
+      alt={label}
+      title={label}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className="object-contain"
+      style={{ width: displaySize * 1.4, height: displaySize, opacity: major ? 1 : 0.44 }}
+    />
+  )
+}
 
 // 检测视口宽度档位。'wide' = >=768,'narrow' = 480-767,'tiny' = <480。
 // SSR 时返回 'wide',挂载后即纠正。tiny 给左栏再瘦一档。
@@ -283,91 +386,125 @@ function useViewportTier(): ViewportTier {
   return tier
 }
 
-const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number }>(
-  function LeftScaleInner({ plotHeight }, ref) {
-    const { activeFilter, rfLnOffset } = useViewStore()
+type LadderSidebarProps = { plotHeight: number; axis: LadderAxis; onWheel: (event: WheelEvent<HTMLDivElement>) => void }
+
+const LeftScaleInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
+  function LeftScaleInner({ plotHeight, axis, onWheel }, ref) {
+    const { activeFilter, rfAnchor, lnAnchor } = useViewStore()
     const theme = usePrefsStore((s) => s.theme)
-    const showOnlyLn = activeFilter === 'LN' || activeFilter === 'HB'
+    const showOnlyLn = activeFilter === 'LN'
     const showOnlyRf = activeFilter === 'RC' || activeFilter === 'SV'
     const showBoth = !showOnlyLn && !showOnlyRf
     const tier = useViewportTier()
     const tiny = tier === 'tiny'
     const narrow = tier !== 'wide'
 
-    // tiny 档(< 480px)再砍一档:双轴 50px,单轴 32px。左栏只放两列小数字,够看就行。
+    // 窄屏收紧标尺宽度，双轴各占一半。
     const totalWidth = tiny
       ? (showBoth ? 50 : 32)
       : narrow
-      ? (showBoth ? 70 : 42)
-      : (showBoth ? 110 : 70)
+      ? (showBoth ? 66 : 42)
+      : (showBoth ? 102 : 70)
+    const rfWidth = showBoth ? Math.ceil(totalWidth / 2) : totalWidth
+    const lnWidth = showBoth ? Math.floor(totalWidth / 2) : totalWidth
+    const innerPadding = !showBoth || tiny ? 0 : narrow ? 2 : 4
 
     // 任务 D:与三视图共用同一原点。标尺顶部同样预留列头+超界带 64px。
     const contentHeight = ORIGIN_Y + plotHeight
+    const pixelsPerRow = plotHeight / plotSpan(axis.bounds)
+    const compact = pixelsPerRow < 70
+    const majorBadgeSize = Math.min(tiny ? 15 : narrow ? 18 : 21, pixelsPerRow * 0.32)
+    const minorBadgeSize = majorBadgeSize * 0.72
+    // The top tick is centered on the plot origin, so leave room for its upper half.
+    const scaleClipTop = ORIGIN_Y - majorBadgeSize / 2 - 1
+    const tachyonY = yForDifficulty(axis.project(13.5, 'rf'), plotHeight, axis.bounds)
+    const alignedY = yForDifficulty(axis.project(rfAnchor, 'rf'), plotHeight, axis.bounds)
 
     return (
-      <div className={`border-r border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0`} style={{ width: totalWidth }} ref={ref}>
-        <div className="relative" style={{ height: contentHeight }}>
+      <div className="border-r border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0" style={{ width: totalWidth }} ref={ref} onWheel={onWheel}>
+        <div className="sticky top-0 z-20 h-0">
+          <div className="flex h-8 items-center bg-[#f5f7fb]/90 text-center text-[10px] font-semibold text-gray-500 backdrop-blur-md dark:bg-[#10131c]/90 dark:text-neutral-400">
+            {!showOnlyLn && <span style={{ width: rfWidth }}>RC</span>}
+            {!showOnlyRf && <span style={{ width: lnWidth }}>LN</span>}
+          </div>
+        </div>
+        <div
+          data-ladder-scale
+          className="relative"
+          style={{ height: contentHeight, clipPath: `inset(${scaleClipTop}px 0 0)` }}
+        >
           {/* RF scale - show when not filtering LN/HB only */}
           {!showOnlyLn && reformLevels.map((level) => {
-            const y = ORIGIN_Y + d2y(level.numericValue, plotHeight, DIFFICULTY_RANGE)
+            const position = axis.project(level.numericValue, 'rf')
+            const y = yForDifficulty(position, plotHeight, axis.bounds)
             const isMajor = MAJOR_RF.has(level.id)
-            const labelW = tiny
-              ? (showBoth ? 26 : 32)
-              : narrow
-              ? (showBoth ? 36 : 42)
-              : (showBoth ? 55 : 70)
-            const padCls = tiny ? 'pl-0.5' : narrow ? 'pl-1' : 'pl-2'
+            const aligned = level.numericValue === rfAnchor
+            const visible = position <= axis.bounds.max && (isMajor || aligned || position >= axis.standardTop || !compact)
             const fontMajor = tiny ? '9px' : narrow ? '10px' : '12px'
             const fontMinor = tiny ? '7px' : narrow ? '8px' : '9px'
             return (
               <div
                 key={level.id}
-                className="absolute flex items-center"
-                style={{ top: y - 8, left: 0, width: labelW }}
+                data-rf-rank={level.id}
+                data-aligned={aligned || undefined}
+                className={`absolute flex -translate-y-1/2 items-center justify-center ${aligned ? 'border-y border-indigo-400/40 bg-indigo-500/10' : ''}`}
+                style={{ top: y, left: 0, width: rfWidth, paddingRight: innerPadding, visibility: visible ? undefined : 'hidden' }}
               >
-                <span
-                  className={`scale-label ${padCls}`}
-                  style={{
+                {level.id.startsWith('intro') ? (
+                  <span className="scale-label" style={{
                     color: adjustScaleColorForTheme(level.color, theme),
                     fontSize: isMajor ? fontMajor : fontMinor,
                     opacity: isMajor ? 1 : 0.4,
-                  }}
-                >
-                  {level.name}
-                </span>
+                  }}>{level.name}</span>
+                ) : (
+                  <DanBadge rank={level.id} name={level.name} side="rc" major={isMajor || aligned} size={isMajor || aligned ? majorBadgeSize : minorBadgeSize} />
+                )}
               </div>
             )
           })}
 
+          {!showOnlyLn && (
+            <div
+              data-rf-rank="tachyon"
+              data-aligned={rfAnchor === 13.5 || undefined}
+              className={`absolute flex -translate-y-1/2 items-center justify-center ${rfAnchor === 13.5 ? 'border-y border-indigo-400/40 bg-indigo-500/10' : ''}`}
+              style={{ top: tachyonY, left: 0, width: rfWidth, paddingRight: innerPadding }}
+            >
+              <DanBadge rank="tachyon" name="T" side="rc" major size={minorBadgeSize} />
+            </div>
+          )}
+
           {/* LN scale - show when not filtering RC/SV only */}
           {!showOnlyRf && lnLevels.map((level) => {
-            const lnY = ORIGIN_Y + d2y(level.numericValue - rfLnOffset, plotHeight, DIFFICULTY_RANGE)
+            const position = axis.project(level.numericValue, 'ln')
+            const lnY = yForDifficulty(position, plotHeight, axis.bounds)
             const isMajor = MAJOR_LN.has(level.id)
-            const labelW = tiny
-              ? (showBoth ? 24 : 32)
-              : narrow
-              ? (showBoth ? 32 : 42)
-              : (showBoth ? 50 : 70)
-            const padCls = tiny ? 'pr-0.5' : narrow ? 'pr-1' : 'pr-2'
-            const fontMajor = tiny ? '9px' : narrow ? '10px' : '11px'
-            const fontMinor = tiny ? '7px' : narrow ? '8px' : '9px'
+            const aligned = level.numericValue === lnAnchor
+            const prominent = isMajor || aligned
+            const visible = position <= axis.bounds.max && (isMajor || aligned || level.numericValue >= LN_TOP_BADGE_DAN || !compact)
             return (
               <div
                 key={level.id}
-                className="absolute flex items-center"
-                style={{ top: lnY - 8, right: 0, width: labelW }}
+                data-ln-rank={level.id}
+                data-aligned={aligned || undefined}
+                className={`absolute flex -translate-y-1/2 items-center justify-center ${aligned ? 'border-y border-indigo-400/40 bg-indigo-500/10' : ''}`}
+                style={{ top: lnY, right: 0, width: lnWidth, paddingLeft: innerPadding, visibility: visible ? undefined : 'hidden' }}
               >
-                <span
-                  className={`scale-label text-right w-full ${padCls}`}
-                  style={{
-                    color: '#6366f1',
-                    fontSize: isMajor ? fontMajor : fontMinor,
-                    opacity: isMajor ? 0.9 : 0.35,
-                  }}
-                >
-                  {level.name}
-                </span>
+                <DanBadge rank={level.id} name={level.name} side="ln" major={prominent} size={prominent ? majorBadgeSize : minorBadgeSize} />
               </div>
+            )
+          })}
+          {(['rf', 'ln'] as const).map(side => {
+            const isRf = side === 'rf'
+            const anchor = isRf ? rfAnchor : lnAnchor
+            if ((isRf ? showOnlyLn : showOnlyRf) || anchor % 1 !== 0.5 || (isRf && anchor === 13.5) || alignedY < ORIGIN_Y) return null
+            const base = (isRf ? reformLevels : lnLevels).find(level => level.numericValue === Math.floor(anchor))
+            return (
+              <span key={side} data-aligned="true"
+                className="absolute -translate-y-1/2 border-y border-indigo-400/40 bg-indigo-500/10 text-center text-[10px] font-semibold leading-tight text-indigo-700 dark:text-indigo-300"
+                style={{ top: alignedY, [isRf ? 'left' : 'right']: 0, width: isRf ? rfWidth : lnWidth }}>
+                {base?.name}.5
+              </span>
             )
           })}
         </div>
@@ -378,49 +515,24 @@ const LeftScaleInner = forwardRef<HTMLDivElement, { plotHeight: number }>(
 
 import referencesData from '@data/references.json'
 
-interface RefPoint {
-  label: string
-  difficulty: number
-  type?: 'rice' | 'ln' | 'both'
-}
-
-const LABEL_HEIGHT = 16
-
-const RightRefInner = forwardRef<HTMLDivElement, { plotHeight: number }>(
-  function RightRefInner({ plotHeight }, ref) {
-    const { rfLnOffset } = useViewStore()
-    const points = referencesData.points as RefPoint[]
-
+const RightRefInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
+  function RightRefInner({ plotHeight, axis, onWheel }, ref) {
     // 任务 D:与三视图共用同一原点与内容高度。
     const contentHeight = ORIGIN_Y + plotHeight
 
-    const positioned = points
-      .map((point) => {
-        const adjustedDiff = point.type === 'ln' ? point.difficulty - rfLnOffset : point.difficulty
-        const y = ORIGIN_Y + d2y(adjustedDiff, plotHeight, DIFFICULTY_RANGE)
-        return { ...point, rawY: y, displayY: y }
-      })
-      .sort((a, b) => a.rawY - b.rawY)
-
-    for (let i = 1; i < positioned.length; i++) {
-      const prev = positioned[i - 1]
-      const curr = positioned[i]
-      if (curr.displayY - prev.displayY < LABEL_HEIGHT) {
-        curr.displayY = prev.displayY + LABEL_HEIGHT
-      }
-    }
+    const positioned = layoutReferencePoints(referencesData.points as ReferencePoint[], axis, plotHeight)
 
     return (
-      <div className="w-[88px] md:w-[160px] border-l border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0" ref={ref}>
-        <div className="relative" style={{ height: contentHeight }}>
-          {positioned.map((point, i) => (
+      <div className="w-[88px] md:w-[160px] border-l border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0" ref={ref} onWheel={onWheel}>
+        <div data-ladder-references className="relative" style={{ height: contentHeight }}>
+          {positioned.map(({ point, y }, i) => (
             <div
               key={`${point.label}-${i}`}
               className="absolute left-0 right-0 flex items-center"
-              style={{ top: point.displayY - 8 }}
+              style={{ top: ORIGIN_Y + y - REFERENCE_LABEL_HEIGHT / 2, height: REFERENCE_LABEL_HEIGHT }}
             >
               <div className={`w-2 md:w-3 h-px mr-1 shrink-0 ${point.type === 'ln' ? 'bg-indigo-400' : 'bg-purple-300 dark:bg-purple-400'}`} />
-              <span className={`text-[10px] md:text-xs truncate ${point.type === 'ln' ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>
+              <span title={point.label} className={`text-[10px] md:text-xs truncate ${point.type === 'ln' ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>
             </div>
           ))}
         </div>
@@ -466,7 +578,7 @@ function OverflowBand({ items, bordered, onHover, onLeave, onOpenDetail }: {
   // 完整语义保留在 aria-label 里。
   const describe = (item: BandItem) =>
     item.type
-      ? `${item.round.abbreviation} ${item.label ?? item.type} · ${item.sortValue.toFixed(2)}`
+      ? `${item.round.abbreviation} ${item.label ?? item.type} · ${item.displayValue?.toFixed(2)}`
       : item.round.abbreviation
   const ariaOf = (item: BandItem) =>
     `${item.round.name}${item.type ? ` ${item.label ?? item.type}` : ''} · ${t('ladder.overflow.beyond')}${
@@ -533,10 +645,13 @@ function TournamentColumn({
   plotHeight,
   columnWidth,
   activeFilter,
-  rfLnOffset,
+  axis,
+  gradient,
   hideQualifiers,
   roundFilter,
   roundBorderAlways,
+  isHoveredColumn,
+  onColumnEnter,
   registerRangeHover,
   onHover,
   onLeave,
@@ -547,15 +662,21 @@ function TournamentColumn({
   plotHeight: number
   columnWidth: number
   activeFilter: string | null
-  rfLnOffset: number
+  axis: LadderAxis
+  gradient: string
   hideQualifiers: boolean
   roundFilter: string | null
   roundBorderAlways: boolean
+  isHoveredColumn: boolean
+  onColumnEnter: () => void
   registerRangeHover: RegisterRangeHover
   onHover: (round: Round, x: number, y: number, type?: string, slot?: string) => void
   onLeave: () => void
   onOpenDetail: (round: Round, trigger?: HTMLElement | null) => void
 }) {
+  const { bounds, project } = axis
+  const [promotedRoundKey, setPromotedRoundKey] = useState<string | null>(null)
+
   const visibleRounds = useMemo(() => {
     let rs = hideQualifiers ? tournament.rounds.filter((r) => !r.isQualifier) : tournament.rounds
     if (roundFilter) rs = rs.filter((r) => r.abbreviation === roundFilter)
@@ -569,20 +690,18 @@ function TournamentColumn({
     const layouts: RoundLayout[] = []
     visibleRounds.forEach((round, idx) => {
       // TB 不参与 round 框的高度/颜色/段位统计(仅红条另外画)。
-      // LN 系(含 HB)取 ln 值再减 rfLnOffset,统一投影到 rf 轴上。
       // 勾了"不参与难度统计"的图不进框高/颜色(与后台平均值同一口径)。
       // 键型筛选生效时再收窄到该大类 —— 切 RC/LN/HB/TB 时框高与标题高度都会跟着变。
       // 取值口径的唯一实现在 lib/ladderScope(判读集合从键型目录推导,不再硬编码)。
       const roundMaps = countableMaps(round.maps)
-      const adjustedDiffs = projectedDifficulties(roundMaps, activeFilter, rfLnOffset)
+      const adjustedDiffs = projectedDifficulties(roundMaps, activeFilter, axis)
       const computedMin = adjustedDiffs.length > 0 ? Math.min(...adjustedDiffs) : Infinity
       const computedMax = adjustedDiffs.length > 0 ? Math.max(...adjustedDiffs) : -Infinity
-      const allLn = countableMaps(round.maps).filter((m) => m.type !== 'TB').length > 0 &&
-        countableMaps(round.maps).filter((m) => m.type !== 'TB').every((m) => isLnBased(m))
-      const offsetForStored = allLn ? rfLnOffset : 0
-      const storedMin = round.difficulty.min > 0 ? round.difficulty.min - offsetForStored : Infinity
-      const storedMax = round.difficulty.max > 0 ? round.difficulty.max - offsetForStored : -Infinity
-      const storedAvg = round.difficulty.average > 0 ? round.difficulty.average - offsetForStored : null
+      const nonTb = roundMaps.filter((m) => m.type !== 'TB')
+      const storedAxis = nonTb.length > 0 && nonTb.every(isLnBased) ? 'ln' : 'rf'
+      const storedMin = round.difficulty.min > 0 ? project(round.difficulty.min, storedAxis) : Infinity
+      const storedMax = round.difficulty.max > 0 ? project(round.difficulty.max, storedAxis) : -Infinity
+      const storedAvg = round.difficulty.average > 0 ? project(round.difficulty.average, storedAxis) : null
       // computed 有值就完全信任(逐图难度是权威),stored 只作 fallback。
       // 避免 stored 存量脏数据(如把 round.difficulty.min 手工写成 8.5 后没重算)
       // 反过来污染前端显示。
@@ -602,12 +721,12 @@ function TournamentColumn({
         maxDiff = Math.max(maxDiff, center + 0.35)
       }
       // 任务 D:不 clamp 真实难度,先判超界再裁切绘制区。
-      const geometry = computeRangeGeometry(maxDiff, minDiff, plotHeight, DIFFICULTY_RANGE)
+      const geometry = computeRangeGeometry(maxDiff, minDiff, plotHeight, bounds)
       if (!geometry) return
       // 标题高度口径见 lib/ladderScope.resolveTitleAvg(先存量平均、再逐图平均，
       // 两个来源都收窄到当前键型 → 切 RC/LN/HB/TB 时标题位置会跟着变)。
       // 注意这对混合键型轮次是"整轮平均"，若落在框外会被下面的 minY/maxY 夹住。
-      const titleAvg = resolveTitleAvg(round, roundMaps, activeFilter, rfLnOffset)
+      const titleAvg = resolveTitleAvg(round, roundMaps, activeFilter, axis)
       layouts.push({
         key: `${round.id}-${idx}`,
         round,
@@ -622,88 +741,69 @@ function TournamentColumn({
       })
     })
     return layouts
-  }, [mode, visibleRounds, rfLnOffset, plotHeight, activeFilter])
+  }, [mode, visibleRounds, axis, project, bounds, plotHeight, activeFilter])
 
   if (visibleRounds.length === 0) return null
 
-  // 每列共用:列头 z-40(固定预留 32px)。超界带由各视图分支自行渲染,层级见各自分支。
+  const laneHoverClass = isHoveredColumn
+    ? 'rounded-lg bg-indigo-500/[0.04] dark:bg-indigo-400/[0.05]'
+    : ''
+
+  // 每列共用:列头 z-40(固定预留 32px),毛玻璃吸顶过渡。
   const columnHeader = (
-    <div className="text-xs text-center text-gray-500 dark:text-neutral-400 truncate font-medium sticky top-0 z-40 h-8 flex items-center justify-center bg-white dark:bg-neutral-950">
-      {tournament.abbreviation}
+    <div
+      title={tournament.name}
+      className={`sticky top-0 z-40 flex h-8 items-center justify-center border-b px-1.5 text-[11px] font-semibold backdrop-blur-md transition-colors ${
+        isHoveredColumn
+          ? 'border-indigo-400/70 bg-white/95 text-indigo-600 dark:border-indigo-400/50 dark:bg-[#1a2033]/95 dark:text-indigo-300'
+          : 'border-slate-200/70 bg-[#f5f7fb]/85 text-slate-600 dark:border-white/[0.06] dark:bg-[#10131c]/85 dark:text-slate-300'
+      }`}
+    >
+      <span className="truncate">{tournament.abbreviation}</span>
     </div>
   )
 
   if (mode === 'tournament') {
-    // 键型筛选生效时，整列的高度与"指针落在哪一轮"的判定都只看该大类 ——
-    // 否则会出现"框只有 RC 的高度、但指针按全部图反解难度"的错位。
-    const allDiffs = visibleRounds.flatMap((r) =>
-      scopeToFilter(countableMaps(r.maps), activeFilter)
-        .filter((m) => m.type !== 'TB')
-        .map((m) => isLnBased(m) ? getLnDiff(m) - rfLnOffset : m.difficulty)
-    ).filter((d) => d > 0)
+    const byRound = visibleRounds.map((round) => {
+      const maps = countableMaps(round.maps)
+      const diffs = projectedDifficulties(maps, activeFilter, axis)
+      const nonTb = maps.filter((map) => map.type !== 'TB')
+      const storedAxis = nonTb.length > 0 && nonTb.every(isLnBased) ? 'ln' : 'rf'
+      const storedAverage = round.difficulty.average > 0 ? project(round.difficulty.average, storedAxis) : null
+      const average = diffs.length > 0
+        ? diffs.reduce((sum, difficulty) => sum + difficulty, 0) / diffs.length
+        : storedAverage
+      return { round, diffs, average, storedAverage }
+    })
+    const allDiffs = byRound.flatMap(({ diffs }) => diffs)
     // maps 都是 0 时 fallback 到每轮 difficulty.average
-    const fallbackAvgs = visibleRounds
-      .map((r) => {
-        if (r.difficulty.average <= 0) return null
-        const allLn = countableMaps(r.maps).filter((m) => m.type !== 'TB').length > 0 &&
-          countableMaps(r.maps).filter((m) => m.type !== 'TB').every((m) => isLnBased(m))
-        return r.difficulty.average - (allLn ? rfLnOffset : 0)
-      })
-      .filter((v): v is number => v !== null)
-    const pool = allDiffs.length > 0 ? allDiffs : fallbackAvgs
+    const pool = allDiffs.length > 0
+      ? allDiffs
+      : byRound.flatMap(({ storedAverage }) => storedAverage === null ? [] : [storedAverage])
     if (pool.length === 0) return null
     const minDiff = Math.min(...pool)
     const maxDiff = Math.max(...pool)
     // 任务 D:统一几何,去掉旧 `top + 20` 专用偏移;超界时裁切并给红边。
-    const geometry = computeRangeGeometry(maxDiff, minDiff, plotHeight, DIFFICULTY_RANGE)
+    const geometry = computeRangeGeometry(maxDiff, minDiff, plotHeight, bounds)
     if (!geometry) return null
     const lastRound = visibleRounds[visibleRounds.length - 1]
-    const surface = rangeSurface(geometry, plotHeight, minDiff)
-    const { top: surfaceTop, height: surfaceHeight } = surface.style
-    // 悬浮/点击按"指针所在高度"决定指哪一轮:整个比赛只有一个框(最低→最高),
-    // 固定绑最后一轮会让任何位置都显示决赛(站长反馈)。这里把指针 y 反解成难度,
-    // 再取难度区间离它最近的那一轮。
-    // plotHeight 是整段难度区间的高度,perUnit = 每 1 点难度多少像素
-    const perUnit = plotHeight / (DIFFICULTY_RANGE.max - DIFFICULTY_RANGE.min)
-    const roundRanges = visibleRounds.map((round) => {
-      const diffs = scopeToFilter(countableMaps(round.maps), activeFilter)
-        .filter((m) => m.type !== 'TB')
-        .map((m) => (isLnBased(m) ? getLnDiff(m) - rfLnOffset : m.difficulty))
-        .filter((d) => d > 0)
-      return diffs.length > 0
-        ? { round, min: Math.min(...diffs), max: Math.max(...diffs) }
-        : { round, min: null, max: null }
-    })
-    const pickRoundAtPointer = (clientY: number, rectTop: number, rectHeight: number) => {
-      if (perUnit <= 0) return lastRound
-      const ratio = rectHeight > 0 ? (clientY - rectTop) / rectHeight : 0
-      const yContent = surfaceTop + ratio * surfaceHeight
-      const diff = Math.min(
-        DIFFICULTY_RANGE.max,
-        Math.max(DIFFICULTY_RANGE.min, DIFFICULTY_RANGE.max - (yContent - ORIGIN_Y) / perUnit),
-      )
-      let best: { round: Round; min: number | null; max: number | null } | null = null
-      let bestDistance = Infinity
-      for (const entry of roundRanges) {
-        if (entry.min === null || entry.max === null) continue
-        const distance = diff < entry.min ? entry.min - diff : diff > entry.max ? diff - entry.max : 0
-        if (distance < bestDistance) {
-          bestDistance = distance
-          best = entry
-        }
-      }
-      return best ? best.round : lastRound
-    }
+    const surface = rangeSurface(geometry, plotHeight, minDiff, axis, gradient)
+    // 整场框按实际绘制高度均分，难度只决定轮次的顺序。
+    const orderedRounds = byRound
+      .sort((a, b) => (b.average ?? -Infinity) - (a.average ?? -Infinity))
+      .map(({ round }) => round)
+    const pickRoundAtPointer = (clientY: number, rectTop: number, rectHeight: number) =>
+      roundAtBoxHeight(orderedRounds, clientY - rectTop, rectHeight) ?? lastRound
 
     return (
-      <div className="relative shrink-0" style={{ width: columnWidth }}>
+      <div className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`} style={{ width: columnWidth }} onMouseEnter={onColumnEnter}>
         {columnHeader}
         {/* 熔岩头和范围框共用一个按钮、背景和外边框，避免接缝及两套 hover。 */}
         <div className="absolute inset-0" style={{ zIndex: 10 }}>
           {surface.visible && (
             <button
               type="button"
-              className={`round-box absolute left-0 right-0 ${surface.className} ${roundBorderAlways ? 'always-border' : ''}`}
+              className={`round-box absolute left-0.5 right-0.5 ${surface.className} ${roundBorderAlways ? 'always-border' : ''}`}
               aria-label={tournament.name}
               title={tournament.name}
               data-range-hover
@@ -744,33 +844,101 @@ function TournamentColumn({
   }
 
   if (mode === 'round') {
-    const totalRounds = roundLayouts.length
+    const renderedRounds = roundLayouts
+      .map((l, order) => {
+        const geometry = computeRangeGeometry(l.maxDifficulty, l.minDifficulty, plotHeight, bounds)!
+        const surface = rangeSurface(geometry, plotHeight, l.minDifficulty, axis, gradient)
+        if (!surface.visible) return null
+        const desired = yForDifficulty(l.avgDifficulty, plotHeight, bounds)
+        const minY = surface.style.top + 16
+        const maxY = Math.max(surface.style.top + surface.style.height - 16, minY)
+        const desiredLabelY = Math.min(Math.max(desired, minY), maxY)
+        return { layout: l, order, geometry, surface, desiredLabelY }
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+
+    const placements = computeRoundStacking(
+      renderedRounds.map((item) => ({
+        key: item.layout.key,
+        top: item.surface.style.top,
+        bottom: item.surface.style.top + item.surface.style.height,
+        desiredLabelY: item.desiredLabelY,
+        order: item.order,
+        dimmed: item.layout.dimmed,
+      })),
+      { minY: COLUMN_HEADER_HEIGHT + 14, maxY: ORIGIN_Y + plotHeight - 14 },
+    )
+
+    const byKey = new Map(renderedRounds.map((item) => [item.layout.key, item]))
+    const hitCandidates = renderedRounds
+      .filter((item) => !item.layout.dimmed)
+      .map((item) => ({
+        key: item.layout.key,
+        top: item.surface.style.top,
+        bottom: item.surface.style.top + item.surface.style.height,
+        labelY: placements.get(item.layout.key)?.labelY ?? item.desiredLabelY,
+        order: item.order,
+      }))
+
+    const resolveRoundAtClientY = (container: HTMLElement, clientY: number) => {
+      const rect = container.getBoundingClientRect()
+      const hit = pickRoundAtColumnY(hitCandidates, clientY - rect.top)
+      return hit ? byKey.get(hit.key) ?? null : null
+    }
+
     return (
-      <div className="relative shrink-0" style={{ width: columnWidth }}>
+      <div
+        className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`}
+        style={{ width: columnWidth }}
+        onMouseEnter={onColumnEnter}
+        onMouseLeave={() => {
+          setPromotedRoundKey(null)
+          onLeave()
+        }}
+      >
         {columnHeader}
-        {/* 与整场比赛共用裁切、渐变和单表面熔岩；保留重叠布局。 */}
-        <div className="absolute inset-0" style={{ zIndex: 10 }}>
-          {roundLayouts.map((l, i) => {
-            const geometry = computeRangeGeometry(l.maxDifficulty, l.minDifficulty, plotHeight, DIFFICULTY_RANGE)!
-            const surface = rangeSurface(geometry, plotHeight, l.minDifficulty)
-            if (!surface.visible) return null
+        {/* 框体层：全宽对齐不内缩；鼠标移动/点击按「就近文字行区间均分」动态命中重叠或被包住的轮次 */}
+        <div
+          className="absolute inset-0"
+          style={{ zIndex: 10 }}
+          onMouseMove={(e) => {
+            const matched = resolveRoundAtClientY(e.currentTarget, e.clientY)
+            if (matched) {
+              setPromotedRoundKey(matched.layout.key)
+              onHover(matched.layout.round, e.clientX, e.clientY)
+            } else {
+              setPromotedRoundKey(null)
+              onLeave()
+            }
+          }}
+        >
+          {renderedRounds.map(({ layout: l, geometry, surface }) => {
+            const p = placements.get(l.key)
+            const isPromoted = promotedRoundKey === l.key
             return (
               <button
                 type="button"
                 key={l.key}
-                className={`round-box absolute left-1 right-1 ${surface.className} ${l.dimmed ? 'dimmed' : ''} ${roundBorderAlways ? 'always-border' : ''}`}
+                className={`round-box round-managed-hover absolute left-1 right-1 ${surface.className} ${l.dimmed ? 'dimmed' : ''} ${roundBorderAlways ? 'always-border' : ''} ${isPromoted ? 'round-promoted' : ''}`}
                 style={{
                   ...surface.style,
-                  zIndex: totalRounds - i,
+                  zIndex: p?.zIndex ?? 1,
                 }}
-                onMouseEnter={(e) => onHover(l.round, e.clientX, e.clientY)}
-                onMouseLeave={onLeave}
                 onFocus={(e) => {
+                  setPromotedRoundKey(l.key)
                   const rect = e.currentTarget.getBoundingClientRect()
                   onHover(l.round, rect.left + rect.width / 2, rect.top)
                 }}
-                onBlur={onLeave}
-                onClick={(e) => onOpenDetail(l.round, e.currentTarget)}
+                onBlur={() => {
+                  setPromotedRoundKey(null)
+                  onLeave()
+                }}
+                onClick={(e) => {
+                  // 键盘激活(e.detail === 0)打开焦点所在轮；鼠标点击按就近文字行命中目标轮。
+                  const container = e.currentTarget.parentElement
+                  const matched = e.detail !== 0 && container ? resolveRoundAtClientY(container, e.clientY) : null
+                  onOpenDetail(matched ? matched.layout.round : l.round, e.currentTarget)
+                }}
               >
                 <RangeDecoration above={geometry.above} below={geometry.below} />
                 <span className="sr-only">{tournament.abbreviation} {l.round.abbreviation}</span>
@@ -778,25 +946,18 @@ function TournamentColumn({
             )
           })}
         </div>
-        {/* 标题层:z-30,纯文本、不吃指针(点击/悬浮照常落到框体)。
-            高度取该轮的**平均难度**(不是框的几何中心),水平+垂直居中于该高度,
-            画在框体之上,所以不会被任何轮次框盖住。
-            夹两道:列头下方(否则超界框的标题会被吸顶列头压住)、框底之上。 */}
-        <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 30 }}>
-          {roundLayouts.map((l) => {
+        {/* 标题层(z-30)：纯白字 + 投影 + 自动换行，无灰底，指针穿透到下方就近命中逻辑 */}
+        <div className="pointer-events-none absolute inset-0" style={{ zIndex: 30 }}>
+          {renderedRounds.map(({ layout: l, geometry }) => {
             if (l.dimmed) return null
-            const desired = yForDifficulty(l.avgDifficulty, plotHeight, DIFFICULTY_RANGE)
-            const geometry = computeRangeGeometry(l.maxDifficulty, l.minDifficulty, plotHeight, DIFFICULTY_RANGE)!
-            const surface = rangeSurface(geometry, plotHeight, l.minDifficulty)
-            if (!surface.visible) return null
-            const minY = surface.style.top + 16
-            const maxY = Math.max(surface.style.top + surface.style.height - 16, minY)
-            const centerY = Math.min(Math.max(desired, minY), maxY)
+            const p = placements.get(l.key)
+            const labelY = p?.labelY ?? l.paintTop + 16
+            const isPromoted = promotedRoundKey === l.key
             return (
               <span
                 key={l.key}
-                className="round-box-text absolute left-1 right-1"
-                style={{ top: centerY, transform: 'translateY(-50%)' }}
+                className={`round-box-text absolute left-1 right-1 ${isPromoted ? 'is-active' : ''}`}
+                style={{ top: labelY, transform: 'translateY(-50%)' }}
               >
                 {geometry.above && <span aria-hidden className="overflow-marker-arrow mr-1">↑</span>}
                 {tournament.abbreviation} {l.round.abbreviation}
@@ -809,28 +970,23 @@ function TournamentColumn({
   }
 
   // mode === 'type'
+  const weighted = (rfAvg: number | null, lnAvg: number | null): number | null => {
+    const rf = rfAvg !== null ? project(rfAvg, 'rf') : null
+    const ln = lnAvg !== null ? project(lnAvg, 'ln') : null
+    return rf !== null && ln !== null ? rf + (ln - rf) * (2 / 3) : rf ?? ln
+  }
   // label 是框面显示名:多 TB 轮按 slot 拆框时为槽位名(SHOWTB 等),其余等于 type。
-  const allTypeBoxes: { round: Round; type: string; label: string; adjustedAvg: number; roundKey: string }[] = []
+  const allTypeBoxes: { round: Round; type: string; label: string; adjustedAvg: number; roundKey: string; displayValue?: number }[] = []
   for (const [roundIdx, round] of visibleRounds.entries()) {
     const roundKey = `${round.id}-${roundIdx}`
     const types = getUniqueTypes(round)
     for (const type of types) {
       const typeMaps = countableMaps(round.maps).filter((m) => m.type === type)
-      // TB 特判:RF 用 difficulty,LN 用 difficultyLn(都减偏移),两侧平均得 adjustedAvg。
+      // TB 的 RF 和 LN 投影后按 1:2 加权。
       // 缺 LN 值时退化到 RF only;站长填 typeDifficulties 时同理两侧平均。
       // 一轮多张 TB 型图(如 TB + SHOWTB)时按 slot 各自成框,沿用同一加权(用户要求);
       // 单张时保持聚合显示 "TB"。全部无有效值才退化到 typeDifficulties 单框。
       if (type === 'TB') {
-        const weighted = (rfAvg: number | null, lnAvg: number | null): number | null => {
-          if (rfAvg !== null && lnAvg !== null) {
-            // 双值:偏 ln 2/3。rf + (ln - rf)*2/3,比简单平均更贴近实际手感。
-            const lnAdj = lnAvg - rfLnOffset
-            return rfAvg + (lnAdj - rfAvg) * (2 / 3)
-          }
-          if (rfAvg !== null) return rfAvg
-          if (lnAvg !== null) return lnAvg - rfLnOffset
-          return null
-        }
         const avgOf = (maps: typeof typeMaps): number | null => {
           const rfVals = maps.map((m) => m.difficulty).filter((d) => d > 0)
           const lnVals = maps.map((m) => m.difficultyLn ?? 0).filter((d) => d > 0)
@@ -884,15 +1040,7 @@ function TournamentColumn({
           if (td?.rf && td.rf > 0) rfAvg = td.rf
           if (td?.ln && td.ln > 0) lnAvg = td.ln
         }
-        let adjustedAvg: number | null = null
-        if (rfAvg !== null && lnAvg !== null) {
-          const lnAdj = lnAvg - rfLnOffset
-          adjustedAvg = rfAvg + (lnAdj - rfAvg) * (2 / 3)
-        } else if (rfAvg !== null) {
-          adjustedAvg = rfAvg
-        } else if (lnAvg !== null) {
-          adjustedAvg = lnAvg - rfLnOffset
-        }
+        const adjustedAvg = weighted(rfAvg, lnAvg)
         if (adjustedAvg === null) continue
         allTypeBoxes.push({ round, type, label: type, adjustedAvg, roundKey })
         continue
@@ -910,8 +1058,8 @@ function TournamentColumn({
         if (stored && stored > 0) typeAvg = stored
       }
       if (typeAvg === null) continue
-      const adjustedAvg = typeIsLn ? typeAvg - rfLnOffset : typeAvg
-      allTypeBoxes.push({ round, type, label: type, adjustedAvg, roundKey })
+      const adjustedAvg = project(typeAvg, typeIsLn ? 'ln' : 'rf')
+      allTypeBoxes.push({ round, type, label: type, adjustedAvg, roundKey, displayValue: typeAvg })
     }
   }
 
@@ -938,24 +1086,24 @@ function TournamentColumn({
     }
   }
 
-  // 任务 D:type 标量先由现有算法得出 adjustedAvg,再判超界;不把真实难度 clamp 到 16.5。
+  // 按投影后的坐标判断超界，保留原位置用于排序。
   const bandItems: BandItem[] = []
   for (const b of allTypeBoxes) {
-    if (b.adjustedAvg > DIFFICULTY_RANGE.max) {
+    if (b.adjustedAvg > bounds.max) {
       bandItems.push({
         key: `${b.roundKey}-${b.label}-band`,
         round: b.round,
         type: b.type,
         label: b.label,
         sortValue: b.adjustedAvg,
-        displayValue: b.adjustedAvg,
+        displayValue: b.displayValue ?? axis.rfAt(b.adjustedAvg),
         dimmed: !!(activeFilter && activeFilter !== b.type),
       })
     }
   }
 
   return (
-    <div className="relative shrink-0" style={{ width: columnWidth }}>
+    <div className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`} style={{ width: columnWidth }} onMouseEnter={onColumnEnter}>
       {columnHeader}
       {/* 超界带:与 tournament 分支一致——随内容滚动不 sticky,z-35 低于列头,滚过头被列头盖住。 */}
       <div className="absolute top-8 left-0 right-0 h-8 pointer-events-none" style={{ zIndex: 35 }}>
@@ -965,12 +1113,12 @@ function TournamentColumn({
       <div className="absolute inset-0" style={{ zIndex: 10 }}>
         {allTypeBoxes.map(({ round, type, label, adjustedAvg, roundKey }) => {
           // 超界标量完全由顶部熔岩按钮承担；裁切后的残片会被 min-height 撑成第二个框。
-          if (adjustedAvg > DIFFICULTY_RANGE.max) return null
-          const anchorY = yForDifficulty(adjustedAvg, plotHeight, DIFFICULTY_RANGE)
+          if (adjustedAvg > bounds.max) return null
+          const anchorY = yForDifficulty(adjustedAvg, plotHeight, bounds)
           const boxH = BOX_HEIGHT_TYPE
           const scalar = computeScalarGeometry(anchorY, boxH, plotHeight)
           const isDimmed = activeFilter && activeFilter !== type
-          const color = getDifficultyColor(adjustedAvg)
+          const color = getDifficultyColor(axis.rfAt(adjustedAvg))
           const key = `${roundKey}-${label}`
           const info = overlapInfo.get(key)
           // 重叠时把可用区间(cellWidth - 8px,两侧各留 4px)等分 N,box 变窄不撑总宽。
@@ -988,7 +1136,7 @@ function TournamentColumn({
             <button
               type="button"
               key={key}
-              className={`round-box absolute ${isDimmed ? 'dimmed' : ''} ${roundBorderAlways ? 'always-border' : ''} ${adjustedAvg < DIFFICULTY_RANGE.min ? 'overflow-cropped-bottom' : ''}`}
+              className={`round-box absolute ${isDimmed ? 'dimmed' : ''} ${roundBorderAlways ? 'always-border' : ''} ${adjustedAvg < bounds.min ? 'overflow-cropped-bottom' : ''}`}
               style={{
                 top: scalar.paintTop,
                 // 最小点击高度只改绘制外观,不改变锚点。
@@ -1006,7 +1154,7 @@ function TournamentColumn({
               <span className="truncate block w-full text-center">
                 {tournament.abbreviation} {round.abbreviation} {label}
               </span>
-              {adjustedAvg < DIFFICULTY_RANGE.min && <span aria-hidden className="overflow-edge-bottom" />}
+              {adjustedAvg < bounds.min && <span aria-hidden className="overflow-edge-bottom" />}
             </button>
           )
         })}

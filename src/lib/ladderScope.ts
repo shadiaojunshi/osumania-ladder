@@ -18,6 +18,7 @@
 // 扩展名必须写全：本文件会被 node --test 静态导入（见 MEMORY 里的约定）。
 import { REAL_TYPES, PENDING_REAL_TYPE_BY_CATEGORY } from './realTypeCatalog.ts'
 import { normalizeRealType } from './realType.ts'
+import type { LadderAxis } from './ladderAxis.ts'
 
 export interface TypedMap {
   type: string
@@ -74,9 +75,8 @@ export interface ProjectableMap {
  *
  * 规则（与框高、颜色、段位共用，改这里等于三处一起改）：
  *   · TB 不进（TB 只画红条，不参与框高/颜色）；
- *   · LN 系（LN/HB 或 LN/HB 族的真实键型）取 `getLnDiff - rfLnOffset`，
- *     rf 系的取 `difficulty`；
- *   · 投影后 <= 0 视为"这张图没有可用难度"，丢弃。
+ *   · LN 系用 getLnDiff，RF 系用 difficulty，再投影到共用坐标；
+ *   · 缺少有效难度的图不参与计算。
  *
  * 抽出来是为了"切 RC/LN/HB/TB 时框高与标题一起变"这件事能被测试锁住 ——
  * 以前这段算在 React 组件里，node --test 完全碰不到。
@@ -84,17 +84,14 @@ export interface ProjectableMap {
 export function projectedDifficulties(
   maps: ProjectableMap[],
   activeFilter: string | null,
-  rfLnOffset: number,
+  axis: LadderAxis,
 ): number[] {
   const diffs: number[] = []
   for (const m of scopeToFilter(maps, activeFilter)) {
     if (m.type === 'TB') continue
-    if (isLnBased(m)) {
-      const d = getLnDiff(m) - rfLnOffset
-      if (d > 0) diffs.push(d)
-    } else if (m.difficulty > 0) {
-      diffs.push(m.difficulty)
-    }
+    const useLn = isLnBased(m)
+    const raw = useLn ? getLnDiff(m) : m.difficulty
+    if (Number.isFinite(raw) && raw > 0) diffs.push(axis.project(raw, useLn ? 'ln' : 'rf'))
   }
   return diffs
 }
@@ -111,7 +108,7 @@ export interface RoundTitleSource {
  *
  * 两个来源都收窄到当前键型，所以切 RC/LN/HB/TB 时标题位置会跟着变：
  *   · 有键型筛选 → 存量用 `typeDifficulties[当前大类]`，按该大类的投影轴取
- *     （scope 全是 LN 系 → 用 ln 轴再减 rfLnOffset，否则用 rf 轴）；
+ *     （scope 全是 LN 系 → 用 LN 轴，否则用 RF 轴）；
  *   · 无筛选 → 存量用整轮 `average`（整轮平均就是"不筛"的口径）；
  *   · 存量为空/为 0（全库 141/385 轮如此）→ 逐图平均（与框高同一口径）。
  *
@@ -122,16 +119,16 @@ export function resolveTitleAvg(
   round: RoundTitleSource,
   maps: ProjectableMap[],
   activeFilter: string | null,
-  rfLnOffset: number,
+  axis: LadderAxis,
 ): number | null {
   const scope = scopeToFilter(maps, activeFilter)
-  const diffs = projectedDifficulties(maps, activeFilter, rfLnOffset)
+  const diffs = projectedDifficulties(maps, activeFilter, axis)
   const computedAvg = diffs.length > 0 ? diffs.reduce((sum, d) => sum + d, 0) / diffs.length : null
 
   const nonTb = maps.filter((m) => m.type !== 'TB')
   const roundIsLn = nonTb.length > 0 && nonTb.every((m) => isLnBased(m))
   const storedRoundAvg = round.difficulty.average > 0
-    ? round.difficulty.average - (roundIsLn ? rfLnOffset : 0)
+    ? axis.project(round.difficulty.average, roundIsLn ? 'ln' : 'rf')
     : null
 
   const scopeIsLn = scope.length > 0 && scope.every((m) => isLnBased(m))
@@ -139,7 +136,7 @@ export function resolveTitleAvg(
   if (activeFilter) {
     const td = round.typeDifficulties?.[activeFilter]
     const raw = td ? (scopeIsLn ? (td.ln ?? td.rf) : (td.rf ?? td.ln)) : undefined
-    if (raw && raw > 0) storedTypeAvg = scopeIsLn ? raw - rfLnOffset : raw
+    if (raw && raw > 0) storedTypeAvg = axis.project(raw, scopeIsLn ? 'ln' : 'rf')
   }
 
   return (activeFilter ? storedTypeAvg : storedRoundAvg) ?? computedAvg

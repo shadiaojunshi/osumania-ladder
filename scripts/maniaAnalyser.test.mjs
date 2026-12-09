@@ -4,12 +4,12 @@ import { register } from 'node:module'
 
 register(new URL('./_analyser-loader.mjs', import.meta.url))
 
-const sampleChart = (holdPercent = 0, keyCount = 4) => [
+const sampleChart = (holdPercent = 0, keyCount = 4, stepMs = 125) => [
   'osu file format v14', '[General]', 'Mode:3', '[Difficulty]',
   `CircleSize:${keyCount}`, 'OverallDifficulty:8', '[TimingPoints]',
   '0,500,4,2,1,100,1,0', '[HitObjects]',
   ...Array.from({ length: 240 }, (_, index) => {
-    const time = index * 125
+    const time = index * stepMs
     const x = Math.floor((index % keyCount + 0.5) * 512 / keyCount)
     return index % 10 < holdPercent * 10
       ? `${x},192,${time},128,0,${time + 375}:0:0:0:0:`
@@ -17,10 +17,10 @@ const sampleChart = (holdPercent = 0, keyCount = 4) => [
   }),
 ].join('\n')
 
-test('RC estimates retain Mixed output without loading the optional model', async () => {
-  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/2026-11-13/estimate.js')
-  const { runMixedEstimatorFromText } = await import('../public/mania-analyser/2026-11-13/estimator/mixedEstimator.js')
-  const text = sampleChart()
+test('high-difficulty RC estimates retain Mixed output without loading the optional model', async () => {
+  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimate.js')
+  const { runMixedEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimator/mixedEstimator.js')
+  const text = sampleChart(0, 4, 15)
   const expected = runMixedEstimatorFromText(text)
   const result = await runDefaultEstimatorFromText(text, {}, {
     loadCompanella: () => assert.fail('RC must not load the neural model'),
@@ -30,9 +30,36 @@ test('RC estimates retain Mixed output without loading the optional model', asyn
   assert.equal(result.lnStar, 0)
 })
 
+test('7K Mixed estimates use the Polaris calibration without loading the model', async () => {
+  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimate.js')
+  const result = await runDefaultEstimatorFromText(sampleChart(0, 7, 30), {}, {
+    loadCompanella: () => assert.fail('7K must not load the neural model'),
+  })
+  assert.equal(result.actualEstimatorAlgorithm, 'Polaris')
+  assert.equal(result.columnCount, 7)
+  assert.match(result.estDiff, /Regular/)
+  assert.ok(Number.isFinite(result.numericDifficulty))
+})
+
+test('the website compares raw Sunny and SunnyWindow LN scores from the same chart', async () => {
+  const { runWebsiteEstimate } = await import('../public/mania-analyser/3.0.3/estimate.js')
+  const result = await runWebsiteEstimate(sampleChart(0.3))
+  assert.match(result.estDiff, /Reform/)
+  assert.ok(Number.isFinite(result.numericDifficulty))
+  assert.match(result.ln.sunny.label, /LN/)
+  assert.match(result.ln.sunnyWindow.label, /LN/)
+  assert.match(result.ln.mixedBlocks.label, /LN/)
+  assert.notEqual(result.ln.sunny.star, result.ln.sunnyWindow.star)
+
+  const scattered = await runWebsiteEstimate(sampleChart(0.1).replaceAll(/,(\d+),128,0,\d+:/g, (_, time) => `,${time},128,0,${Number(time) + 50}:`))
+  assert.match(scattered.ln.sunny.label, /LN/)
+  assert.equal(scattered.ln.sunnyWindow, null)
+  assert.equal(scattered.ln.mixedBlocks, undefined)
+})
+
 test('HB and LN finish the deferred model stage and preserve the SunnyWindow LN label', async () => {
-  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/2026-11-13/estimate.js')
-  const { runSunnyWindowEstimatorFromText } = await import('../public/mania-analyser/2026-11-13/estimator/sunnyWindowEstimator.js')
+  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimate.js')
+  const { runSunnyWindowEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimator/sunnyWindowEstimator.js')
   for (const ratio of [0.3, 0.7, 1]) {
     const text = sampleChart(ratio)
     const window = runSunnyWindowEstimatorFromText(text)
@@ -56,7 +83,7 @@ test('HB and LN finish the deferred model stage and preserve the SunnyWindow LN 
 })
 
 test('a failed optional stage is reported and can be retried without returning a partial estimate', async () => {
-  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/2026-11-13/estimate.js')
+  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimate.js')
   let calls = 0
   const dependencies = { loadCompanella: async () => ({ estimateCompanella: async () => {
     if (++calls === 1) throw new Error('model download failed')
@@ -101,7 +128,7 @@ test('the browser worker recovers after failure, reuses successful workers, and 
 })
 
 test('browser Mixed estimator bundle analyses a small 4K mania chart', async () => {
-  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/2026-11-13/estimate.js')
+  const { runDefaultEstimatorFromText } = await import('../public/mania-analyser/3.0.3/estimate.js')
   const rows = Array.from(
     { length: 120 },
     (_, index) => `${64 + (index % 4) * 128},192,${index * 100},1,0,0:0:0:0:`,
@@ -171,6 +198,7 @@ test('a rate-limited map does not poison later queued estimates', async () => {
 
   assert.equal(result.beatmapId, 990002)
   assert.equal(result.columnCount, 4)
+  assert.deepEqual(result.ln, { sunny: null, sunnyWindow: null })
   assert.equal(calls.filter((id) => id === 990001).length, 3)
   assert.ok(calls.includes(990002), `later BID was never requested: ${calls.join(',')}`)
 })

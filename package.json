@@ -43,6 +43,7 @@
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.6",
     "googleapis": "^144.0.0",
+    "onnxruntime-common": "1.24.3",
     "postcss": "^8.5.14",
     "react-test-renderer": "19.2.6",
     "tailwindcss": "^4.3.0",

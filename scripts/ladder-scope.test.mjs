@@ -21,7 +21,27 @@ import {
   HB_REAL_TYPES,
 } from '../src/lib/ladderScope.ts'
 
-const OFFSET = 3
+import { createLadderAxis } from '../src/lib/ladderAxis.ts'
+
+const axis = createLadderAxis('linear', 10, 13)
+const lnPosition = axis.project(11, 'ln')
+const hbPosition = axis.project(10, 'ln')
+const mixedAverage = (9 + lnPosition + hbPosition) / 3
+
+test('LN map validity uses the raw value even when display coordinates cross zero', () => {
+  const maps = [
+    { type: 'LN', realType: 'RE', difficulty: 4 },
+    { type: 'LN', realType: 'RE', difficulty: 0 },
+  ]
+  for (const spacing of ['rate', 'linear']) {
+    const shifted = createLadderAxis(spacing, 1, 16.3)
+    assert.ok(shifted.project(4, 'ln') < 0)
+    assert.deepEqual(projectedDifficulties(maps, null, shifted), [shifted.project(4, 'ln')])
+    const raised = createLadderAxis(spacing, 13, 5)
+    assert.ok(raised.project(0, 'ln') > 0)
+    assert.deepEqual(projectedDifficulties(maps, null, raised), [raised.project(4, 'ln')])
+  }
+})
 
 /** 一个混合键型的轮次：RC 9 / LN 11 / HB(rf 7, ln 10) / TB 12。 */
 const roundFixture = {
@@ -61,16 +81,16 @@ test('筛选收敛：该轮没有这个大类时原样返回整轮（避免同�
   assert.equal(scopeToFilter(maps, 'SV').length, maps.length, '该轮没有 SV → 退回整轮')
 })
 
-test('参与几何的难度值：剔 TB、LN 系减偏移、<=0 丢弃（切键型时集合会变）', () => {
+test('参与几何的难度值：剔除TB，投影LN坐标，丢弃原始值<=0的图', () => {
   const maps = roundFixture.maps
-  assert.deepEqual(projectedDifficulties(maps, null, OFFSET), [9, 8, 7], 'RC 9 / LN 11-3 / HB 10-3，TB 不进')
+  assert.deepEqual(projectedDifficulties(maps, null, axis), [9, lnPosition, hbPosition])
 
   // ↓ 这一组就是"切 RC/LN/HB/TB 时框高会变"的根据：每种键型的值集合不同。
-  assert.deepEqual(projectedDifficulties(maps, 'RC', OFFSET), [9])
-  assert.deepEqual(projectedDifficulties(maps, 'LN', OFFSET), [8])
-  assert.deepEqual(projectedDifficulties(maps, 'HB', OFFSET), [7])
-  assert.deepEqual(projectedDifficulties(maps, 'TB', OFFSET), [], 'TB 只画红条，不进框高')
-  assert.deepEqual(projectedDifficulties(maps, 'SV', OFFSET), [9, 8, 7], '该轮没有 SV → 退回整轮口径')
+  assert.deepEqual(projectedDifficulties(maps, 'RC', axis), [9])
+  assert.deepEqual(projectedDifficulties(maps, 'LN', axis), [lnPosition])
+  assert.deepEqual(projectedDifficulties(maps, 'HB', axis), [hbPosition])
+  assert.deepEqual(projectedDifficulties(maps, 'TB', axis), [], 'TB 只画红条，不进框高')
+  assert.deepEqual(projectedDifficulties(maps, 'SV', axis), [9, lnPosition, hbPosition], '该轮没有 SV → 退回整轮口径')
 
   // 0 / 负值不算"有难度"，不能把框高拖到地上。
   const withZeros = [
@@ -78,47 +98,47 @@ test('参与几何的难度值：剔 TB、LN 系减偏移、<=0 丢弃（切键�
     { type: 'RC', realType: 'SS', difficulty: -1, slot: 'RC2' },
     { type: 'RC', realType: 'SS', difficulty: 6, slot: 'RC3' },
   ]
-  assert.deepEqual(projectedDifficulties(withZeros, null, OFFSET), [6])
+  assert.deepEqual(projectedDifficulties(withZeros, null, axis), [6])
 })
 
 test('标题高度：不筛选时优先整轮存量 average，再退到逐图平均', () => {
   const maps = roundFixture.maps
-  assert.equal(resolveTitleAvg(roundFixture, maps, null, OFFSET), 8.5, '用后台填的整轮 average')
+  assert.equal(resolveTitleAvg(roundFixture, maps, null, axis), 8.5, '用后台填的整轮 average')
 
   const noStoredAvg = { ...roundFixture, difficulty: { min: 0, max: 0, average: 0 } }
-  assert.equal(resolveTitleAvg(noStoredAvg, maps, null, OFFSET), 8, 'average 为 0 → 逐图平均 (9+8+7)/3')
+  assert.equal(resolveTitleAvg(noStoredAvg, maps, null, axis), mixedAverage)
 
-  // 整轮全是 LN 系时，存量 average 也要减偏移（与框高同一根轴）。
+  // 整轮全是LN系时，存量average也按LN轴投影。
   const lnOnly = {
     difficulty: { min: 0, max: 0, average: 12 },
     typeDifficulties: { LN: { ln: 12 } },
     maps: [{ type: 'LN', realType: 'RE', difficulty: 12, slot: 'LN1' }],
   }
-  assert.equal(resolveTitleAvg(lnOnly, lnOnly.maps, null, OFFSET), 9)
+  assert.equal(resolveTitleAvg(lnOnly, lnOnly.maps, null, axis), axis.project(12, 'ln'))
 })
 
 test('标题高度：筛选时优先该键型的存量平均，按该键型的投影轴取', () => {
   const maps = roundFixture.maps
-  assert.equal(resolveTitleAvg(roundFixture, maps, 'RC', OFFSET), 9, 'RC 用 typeDifficulties.RC.rf')
-  assert.equal(resolveTitleAvg(roundFixture, maps, 'LN', OFFSET), 8, 'LN 用 typeDifficulties.LN.ln 再减偏移')
-  assert.equal(resolveTitleAvg(roundFixture, maps, 'HB', OFFSET), 7, 'HB 也走 ln 轴，同样减偏移')
+  assert.equal(resolveTitleAvg(roundFixture, maps, 'RC', axis), 9, 'RC 用 typeDifficulties.RC.rf')
+  assert.equal(resolveTitleAvg(roundFixture, maps, 'LN', axis), lnPosition)
+  assert.equal(resolveTitleAvg(roundFixture, maps, 'HB', axis), hbPosition)
 })
 
 test('★ 切 RC/LN/HB/TB 时标题高度会真的变（三种键型给出三个不同高度）', () => {
   const maps = roundFixture.maps
-  const heights = ['RC', 'LN', 'HB'].map((f) => resolveTitleAvg(roundFixture, maps, f, OFFSET))
-  assert.deepEqual(heights, [9, 8, 7])
+  const heights = ['RC', 'LN', 'HB'].map((f) => resolveTitleAvg(roundFixture, maps, f, axis))
+  assert.deepEqual(heights, [9, lnPosition, hbPosition])
   assert.equal(new Set(heights).size, heights.length, '三个高度必须互不相同，否则切 tab 看不出变化')
 })
 
 test('标题高度：该键型没有存量平均时，退到"只有该键型的图"的逐图平均', () => {
   const noTypeStored = { ...roundFixture, typeDifficulties: undefined }
   const maps = roundFixture.maps
-  // 只有 LN 那张图 (11 - 3)；不能退成整轮的平均（那样切 tab 标题就不动了）。
-  assert.equal(resolveTitleAvg(noTypeStored, maps, 'LN', OFFSET), 8)
-  assert.equal(resolveTitleAvg(noTypeStored, maps, 'RC', OFFSET), 9)
+  // LN筛选只取LN图的投影值。
+  assert.equal(resolveTitleAvg(noTypeStored, maps, 'LN', axis), lnPosition)
+  assert.equal(resolveTitleAvg(noTypeStored, maps, 'RC', axis), 9)
   // 该轮没有 SV → 退回整轮口径 → 逐图平均。
-  assert.equal(resolveTitleAvg(noTypeStored, maps, 'SV', OFFSET), 8)
+  assert.equal(resolveTitleAvg(noTypeStored, maps, 'SV', axis), mixedAverage)
 })
 
 test('标题高度：两个来源都没有时返回 null（调用方退到难度区间中点）', () => {
@@ -127,6 +147,6 @@ test('标题高度：两个来源都没有时返回 null（调用方退到难度
     typeDifficulties: undefined,
     maps: [{ type: 'RC', realType: 'SS', difficulty: 0, slot: 'RC1' }],
   }
-  assert.equal(resolveTitleAvg(empty, empty.maps, null, OFFSET), null)
-  assert.equal(resolveTitleAvg(empty, empty.maps, 'RC', OFFSET), null)
+  assert.equal(resolveTitleAvg(empty, empty.maps, null, axis), null)
+  assert.equal(resolveTitleAvg(empty, empty.maps, 'RC', axis), null)
 })

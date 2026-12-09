@@ -1,4 +1,5 @@
 import type { DanLevel } from './types'
+import { plotOffsetY, type Bounds } from './ladderGeometry'
 import reformDanData from '@data/scales/reform-dan.json'
 
 const levels = reformDanData.levels as DanLevel[]
@@ -41,7 +42,8 @@ function interpolateColor(color1: string, color2: string, t: number): string {
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
 }
 
-export function getGradientForRange(minDiff: number, maxDiff: number): string {
+export function getGradientForRange(bounds: Bounds): string {
+  const { min: minDiff, max: maxDiff } = bounds
   const span = maxDiff - minDiff
   // 跨度极小(几乎单点)才退化成纯色。撑到 ±0.35 的窄框(跨度 0.7)也要有渐变,
   // 否则最小高度的框看起来是死板的一块纯色。
@@ -56,7 +58,7 @@ export function getGradientForRange(minDiff: number, maxDiff: number): string {
   for (let i = 0; i <= steps; i++) {
     const diff = maxDiff - (i / steps) * (maxDiff - minDiff)
     const color = getDifficultyColor(diff)
-    const pct = Math.round((i / steps) * 100)
+    const pct = plotOffsetY(diff, 100, bounds)
     stops.push(`${color} ${pct}%`)
   }
   return `linear-gradient(to bottom, ${stops.join(', ')})`

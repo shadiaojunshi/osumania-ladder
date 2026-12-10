@@ -165,6 +165,8 @@ function TypeGuidePanel({ open, onClose }: { open: boolean; onClose: () => void 
   )
 }
 
+const ALL_PACKS = (packsManifest.packs || []) as Pack[]
+
 export default function DownloadPage() {
   const t = useT()
   const lang = usePrefsStore((s) => s.lang)
@@ -173,14 +175,13 @@ export default function DownloadPage() {
   const [guideOpen, setGuideOpen] = useState(false)
   const [csvExpanded, setCsvExpanded] = useState(false)
 
-  const allPacks = (packsManifest.packs || []) as Pack[]
   const pendingMirrors = readPendingMirrors(
     (packsManifest as { pendingMirrors?: unknown }).pendingMirrors,
   )
 
   const { sections, counts, stats } = useMemo(() => {
     const groupsByType = new Map<string, Pack[]>()
-    for (const p of allPacks) {
+    for (const p of ALL_PACKS) {
       if (!groupsByType.has(p.realType)) groupsByType.set(p.realType, [])
       groupsByType.get(p.realType)!.push(p)
     }
@@ -192,8 +193,9 @@ export default function DownloadPage() {
     const familyCounts: Record<string, number> = { ALL: 0 }
     let totalSizeMB = 0
     let latestUpdated = ''
+    const builtSections: { category: (typeof CATEGORIES)[number]; groups: { type: string; parts: Pack[] }[] }[] = []
 
-    const builtSections = CATEGORIES.map((category) => {
+    for (const category of CATEGORIES) {
       const present = category.types
         .map((type) => ({ type, parts: groupsByType.get(type) }))
         .filter((g): g is { type: string; parts: Pack[] } => !!(g.parts && g.parts.length > 0))
@@ -224,20 +226,22 @@ export default function DownloadPage() {
         )
       })
 
-      return { category, groups: filtered }
-    }).filter((sec) => sec.groups.length > 0)
+      if (filtered.length > 0) {
+        builtSections.push({ category, groups: filtered })
+      }
+    }
 
     return {
       sections: builtSections,
       counts: familyCounts,
       stats: {
         groupCount: familyCounts.ALL,
-        partCount: allPacks.length,
+        partCount: ALL_PACKS.length,
         sizeText: formatSizeMB(totalSizeMB),
         latestUpdated,
       },
     }
-  }, [allPacks, activeFamily, query])
+  }, [activeFamily, query])
 
   return (
     <div className="min-h-screen bg-[#f5f7fb] text-slate-900 dark:bg-[#10131c] dark:text-slate-100">
@@ -433,7 +437,7 @@ export default function DownloadPage() {
           )
         })}
 
-        {allPacks.length === 0 ? (
+        {ALL_PACKS.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 py-16 text-center text-slate-400 dark:border-white/10 dark:text-slate-500">
             <p className="mb-2 text-lg">{t('download.empty')}</p>
             <p className="text-sm">{t('download.emptyHint')}</p>

@@ -13,20 +13,6 @@ import reformDanData from '@data/scales/reform-dan.json'
 import lnDanData from '@data/scales/ln-dan.json'
 
 const COMMON_ROUNDS = ['Qual', 'RO32', 'RO16', 'QF', 'SF', 'F', 'GF']
-const isAnchor = ({ id, numericValue }: { id: string; numericValue: number }) =>
-  id === 'zeta+' || id === 'ln16+' || numericValue === LADDER_TOP_DAN
-  || (numericValue >= 1 && numericValue <= LADDER_TOP_DAN && Number.isInteger(numericValue))
-const rfAnchors = reformDanData.levels.filter(isAnchor).reverse()
-const lnAnchors = lnDanData.levels.filter(isAnchor).reverse()
-function fineAnchors(levels: typeof rfAnchors) {
-  const variants = levels.filter(level => level.numericValue >= 1 && !isAnchor(level))
-  const halfSteps = levels.filter(level => Number.isInteger(level.numericValue) && level.numericValue + 0.5 <= LADDER_TOP_DAN)
-    .map(level => ({ id: `${level.id}-half`, name: `${level.name}.5`, numericValue: level.numericValue + 0.5 }))
-  return [...variants, ...halfSteps].sort((a, b) => a.numericValue - b.numericValue)
-}
-const rfFineAnchors = fineAnchors(reformDanData.levels)
-const lnFineAnchors = fineAnchors(lnDanData.levels)
-const axisSelectClass = 'rounded border border-gray-300 bg-white px-1 py-1 text-xs text-indigo-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-indigo-300'
 
 function buildAnchors(levels: { id: string; name: string; numericValue: number }[], maxDan: number) {
   const isMajor = ({ id, numericValue }: { id: string; numericValue: number }) =>

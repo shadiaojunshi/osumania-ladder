@@ -13,9 +13,9 @@
       "order": 1,
       "isQualifier": true,
       "difficulty": {
-        "min": 0,
-        "max": 0,
-        "average": 0
+        "min": 4,
+        "max": 6.4,
+        "average": 5.61
       },
       "maps": [
         {
@@ -32,7 +32,7 @@
           "type": "RC",
           "realType": "JS",
           "name": "",
-          "difficulty": 0,
+          "difficulty": 4.64,
           "beatmapId": 5720148
         },
         {
@@ -40,7 +40,7 @@
           "type": "RC",
           "realType": "MX",
           "name": "hkmori - anybody can find love (except you.) [stage 3:I Need It]",
-          "difficulty": 0,
+          "difficulty": 4.64,
           "beatmapId": 5719931,
           "beatmapsetId": 2570299
         },
@@ -49,7 +49,7 @@
           "type": "LN",
           "realType": "CO",
           "name": "inabakumori - I'm the Rain [Departed [1.1x Rate]]",
-          "difficulty": 0,
+          "difficulty": 4,
           "beatmapId": 5720529,
           "beatmapsetId": 2570477
         },
@@ -58,7 +58,7 @@
           "type": "LN",
           "realType": "LNWC",
           "name": "Wuthering Waves, jixwang, Tarokiki, Emi Evans - Voyaging Star's Farewell [bon voyage]",
-          "difficulty": 0,
+          "difficulty": 6.4,
           "beatmapId": 5719930,
           "beatmapsetId": 2570298
         },
@@ -67,15 +67,23 @@
           "type": "HB",
           "realType": "PDHB",
           "name": "Zennihon Suppoko Nyaago Shineitai - Bon de Nyaago [stage 6 : Nyaago(edit)]",
-          "difficulty": 0,
+          "difficulty": 5.17,
           "beatmapId": 5719954,
-          "beatmapsetId": 2570308
+          "beatmapsetId": 2570308,
+          "difficultyLn": 7
         }
       ],
       "typeDifficulties": {
-        "RC": {},
-        "HB": {},
-        "LN": {},
+        "RC": {
+          "rf": 4.64
+        },
+        "HB": {
+          "rf": 5.17,
+          "ln": 7
+        },
+        "LN": {
+          "ln": 5.2
+        },
         "SV": {},
         "TB": {}
       }
@@ -86,9 +94,9 @@
       "abbreviation": "QF",
       "order": 3,
       "difficulty": {
-        "min": 0,
-        "max": 0,
-        "average": 0
+        "min": 2.83,
+        "max": 6,
+        "average": 4.38
       },
       "maps": [
         {
@@ -105,7 +113,7 @@
           "type": "RC",
           "realType": "SS",
           "name": "xi - Ascension to Heaven [ATC R1 RC1]",
-          "difficulty": 0,
+          "difficulty": 4.58,
           "beatmapId": 5743994,
           "beatmapsetId": 2578164
         },
@@ -114,7 +122,7 @@
           "type": "RC",
           "realType": "JS",
           "name": "Bambee - Bumble bee - speed up [TDK - Bee [20]]",
-          "difficulty": 0,
+          "difficulty": 4.21,
           "beatmapId": 4471793,
           "beatmapsetId": 2127199
         },
@@ -123,7 +131,7 @@
           "type": "RC",
           "realType": "FCJ",
           "name": "Hiina - Aishite [My love [1.05x Rate]]",
-          "difficulty": 0,
+          "difficulty": 5.79,
           "beatmapId": 5744022,
           "beatmapsetId": 2578177
         },
@@ -132,7 +140,7 @@
           "type": "RC",
           "realType": "MX",
           "name": "Arusan - Bohemian Chic [morning]",
-          "difficulty": 0,
+          "difficulty": 3.27,
           "beatmapId": 5743979,
           "beatmapsetId": 2578154
         },
@@ -141,7 +149,7 @@
           "type": "LN",
           "realType": "RE",
           "name": "Kessoku Band - Seiza Ni Naretara (Minawa Tsumiki Bootleg) [Bocchi Der Felsen!]",
-          "difficulty": 0,
+          "difficulty": 4,
           "beatmapId": 4587744,
           "beatmapsetId": 2173203
         },
@@ -150,7 +158,7 @@
           "type": "LN",
           "realType": "CO",
           "name": "yabaissu - Nyan Dead(feat. Hatsune Miku) [^Nyan^]",
-          "difficulty": 0,
+          "difficulty": 4,
           "beatmapId": 5743985,
           "beatmapsetId": 2578156
         },
@@ -159,7 +167,7 @@
           "type": "LN",
           "realType": "DE",
           "name": "Daizu Shito (D-D-Dice+seatrus) - Lustroustravels [Comet [1.05x Rate]]",
-          "difficulty": 0,
+          "difficulty": 6,
           "beatmapId": 5743986,
           "beatmapsetId": 2578157
         },
@@ -168,35 +176,48 @@
           "type": "HB",
           "realType": "HB1",
           "name": "Ikimonogakari - Blue Bird feat. k*chan [ dj-Jo Remix ] (Cut ver.) [Stage 6: Freed]",
-          "difficulty": 0,
+          "difficulty": 2.5,
           "beatmapId": 4459862,
-          "beatmapsetId": 2122383
+          "beatmapsetId": 2122383,
+          "difficultyLn": 3
         },
         {
           "slot": "HB2",
           "type": "HB",
           "realType": "LNmainHB",
           "name": "U-ske feat. Natsume Itsuki - WAIT FOR DAWN [Light]",
-          "difficulty": 0,
+          "difficulty": 4.44,
           "beatmapId": 5743987,
-          "beatmapsetId": 2578158
+          "beatmapsetId": 2578158,
+          "difficultyLn": 5
         },
         {
           "slot": "TB",
           "type": "TB",
           "realType": "TB",
           "name": "Ludicin - Cup of Tea [together]",
-          "difficulty": 0,
+          "difficulty": 4.32,
           "beatmapId": 5743989,
-          "beatmapsetId": 2578160
+          "beatmapsetId": 2578160,
+          "difficultyLn": 5.2
         }
       ],
       "typeDifficulties": {
-        "RC": {},
-        "HB": {},
-        "LN": {},
+        "RC": {
+          "rf": 4.46
+        },
+        "HB": {
+          "rf": 3.47,
+          "ln": 4
+        },
+        "LN": {
+          "ln": 4.67
+        },
         "SV": {},
-        "TB": {}
+        "TB": {
+          "rf": 4.32,
+          "ln": 5.2
+        }
       }
     },
     {
@@ -205,9 +226,9 @@
       "abbreviation": "SF",
       "order": 4,
       "difficulty": {
-        "min": 0,
-        "max": 0,
-        "average": 0
+        "min": 3.77,
+        "max": 6.8,
+        "average": 5.18
       },
       "maps": [
         {
@@ -222,100 +243,113 @@
         {
           "slot": "RC1",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "STC",
           "name": "cosMo@BousouP - Oceanus (Piano Version) [Riptide x1.1]",
-          "difficulty": 0,
+          "difficulty": 4.59,
           "beatmapId": 2779301,
           "beatmapsetId": 1041313
         },
         {
           "slot": "RC2",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "SA",
           "name": "beansclub - look for me in heaven [>< [1.1x Rate]]",
-          "difficulty": 0,
+          "difficulty": 5.09,
           "beatmapId": 5758098,
           "beatmapsetId": 2582631
         },
         {
           "slot": "RC3",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "SJ",
           "name": "KARUT - Neo City Dive [Dystopia]",
-          "difficulty": 0,
+          "difficulty": 6,
           "beatmapId": 4461898,
           "beatmapsetId": 2123210
         },
         {
           "slot": "RC4",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "STC",
           "name": "Lamp - Autumn In City \"A\" [Stage 2: End of Autumn]",
-          "difficulty": 0,
+          "difficulty": 3.77,
           "beatmapId": 4943985,
           "beatmapsetId": 2311044
         },
         {
           "slot": "LN1",
           "type": "LN",
-          "realType": "PDLN",
+          "realType": "RE",
           "name": "Nanatsukaze - May cat [saisei]",
-          "difficulty": 0,
+          "difficulty": 4.5,
           "beatmapId": 5758037,
           "beatmapsetId": 2582616
         },
         {
           "slot": "LN2",
           "type": "LN",
-          "realType": "PDLN",
+          "realType": "RE",
           "name": "Satou Noco cover by Shiyu - Yuurei Mitai [wander]",
-          "difficulty": 0,
+          "difficulty": 4.5,
           "beatmapId": 5409825,
           "beatmapsetId": 2469916
         },
         {
           "slot": "LN3",
           "type": "LN",
-          "realType": "PDLN",
+          "realType": "DE",
           "name": "LV.4 - Burning Star [Supernova]",
-          "difficulty": 0,
+          "difficulty": 6.8,
           "beatmapId": 4722561,
           "beatmapsetId": 2226215
         },
         {
           "slot": "HB1",
           "type": "HB",
-          "realType": "PDHB",
+          "realType": "HB1",
           "name": "USAO - Glitch in My System (polytone Edit) [ATC R2 HB1]",
-          "difficulty": 0,
+          "difficulty": 4.85,
           "beatmapId": 5759096,
-          "beatmapsetId": 2582851
+          "beatmapsetId": 2582851,
+          "difficultyLn": 5.8
         },
         {
           "slot": "HB2",
           "type": "HB",
-          "realType": "PDHB",
+          "realType": "HB1",
           "name": "polysha feat. Sennzai - Crazy Sweetie Glitter Candy Color (BMS Edit) [kawaii]",
-          "difficulty": 0,
+          "difficulty": 4.93,
           "beatmapId": 5756892,
-          "beatmapsetId": 2582204
+          "beatmapsetId": 2582204,
+          "difficultyLn": 5
         },
         {
           "slot": "TB",
           "type": "TB",
           "realType": "TB",
           "name": "DeformedEutopia - marguerite inorganique [New World]",
-          "difficulty": 0,
+          "difficulty": 5.67,
           "beatmapId": 5758153,
-          "beatmapsetId": 2582657
+          "beatmapsetId": 2582657,
+          "difficultyLn": 6.8
         }
       ],
       "typeDifficulties": {
-        "RC": {},
-        "HB": {},
-        "LN": {},
+        "RC": {
+          "rf": 4.86
+        },
+        "HB": {
+          "rf": 4.89,
+          "ln": 5.4
+        },
+        "LN": {
+          "ln": 5.27
+        },
         "SV": {},
-        "TB": {}
+        "TB": {
+          "rf": 5.67,
+          "ln": 6.8
+        }
       }
     },
     {
@@ -324,15 +358,15 @@
       "abbreviation": "F",
       "order": 5,
       "difficulty": {
-        "min": 0,
-        "max": 0,
-        "average": 0
+        "min": 4.66,
+        "max": 7.6,
+        "average": 6.14
       },
       "maps": [
         {
           "slot": "SV1",
           "type": "SV",
-          "realType": "PDSV",
+          "realType": "SVMX",
           "name": "inabakumori - Lagtrain (Redsign Remix) (Cut Ver.) [Stage 1: Delay]",
           "difficulty": 0,
           "beatmapId": 4914479,
@@ -341,72 +375,72 @@
         {
           "slot": "RC1",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "SS",
           "name": "S.S.H. - Intersect Thunderbolt [Rapid Thunder]",
-          "difficulty": 0,
+          "difficulty": 6.29,
           "beatmapId": 4703735,
           "beatmapsetId": 2219080
         },
         {
           "slot": "RC2",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "JS",
           "name": "Hanon x Kotoha - Kyun tte sasete! [Chu! 1.1x]",
-          "difficulty": 0,
+          "difficulty": 6.13,
           "beatmapId": 4974183,
           "beatmapsetId": 2321743
         },
         {
           "slot": "RC3",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "SJ",
           "name": "Sobrem - slic.hertz [OwO]",
-          "difficulty": 0,
+          "difficulty": 5.88,
           "beatmapId": 5780751,
           "beatmapsetId": 2590437
         },
         {
           "slot": "RC4",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "TC",
           "name": "Toromaru - instant emotion [Short Night]",
-          "difficulty": 0,
+          "difficulty": 4.66,
           "beatmapId": 3724014,
           "beatmapsetId": 1815292
         },
         {
           "slot": "RC5",
           "type": "RC",
-          "realType": "PDRC",
+          "realType": "TC",
           "name": "Tim Legend - Soda City funk [CheckY-]",
-          "difficulty": 0,
+          "difficulty": 4.7,
           "beatmapId": 4671163,
           "beatmapsetId": 2206270
         },
         {
           "slot": "LN1",
           "type": "LN",
-          "realType": "PDLN",
+          "realType": "RE",
           "name": "MIMI feat. Hatsune Miku & Kafu - Mousou Aika [:D]",
-          "difficulty": 0,
+          "difficulty": 5.4,
           "beatmapId": 4489848,
           "beatmapsetId": 2134066
         },
         {
           "slot": "LN2",
           "type": "LN",
-          "realType": "PDLN",
+          "realType": "JW",
           "name": "Shan Bao - Ji Ming Yue [LNyue]",
-          "difficulty": 0,
+          "difficulty": 6.8,
           "beatmapId": 3050846,
           "beatmapsetId": 1488161
         },
         {
           "slot": "LN3",
           "type": "LN",
-          "realType": "PDLN",
+          "realType": "DE",
           "name": "I love you Orchestra - Coconut Love [ATC R3 LN3]",
-          "difficulty": 0,
+          "difficulty": 7.6,
           "beatmapId": 5778251,
           "beatmapsetId": 2589837
         },
@@ -415,43 +449,57 @@
           "type": "HB",
           "realType": "PDHB",
           "name": "",
-          "difficulty": 0,
-          "beatmapId": 5778244
+          "difficulty": 5.39,
+          "beatmapId": 5778244,
+          "difficultyLn": 6.3
         },
         {
           "slot": "HB2",
           "type": "HB",
-          "realType": "PDHB",
+          "realType": "HB1",
           "name": "ARForest - The Last Page [Dreaming]",
-          "difficulty": 0,
+          "difficulty": 6.59,
           "beatmapId": 4996409,
-          "beatmapsetId": 2329603
+          "beatmapsetId": 2329603,
+          "difficultyLn": 6.8
         },
         {
           "slot": "HB3",
           "type": "HB",
-          "realType": "PDHB",
+          "realType": "HB1",
           "name": "YUC'e - Sunset Tea Cup [Aria of Tea 1.05x]",
-          "difficulty": 0,
+          "difficulty": 4.19,
           "beatmapId": 5780226,
-          "beatmapsetId": 2590252
+          "beatmapsetId": 2590252,
+          "difficultyLn": 5.8
         },
         {
           "slot": "TB",
           "type": "TB",
           "realType": "TB",
           "name": "Youkai Sound Team - HYPER FLAVOUR [Collabububu]",
-          "difficulty": 0,
+          "difficulty": 8.52,
           "beatmapId": 5780224,
-          "beatmapsetId": 2590251
+          "beatmapsetId": 2590251,
+          "difficultyLn": 7.6
         }
       ],
       "typeDifficulties": {
-        "RC": {},
-        "HB": {},
-        "LN": {},
+        "RC": {
+          "rf": 5.53
+        },
+        "HB": {
+          "rf": 5.39,
+          "ln": 6.3
+        },
+        "LN": {
+          "ln": 6.6
+        },
         "SV": {},
-        "TB": {}
+        "TB": {
+          "rf": 8.52,
+          "ln": 7.6
+        }
       }
     }
   ],

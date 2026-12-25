@@ -1,8 +1,13 @@
 {
   "points": [
     {
+      "label": "about MWC GF+4 LN???",
+      "difficulty": 17,
+      "type": "ln"
+    },
+    {
       "label": "about MWC GF+3 LN",
-      "difficulty": 16.5,
+      "difficulty": 16.3,
       "type": "ln"
     },
     {
@@ -11,13 +16,17 @@
       "type": "ln"
     },
     {
-      "label": "about MWC GF+2 LN",
-      "difficulty": 15,
-      "type": "ln"
+      "label": "about MWC GF+4 RC???",
+      "difficulty": 16
     },
     {
       "label": "about MWC GF+3 RC",
-      "difficulty": 15
+      "difficulty": 15.2
+    },
+    {
+      "label": "about MWC GF+2 LN",
+      "difficulty": 15,
+      "type": "ln"
     },
     {
       "label": "CET2 GF RC",

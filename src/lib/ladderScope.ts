@@ -88,7 +88,14 @@ export function projectedDifficulties(
 ): number[] {
   const diffs: number[] = []
   for (const m of scopeToFilter(maps, activeFilter)) {
-    if (m.type === 'TB') continue
+    if (m.type === 'TB') {
+      if (activeFilter !== 'TB') continue
+      const rf = Number.isFinite(m.difficulty) && m.difficulty > 0 ? axis.project(m.difficulty, 'rf') : null
+      const ln = Number.isFinite(m.difficultyLn) && (m.difficultyLn ?? 0) > 0 ? axis.project(m.difficultyLn!, 'ln') : null
+      const weighted = rf !== null && ln !== null ? rf + (ln - rf) * (2 / 3) : (rf ?? ln)
+      if (weighted !== null) diffs.push(weighted)
+      continue
+    }
     const useLn = isLnBased(m)
     const raw = useLn ? getLnDiff(m) : m.difficulty
     if (Number.isFinite(raw) && raw > 0) diffs.push(axis.project(raw, useLn ? 'ln' : 'rf'))
@@ -135,8 +142,14 @@ export function resolveTitleAvg(
   let storedTypeAvg: number | null = null
   if (activeFilter) {
     const td = round.typeDifficulties?.[activeFilter]
-    const raw = td ? (scopeIsLn ? (td.ln ?? td.rf) : (td.rf ?? td.ln)) : undefined
-    if (raw && raw > 0) storedTypeAvg = axis.project(raw, scopeIsLn ? 'ln' : 'rf')
+    if (activeFilter === 'TB' && td) {
+      const rf = td.rf && td.rf > 0 ? axis.project(td.rf, 'rf') : null
+      const ln = td.ln && td.ln > 0 ? axis.project(td.ln, 'ln') : null
+      storedTypeAvg = rf !== null && ln !== null ? rf + (ln - rf) * (2 / 3) : (rf ?? ln)
+    } else {
+      const raw = td ? (scopeIsLn ? (td.ln ?? td.rf) : (td.rf ?? td.ln)) : undefined
+      if (raw && raw > 0) storedTypeAvg = axis.project(raw, scopeIsLn ? 'ln' : 'rf')
+    }
   }
 
   return (activeFilter ? storedTypeAvg : storedRoundAvg) ?? computedAvg

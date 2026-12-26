@@ -140,7 +140,7 @@ test('R04 键段校验接受真实槽位,拒绝会破坏键结构的输入', () 
   }
 
   assert.equal(validateRoundId('round-8').ok, true)
-  assert.equal(validateRoundId('round-8/extra').ok, true, 'roundId 也可能带 /(与 slot 同一套规则)')
+  assert.equal(validateRoundId('round-8/extra').ok, false, 'roundId 不能含 /，避免与含 / 的 slot 撞键')
   assert.equal(validateRoundId(undefined).ok, false)
   assert.equal(validateKeySegment(42, { field: 'slot', maxLength: 40 }).ok, false, '非字符串直接拒绝')
 })

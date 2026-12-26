@@ -120,6 +120,7 @@ async function cfFetch(path, token, { method = 'GET', body, fetchImpl = fetch, a
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        signal: AbortSignal.timeout(30_000),
       })
       const parsed = await res.json()
       if (!res.ok || parsed?.success === false) {
@@ -127,7 +128,47 @@ async function cfFetch(path, token, { method = 'GET', body, fetchImpl = fetch, a
         const detail = (parsed?.errors || []).map((e) => `${e.code}:${e.message}`).join('; ')
         throw new Error(`Cloudflare API ${res.status} ${detail || ''}`.trim())
       }
-      return parsed.result
+      return { result: parsed.result, resultInfo: parsed.result_info }
+    } catch (err) {
+      lastError = err
+      if (i + 1 < attempts) await new Promise((r) => setTimeout(r, 500 * (i + 1)))
+    }
+  }
+  throw lastError
+}
+
+/**
+ * 单个 KV key 读取：`GET /values/{key}` 返回原始未包壳的响应体（不是 `{ success, result }`）。
+ * 404 视为键不存在返回 null；其余非 2xx 抛错。文本优先按 JSON 解析，非 JSON 原样保留字符串。
+ */
+async function cfFetchRawValue(path, token, { fetchImpl = fetch, attempts = 3 } = {}) {
+  let lastError
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetchImpl(`${CF_API}${path}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(30_000),
+      })
+      if (res.status === 404) return null
+      if (!res.ok) throw new Error(`Cloudflare API ${res.status}`)
+      if (typeof res.text === 'function') {
+        const raw = await res.text()
+        if (raw === '') return null
+        try {
+          const parsed = JSON.parse(raw)
+          return parsed === null ? null : parsed
+        } catch {
+          return raw
+        }
+      }
+      // 兼容仅实现 res.json() 的桩响应
+      const parsed = await res.json()
+      if (parsed && typeof parsed === 'object' && 'success' in parsed && 'result' in parsed) {
+        if (parsed.success === false) throw new Error('Cloudflare API error')
+        return parsed.result ?? null
+      }
+      return parsed ?? null
     } catch (err) {
       lastError = err
       if (i + 1 < attempts) await new Promise((r) => setTimeout(r, 500 * (i + 1)))
@@ -144,14 +185,15 @@ export async function listAllKvKeys({ accountId, namespaceId, token, fetchImpl, 
   do {
     const query = new URLSearchParams({ limit: String(limit) })
     if (cursor) query.set('cursor', cursor)
-    const result = await cfFetch(
+    const { result, resultInfo } = await cfFetch(
       `/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/keys?${query}`,
       token,
       { fetchImpl },
     )
     const list = Array.isArray(result) ? result : result?.keys || []
     for (const item of list) if (item?.name) keys.push(item.name)
-    cursor = (Array.isArray(result) ? '' : result?.cursor) || ''
+    // Cloudflare API v4 把 cursor 放在顶层 result_info.cursor（result 是数组）；同时兼容老 mock 形状。
+    cursor = resultInfo?.cursor || (Array.isArray(result) ? '' : result?.cursor) || ''
     page++
     if (page % 5 === 0) log.log(`  已列举 ${keys.length} 个 key…`)
   } while (cursor)
@@ -176,10 +218,10 @@ export async function bulkGetValues({ accountId, namespaceId, token, keys, fetch
     const batch = batches[i]
     let got = null
     try {
-      const result = await cfFetch(
+      const { result } = await cfFetch(
         `/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/bulk/get`,
         token,
-        { method: 'POST', body: { keys: batch }, fetchImpl },
+        { method: 'POST', body: { keys: batch, type: 'json' }, fetchImpl },
       )
       got = result?.values && typeof result.values === 'object' ? result.values : null
     } catch (err) {
@@ -187,10 +229,10 @@ export async function bulkGetValues({ accountId, namespaceId, token, keys, fetch
     }
 
     if (got === null) {
-      // 退化路径：逐个读。每个 key 一次请求，慢但精确。
+      // 退化路径：逐个读。GET /values/{key} 返回原始值体（非 CF JSON 包壳）。
       for (const key of batch) {
         try {
-          const value = await cfFetch(
+          const value = await cfFetchRawValue(
             `/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key)}`,
             token,
             { fetchImpl },
@@ -205,8 +247,12 @@ export async function bulkGetValues({ accountId, namespaceId, token, keys, fetch
     }
 
     for (const key of batch) {
-      if (Object.prototype.hasOwnProperty.call(got, key)) values[key] = got[key]
-      else missing.push(key)
+      // Cloudflare bulk/get 对已过期/不存在的 key 会返回 `{ [key]: null }`，必须算 missing。
+      if (Object.prototype.hasOwnProperty.call(got, key) && got[key] !== null && got[key] !== undefined) {
+        values[key] = got[key]
+      } else {
+        missing.push(key)
+      }
     }
   }
 
@@ -232,8 +278,17 @@ export function expiredSnapshots(bucketKeys, nowMs, retentionDays) {
 }
 
 export async function pruneOldSnapshots({ s3, bucket, nowMs, retentionDays, log = console }) {
-  const list = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: KV_BACKUP_PREFIX }))
-  const keys = (list.Contents || []).map((o) => o.Key).filter(Boolean)
+  const keys = []
+  let continuationToken
+  do {
+    const list = await s3.send(new ListObjectsV2Command({
+      Bucket: bucket,
+      Prefix: KV_BACKUP_PREFIX,
+      ...(continuationToken ? { ContinuationToken: continuationToken } : {}),
+    }))
+    for (const o of list.Contents || []) if (o.Key) keys.push(o.Key)
+    continuationToken = list.IsTruncated ? list.NextContinuationToken : undefined
+  } while (continuationToken)
   const expired = expiredSnapshots(keys, nowMs, retentionDays)
   let failed = 0
   for (const key of expired) {

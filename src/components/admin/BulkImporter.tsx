@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useRef } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import type { RoundWithMeta } from './RoundEditor'
 import type { ExtendedMap, MapCategory } from './MapSlotEditor'
 import { defaultRealTypeFor } from '@/lib/realTypeCatalog'
@@ -47,6 +47,8 @@ interface Props {
   onImport: (rounds: RoundWithMeta[]) => void
   onClose: () => void
   existingRoundCount: number
+  existingRoundIds?: string[]
+  maxExistingOrder?: number
   currentTournamentId?: string
 }
 
@@ -70,6 +72,8 @@ function extractMapId(s: string): string | null {
   const trimmed = s.trim()
   if (!trimmed) return null
   if (/^\d+$/.test(trimmed)) return trimmed
+  const bmMatch = trimmed.match(/osu\.ppy\.sh\/beatmaps\/(\d+)/i)
+  if (bmMatch) return bmMatch[1]
   const bMatch = trimmed.match(/osu\.ppy\.sh\/b\/(\d+)/i)
   if (bMatch) return bMatch[1]
   const setMatch = trimmed.match(/osu\.ppy\.sh\/beatmapsets\/\d+#\w+\/(\d+)/i)
@@ -163,8 +167,8 @@ class BulkFetchError extends Error {
   }
 }
 
-async function fetchBeatmap(mapId: string): Promise<BeatmapApiResponse> {
-  const res = await fetch(`/api/osu/beatmap?id=${mapId}`)
+async function fetchBeatmap(mapId: string, signal?: AbortSignal): Promise<BeatmapApiResponse> {
+  const res = await fetch(`/api/osu/beatmap?id=${mapId}`, { signal })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     const err = body as { error?: string; status?: number }
@@ -185,15 +189,24 @@ function formatLength(seconds: number | null): string {
 
 const GROUP_COLORS = ['bg-purple-100', 'bg-blue-100', 'bg-emerald-100', 'bg-pink-100', 'bg-amber-100', 'bg-indigo-100', 'bg-teal-100', 'bg-rose-100']
 
-export function BulkImporter({ onImport, onClose, existingRoundCount, currentTournamentId }: Props) {
+export function BulkImporter({ onImport, onClose, existingRoundCount, existingRoundIds, maxExistingOrder, currentTournamentId }: Props) {
   const t = useT()
   const [step, setStep] = useState<Step>('input')
   const [text, setText] = useState('')
   const [rows, setRows] = useState<ParsedRow[]>([])
   const [running, setRunning] = useState(false)
   const [groupMetas, setGroupMetas] = useState<GroupMeta[]>([])
-  // 用户点击"返回确认"时把它置 true，循环每轮检查、立刻跳出。
-  const abortRef = useRef(false)
+  // 递增 runId + AbortController：返回确认、重开或关闭弹窗时立刻作废在途请求，防止两个循环并行写状态。
+  const runIdRef = useRef(0)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    const cancel = () => {
+      runIdRef.current += 1
+      abortControllerRef.current?.abort()
+    }
+    return cancel
+  }, [])
 
   const groupCount = rows.length > 0 ? Math.max(...rows.map((r) => r.groupIndex)) + 1 : 0
   const importDiagnostics = useMemo(() => analyzeImportedMapIds(
@@ -243,6 +256,40 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, currentTou
     setGroupMetas((prev) => prev.map((g, i) => (i === index ? { ...g, [key]: value } : g)))
   }
 
+  const runFetchLoop = async () => {
+    abortControllerRef.current?.abort()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+    const myRunId = ++runIdRef.current
+    setRunning(true)
+    const next = [...rows]
+    try {
+      for (let i = 0; i < next.length; i++) {
+        if (myRunId !== runIdRef.current || controller.signal.aborted) break
+        if (next[i].status === 'ok' || !next[i].mapId) continue
+        next[i] = { ...next[i], status: 'fetching' }
+        setRows([...next])
+        try {
+          const meta = await fetchBeatmap(next[i].mapId, controller.signal)
+          if (myRunId !== runIdRef.current || controller.signal.aborted) break
+          next[i] = { ...next[i], status: 'ok', meta, error: undefined, errorKey: undefined }
+        } catch (err) {
+          if (myRunId !== runIdRef.current || controller.signal.aborted) break
+          if (err instanceof BulkFetchError && err.errorKey) {
+            next[i] = { ...next[i], status: 'error', error: undefined, errorKey: err.errorKey }
+          } else {
+            next[i] = { ...next[i], status: 'error', error: err instanceof Error ? err.message : String(err), errorKey: undefined }
+          }
+        }
+        setRows([...next])
+        if (myRunId !== runIdRef.current || controller.signal.aborted) break
+        await new Promise((r) => setTimeout(r, 400))
+      }
+    } finally {
+      if (myRunId === runIdRef.current) setRunning(false)
+    }
+  }
+
   const startFetch = async () => {
     if (hasImportWarnings) {
       const details = [
@@ -273,59 +320,17 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, currentTou
       if (!window.confirm(t('bulk.warning.confirm', { details: details.join('\n') }))) return
     }
     setStep('fetch')
-    setRunning(true)
-    abortRef.current = false
-    const next = [...rows]
-    for (let i = 0; i < next.length; i++) {
-      if (abortRef.current) break
-      if (next[i].status === 'ok' || !next[i].mapId) continue
-      next[i] = { ...next[i], status: 'fetching' }
-      setRows([...next])
-      try {
-        const meta = await fetchBeatmap(next[i].mapId)
-        next[i] = { ...next[i], status: 'ok', meta, error: undefined, errorKey: undefined }
-      } catch (err) {
-        if (err instanceof BulkFetchError && err.errorKey) {
-          next[i] = { ...next[i], status: 'error', error: undefined, errorKey: err.errorKey }
-        } else {
-          next[i] = { ...next[i], status: 'error', error: err instanceof Error ? err.message : String(err), errorKey: undefined }
-        }
-      }
-      setRows([...next])
-      if (abortRef.current) break
-      await new Promise((r) => setTimeout(r, 400))
-    }
-    setRunning(false)
+    await runFetchLoop()
   }
 
   const retryFailed = async () => {
-    setRunning(true)
-    abortRef.current = false
-    const next = [...rows]
-    for (let i = 0; i < next.length; i++) {
-      if (abortRef.current) break
-      if (next[i].status === 'ok' || !next[i].mapId) continue
-      next[i] = { ...next[i], status: 'fetching' }
-      setRows([...next])
-      try {
-        const meta = await fetchBeatmap(next[i].mapId)
-        next[i] = { ...next[i], status: 'ok', meta, error: undefined, errorKey: undefined }
-      } catch (err) {
-        if (err instanceof BulkFetchError && err.errorKey) {
-          next[i] = { ...next[i], status: 'error', error: undefined, errorKey: err.errorKey }
-        } else {
-          next[i] = { ...next[i], status: 'error', error: err instanceof Error ? err.message : String(err), errorKey: undefined }
-        }
-      }
-      setRows([...next])
-      if (abortRef.current) break
-      await new Promise((r) => setTimeout(r, 400))
-    }
-    setRunning(false)
+    await runFetchLoop()
   }
 
   const goBackToConfirm = () => {
-    abortRef.current = true
+    runIdRef.current++
+    abortControllerRef.current?.abort()
+    setRunning(false)
     // 把"查询中"的行回退成 pending，避免视觉上一直停在 fetching
     setRows((prev) => prev.map((r) => (r.status === 'fetching' ? { ...r, status: 'pending' } : r)))
     setStep('confirm')
@@ -333,7 +338,7 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, currentTou
 
   const failedCount = rows.filter((r) => r.status === 'error' && r.mapId).length
   const okRows = rows.filter((r) => r.status === 'ok' && r.meta)
-  const importableRows = rows.filter((r) => r.slot)
+  const importableRows = rows.filter((r) => r.slot && !(r.status === 'error' && !r.mapId))
   const groupedAll: ParsedRow[][] = []
   for (const r of importableRows) {
     if (!groupedAll[r.groupIndex]) groupedAll[r.groupIndex] = []
@@ -356,11 +361,16 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, currentTou
 
   const doImport = () => {
     const rounds: RoundWithMeta[] = []
-    let orderCursor = existingRoundCount
+    const usedIds = new Set(existingRoundIds ?? [])
+    let idCursor = 1
+    let orderCursor = maxExistingOrder ?? existingRoundCount
 
     groupedAll.forEach((groupRows, gi) => {
       if (!groupRows || groupRows.length === 0) return
       const meta = groupMetas[gi]
+      while (usedIds.has(`round-${idCursor}`)) idCursor++
+      const roundId = `round-${idCursor}`
+      usedIds.add(roundId)
       orderCursor++
 
       // 结构命中标准池时**不再自动填 realType**(站长要求:默认一律 Pending)。
@@ -400,7 +410,7 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, currentTou
       })
 
       rounds.push({
-        id: `round-${orderCursor}`,
+        id: roundId,
         name: meta.name.trim() || meta.abbreviation.trim(),
         abbreviation: meta.abbreviation.trim(),
         order: orderCursor,

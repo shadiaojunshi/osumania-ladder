@@ -89,8 +89,13 @@ test('参与几何的难度值：剔除TB，投影LN坐标，丢弃原始值<=0�
   assert.deepEqual(projectedDifficulties(maps, 'RC', axis), [9])
   assert.deepEqual(projectedDifficulties(maps, 'LN', axis), [lnPosition])
   assert.deepEqual(projectedDifficulties(maps, 'HB', axis), [hbPosition])
-  assert.deepEqual(projectedDifficulties(maps, 'TB', axis), [], 'TB 只画红条，不进框高')
+  assert.deepEqual(projectedDifficulties(maps, 'TB', axis), [12], '显式筛选 TB 时投影 TB 难度')
   assert.deepEqual(projectedDifficulties(maps, 'SV', axis), [9, lnPosition, hbPosition], '该轮没有 SV → 退回整轮口径')
+
+  const dualTb = [{ type: 'TB', realType: 'TB', difficulty: 10, difficultyLn: 13, slot: 'TB' }]
+  const expectedDualTb = 10 + (axis.project(13, 'ln') - 10) * (2 / 3)
+  assert.deepEqual(projectedDifficulties(dualTb, 'TB', axis), [expectedDualTb], '双值 TB 按 1:2 偏 LN 加权投影')
+  assert.deepEqual(projectedDifficulties(dualTb, null, axis), [], '未筛选时仍剔除 TB')
 
   // 0 / 负值不算"有难度"，不能把框高拖到地上。
   const withZeros = [

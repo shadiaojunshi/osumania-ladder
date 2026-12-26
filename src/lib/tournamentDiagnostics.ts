@@ -258,7 +258,14 @@ export function analyzeImportedMapIds(
     .map(([mapId, groups]) => ({ mapId, groupIndexes: Array.from(groups).sort((a, b) => a - b) }))
     .sort((a, b) => Number(a.mapId) - Number(b.mapId))
 
-  const importedIds = new Set(normalizedRounds.flatMap((round) => round.mapIds))
+  const importedIds = new Set(
+    normalizedRounds.flatMap((round) =>
+      round.mapIds.flatMap((id) => {
+        const bid = usableBeatmapId(Number(id))
+        return bid ? [String(bid)] : []
+      }),
+    ),
+  )
   const duplicateTournaments: DuplicateTournamentWarning[] = []
   if (importedIds.size > 0) {
     for (const tournament of existingTournaments) {

@@ -41,7 +41,11 @@ function clearStateCookie(): string {
 function errorRedirect(reason: string): Response {
   return new Response(null, {
     status: 302,
-    headers: { Location: `/admin?login_error=${encodeURIComponent(reason)}` },
+    headers: [
+      ['Location', `/admin?login_error=${encodeURIComponent(reason)}`],
+      ['Set-Cookie', clearStateCookie()],
+      ['Cache-Control', 'private, no-store'],
+    ],
   })
 }
 
@@ -63,7 +67,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const token = await exchangeCodeForToken(env, code)
     osuUser = await fetchOsuMe(env, token)
   } catch (e) {
-    return errorRedirect(`osu 授权失败：${(e as Error).message}`)
+    console.error('[auth/callback] osu OAuth failed:', e)
+    return errorRedirect('osu 授权失败，请稍后重试')
   }
 
   const uid = String(osuUser.id)
@@ -83,6 +88,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       ['Location', '/admin'],
       ['Set-Cookie', buildSessionCookie(sessionToken)],
       ['Set-Cookie', clearStateCookie()],
+      ['Cache-Control', 'private, no-store'],
     ],
   })
 }

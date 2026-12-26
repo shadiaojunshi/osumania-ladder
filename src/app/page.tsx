@@ -6,7 +6,7 @@ import { Header } from '@/components/Header'
 
 export default function Home() {
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-screen h-dvh flex flex-col overflow-hidden">
       <Header />
       <LadderView />
       <ControlBar />

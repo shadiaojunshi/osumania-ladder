@@ -151,9 +151,30 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
   let archivedKey: string | null = null
   if (existing) {
     archivedKey = versionObjectKey(key)
+    let previous: R2ObjectBody | R2Object | null = null
     try {
-      const previous = await env.R2_BUCKET.get(key)
-      if (!previous) throw new Error('旧对象读取失败')
+      // 带 etagMatches 读取旧对象，避免并发重传时把别人刚写入的新版本误当成旧版本覆盖进 versions/。
+      previous = await env.R2_BUCKET.get(key, { onlyIf: onlyIfEtagMatches(existing.etag) })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      await writeAudit(env.LADDER_KV, {
+        actorUid: user!.uid,
+        actorName: user!.username,
+        action: 'map.upload',
+        target: key,
+        detail: `归档旧版本失败，本次未覆盖: ${message}`,
+        ip: request.headers.get('CF-Connecting-IP') ?? undefined,
+      })
+      return bad(`归档旧版本失败，本次没有覆盖任何内容：${message}`, 'ARCHIVE_FAILED', 502)
+    }
+    if (!previous || !('body' in previous) || !previous.body) {
+      return bad(
+        '这个槽位在你上传期间被别人重传或删除了，本次未写入（请刷新后重试）',
+        'UPLOAD_CONFLICT',
+        409,
+      )
+    }
+    try {
       const archived = await env.R2_BUCKET.put(archivedKey, previous.body, {
         httpMetadata: previous.httpMetadata,
         customMetadata: { ...previous.customMetadata, archivedFrom: key, archivedBy: user!.username },

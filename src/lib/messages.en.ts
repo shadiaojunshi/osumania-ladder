@@ -92,6 +92,7 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
 
   // ---------- Round detail modal ----------
   'roundDetail.summary': '{count} maps · difficulty {min} ~ {max}',
+  'roundDetail.summaryUnrated': '{count} maps',
   'roundDetail.close': 'Close',
   'roundDetail.openOsu': 'Open on osu! website',
 

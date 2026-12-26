@@ -1,6 +1,7 @@
 import type { Round, Tournament } from './types'
 import type { LadderEntry } from './referenceData'
 import { readMapDifficulty } from './mapDifficultyReading.ts'
+import { countableMaps } from './difficultyCount.ts'
 import { createLadderAxis, DEFAULT_LADDER_ANCHOR, type LadderSpacing } from './ladderAxis.ts'
 
 export type DifficultyDimensionId =
@@ -146,7 +147,7 @@ export function getRoundDifficulty(
     return { value: explicit, source: 'typeDifficulty', sampleCount: 1 }
   }
 
-  const values = round.maps
+  const values = countableMaps(round.maps)
     .filter((map) => map.type === dimension.type)
     .map((map) => readMapDifficulty(map, dimension.type, dimension.field))
     .filter((value): value is number => value !== null)

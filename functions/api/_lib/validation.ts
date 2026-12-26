@@ -156,6 +156,17 @@ function checkNumber(ctx: Ctx, value: unknown, path: string, rule: NumberRule = 
 
 // ── 比赛 JSON ────────────────────────────────────────────────────────────────
 
+function checkSafeUrlString(ctx: Ctx, value: unknown, path: string): void {
+  const s = checkString(ctx, value, path, { maxLength: LIMITS.maxUrlLength })
+  if (typeof s !== 'string') return
+  const trimmed = s.trim()
+  if (trimmed === '') return
+  // 保留历史纯文本标题（不含协议前缀），但拦截 javascript:/data:/vbscript: 等危险 URI 协议。
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    fail(ctx, `${path} 只允许 http:// 或 https:// 链接（拒绝危险协议）`)
+  }
+}
+
 export function validateTournament(value: unknown): Validation<Record<string, unknown>> {
   const ctx: Ctx = { errors: [], count: 0 }
   if (!isPlainObject(value)) {
@@ -183,10 +194,10 @@ export function validateTournament(value: unknown): Validation<Record<string, un
   checkNumber(ctx, value.keyCount, 'keyCount', { required: true, integer: true, min: 1, max: 20 })
   checkNumber(ctx, value.year, 'year', { required: true, integer: true, min: 1990, max: 2100 })
   checkNumber(ctx, value.priority, 'priority')
-  // 刻意不校验协议:现有 5 条是纯文本标题。
-  checkString(ctx, value.sheetUrl, 'sheetUrl', { maxLength: LIMITS.maxUrlLength })
-  checkString(ctx, value.forumUrl, 'forumUrl', { maxLength: LIMITS.maxUrlLength })
-  checkString(ctx, value.wikiUrl, 'wikiUrl', { maxLength: LIMITS.maxUrlLength })
+  // 兼容历史 5 条纯文本标题（不含协议前缀），但严格拦截 javascript:/data: 等非 http(s) 协议。
+  checkSafeUrlString(ctx, value.sheetUrl, 'sheetUrl')
+  checkSafeUrlString(ctx, value.forumUrl, 'forumUrl')
+  checkSafeUrlString(ctx, value.wikiUrl, 'wikiUrl')
 
   if (value.tags !== undefined && value.tags !== null) {
     if (!Array.isArray(value.tags)) {
@@ -357,10 +368,10 @@ function validateMaps(ctx: Ctx, maps: unknown[], roundPath: string): void {
       maxLength: LIMITS.maxTypeLength,
       noControlChar: true,
     })
-    checkNumber(ctx, raw.difficulty, `${path}.difficulty`, { required: true, max: LIMITS.maxDifficulty })
-    checkNumber(ctx, raw.difficultyLn, `${path}.difficultyLn`, { max: LIMITS.maxDifficulty })
+    checkNumber(ctx, raw.difficulty, `${path}.difficulty`, { required: true, min: 0, max: LIMITS.maxDifficulty })
+    checkNumber(ctx, raw.difficultyLn, `${path}.difficultyLn`, { min: 0, max: LIMITS.maxDifficulty })
     checkString(ctx, raw.name, `${path}.name`, { maxLength: LIMITS.maxNameLength })
-    checkString(ctx, raw.oszUrl, `${path}.oszUrl`, { maxLength: LIMITS.maxUrlLength })
+    checkSafeUrlString(ctx, raw.oszUrl, `${path}.oszUrl`)
 
     for (const key of ['beatmapId', 'beatmapsetId'] as const) {
       const bid = raw[key]

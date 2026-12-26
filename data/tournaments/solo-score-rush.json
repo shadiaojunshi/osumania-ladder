@@ -854,7 +854,7 @@
       "id": "round-8",
       "name": "Semi Finals",
       "abbreviation": "SF",
-      "order": 8,
+      "order": 7,
       "difficulty": {
         "min": 11.4,
         "max": 12.3,

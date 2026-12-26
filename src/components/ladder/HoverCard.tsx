@@ -13,6 +13,10 @@ const rfLevels = reformDanData.levels as DanLevel[]
 const lnLevels = lnDanData.levels as DanLevel[]
 const dans: DanLevels = { rf: rfLevels, ln: lnLevels }
 
+function isSafeHttpUrl(url: string | undefined): url is string {
+  return typeof url === 'string' && /^https?:\/\//i.test(url.trim())
+}
+
 export function HoverCard({
   round,
   tournament,
@@ -46,19 +50,22 @@ export function HoverCard({
       if (m.type !== hoveredType) return false
       return hoveredSlot ? (m.slot || m.type) === hoveredSlot : true
     }
+    if (activeFilter) {
+      return m.type === activeFilter || m.realType === activeFilter
+    }
     return m.type !== 'TB'
   })
   let minDiff: number, maxDiff: number
-  if (hoveredType && typeMaps.length > 0) {
-    minDiff = Math.min(...typeMaps.map((m) => m.difficultyLn || m.difficulty))
-    maxDiff = Math.max(...typeMaps.map((m) => m.difficultyLn || m.difficulty))
-  } else if (typeMaps.length > 0) {
-    const vals = typeMaps.map((m) => m.difficultyLn || m.difficulty).filter((d) => d > 0)
-    minDiff = vals.length > 0 ? Math.min(...vals) : round.difficulty.min
-    maxDiff = vals.length > 0 ? Math.max(...vals) : round.difficulty.max
-  } else {
+  const ratedVals = typeMaps.map((m) => m.difficultyLn || m.difficulty).filter((d) => d > 0)
+  if (ratedVals.length > 0) {
+    minDiff = Math.min(...ratedVals)
+    maxDiff = Math.max(...ratedVals)
+  } else if (!hoveredType && !activeFilter) {
     minDiff = round.difficulty.min
     maxDiff = round.difficulty.max
+  } else {
+    minDiff = 0
+    maxDiff = 0
   }
 
   const topColor = getDifficultyColor(maxDiff || 10)
@@ -96,11 +103,11 @@ export function HoverCard({
           </div>
         )}
 
-        {(tournament.forumUrl || tournament.wikiUrl || tournament.sheetUrl) && (
+        {(isSafeHttpUrl(tournament.forumUrl) || isSafeHttpUrl(tournament.wikiUrl) || isSafeHttpUrl(tournament.sheetUrl)) && (
           <div className="mt-2.5 flex flex-wrap gap-3 text-xs">
-            {tournament.forumUrl && (
+            {isSafeHttpUrl(tournament.forumUrl) && (
               <a
-                href={tournament.forumUrl}
+                href={tournament.forumUrl.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-indigo-600 hover:underline dark:text-indigo-300"
@@ -108,9 +115,9 @@ export function HoverCard({
                 {t('hover.forum')}
               </a>
             )}
-            {tournament.wikiUrl && (
+            {isSafeHttpUrl(tournament.wikiUrl) && (
               <a
-                href={tournament.wikiUrl}
+                href={tournament.wikiUrl.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-indigo-600 hover:underline dark:text-indigo-300"
@@ -118,9 +125,9 @@ export function HoverCard({
                 {t('hover.wiki')}
               </a>
             )}
-            {tournament.sheetUrl && (
+            {isSafeHttpUrl(tournament.sheetUrl) && (
               <a
-                href={tournament.sheetUrl}
+                href={tournament.sheetUrl.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-indigo-600 hover:underline dark:text-indigo-300"

@@ -299,12 +299,11 @@ export const ManiaChartSvg = memo(function ManiaChartSvg({
         {`${t('chart.metaNotes', { total: beatmap.notes.length, ln: longNoteCount })}  ·  ${beatmap.keys}K`}
       </text>
 
-      {visibleChunks.map((_chunk, i) => {
-        const row = Math.floor(i / page.chunksPerRow)
+      {Array.from({ length: Math.ceil(visibleChunks.length / page.chunksPerRow) }, (_, row) => {
         if (row % 2 === 0) return null
         return (
           <rect
-            key={`bg${i}`}
+            key={`bg-row-${row}`}
             x={0}
             y={bodyTop + row * (ROW_HEIGHT + ROW_GAP) - 5}
             width={1920}

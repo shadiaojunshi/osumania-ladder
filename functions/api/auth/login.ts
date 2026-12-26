@@ -33,6 +33,7 @@ export const onRequestGet: PagesFunction<OsuOAuthEnv> = async ({ env }) => {
     headers: {
       Location: authorizeUrl,
       'Set-Cookie': buildStateCookie(state),
+      'Cache-Control': 'private, no-store',
     },
   })
 }

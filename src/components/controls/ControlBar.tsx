@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { autoUpdate, flip, FloatingPortal, offset, shift, useDismiss, useFloating, useInteractions } from '@floating-ui/react'
 import Link from 'next/link'
 import { useViewStore } from '@/stores/viewStore'
 import type { SortMode } from '@/stores/viewStore'
@@ -13,6 +14,9 @@ import reformDanData from '@data/scales/reform-dan.json'
 import lnDanData from '@data/scales/ln-dan.json'
 
 const COMMON_ROUNDS = ['Qual', 'RO32', 'RO16', 'QF', 'SF', 'F', 'GF']
+const AVAILABLE_YEARS = [...new Set(tournaments.map((item) => item.year).filter((y): y is number => !!y))].sort((a, b) => b - a)
+const PRESENT_ROUND_ABBRS = new Set(tournaments.flatMap((item) => item.rounds.map((r) => r.abbreviation)))
+const AVAILABLE_ROUNDS = COMMON_ROUNDS.filter((r) => PRESENT_ROUND_ABBRS.has(r))
 
 function buildAnchors(levels: { id: string; name: string; numericValue: number }[], maxDan: number) {
   const isMajor = ({ id, numericValue }: { id: string; numericValue: number }) =>
@@ -63,29 +67,15 @@ export function ControlBar() {
   const t = useT()
 
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const popoverRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!settingsOpen) return
-    const onPointerDown = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        setSettingsOpen(false)
-      }
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSettingsOpen(false)
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [settingsOpen])
-
-  const availableYears = [...new Set(tournaments.map((item) => item.year).filter((y): y is number => !!y))].sort((a, b) => b - a)
-  const presentRoundAbbrs = new Set(tournaments.flatMap((item) => item.rounds.map((r) => r.abbreviation)))
-  const availableRounds = COMMON_ROUNDS.filter((r) => presentRoundAbbrs.has(r))
+  const { refs, floatingStyles, context } = useFloating({
+    open: settingsOpen,
+    onOpenChange: setSettingsOpen,
+    placement: 'top-start',
+    middleware: [offset(8), flip(), shift({ padding: 12 })],
+    whileElementsMounted: autoUpdate,
+  })
+  const dismiss = useDismiss(context, { escapeKey: true, outsidePress: true, outsidePressEvent: 'mousedown' })
+  const { getReferenceProps, getFloatingProps } = useInteractions([dismiss])
 
   const safeRfAnchor = Math.min(rfAnchor, RF_TOP_DAN)
 
@@ -146,7 +136,7 @@ export function ControlBar() {
         }`}
       >
         <option value="">{t('control.year')}: {t('control.year.all')}</option>
-        {availableYears.map((y) => (
+        {AVAILABLE_YEARS.map((y) => (
           <option key={y} value={y}>{y}</option>
         ))}
       </select>
@@ -163,16 +153,19 @@ export function ControlBar() {
         }`}
       >
         <option value="">{t('control.round')}: {t('control.round.all')}</option>
-        {availableRounds.map((r) => (
+        {AVAILABLE_ROUNDS.map((r) => (
           <option key={r} value={r}>{r}</option>
         ))}
       </select>
 
       {/* Display & Axis Settings Popover */}
-      <div className="relative" ref={popoverRef}>
+      <div className="relative">
         <button
+          ref={refs.setReference}
           type="button"
-          onClick={() => setSettingsOpen((v) => !v)}
+          {...getReferenceProps({
+            onClick: () => setSettingsOpen((v) => !v),
+          })}
           aria-expanded={settingsOpen}
           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
             settingsOpen
@@ -195,7 +188,14 @@ export function ControlBar() {
         </button>
 
         {settingsOpen && (
-          <div className="absolute bottom-11 left-0 z-50 w-[min(336px,calc(100vw-24px))] rounded-2xl border border-slate-200/90 bg-white/98 p-4 shadow-[0_18px_48px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-[#191f2e]/98 dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+          <FloatingPortal>
+            <div
+              // eslint-disable-next-line react-hooks/refs
+              ref={refs.setFloating}
+              style={floatingStyles}
+              {...getFloatingProps()}
+              className="z-50 w-[min(336px,calc(100vw-24px))] max-h-[calc(100dvh-72px)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/98 p-4 shadow-[0_18px_48px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-[#191f2e]/98 dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+            >
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-900 dark:text-white">{t('control.settingsTitle')}</span>
               <button
@@ -318,7 +318,8 @@ export function ControlBar() {
                 </button>
               </div>
             </div>
-          </div>
+            </div>
+          </FloatingPortal>
         )}
       </div>
 

@@ -130,6 +130,7 @@ export async function createSessionToken(
 }
 
 async function parseSessionToken(token: string, secret: string): Promise<TokenPayload | null> {
+  if (typeof secret !== 'string' || secret.length === 0) return null
   const dot = token.indexOf('.')
   if (dot < 0) return null
   const body = token.slice(0, dot)

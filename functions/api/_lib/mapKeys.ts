@@ -163,7 +163,12 @@ export function validateKeySegment(
 }
 
 export function validateRoundId(value: unknown): Validation<string> {
-  return validateKeySegment(value, { field: 'roundId', maxLength: LIMITS.maxRoundIdLength })
+  const base = validateKeySegment(value, { field: 'roundId', maxLength: LIMITS.maxRoundIdLength })
+  if (!base.ok) return base
+  if (base.value.includes('/')) {
+    return { ok: false, error: 'roundId 不能含 /（否则会与含 / 的 slot 产生 R2 键名碰撞）' }
+  }
+  return base
 }
 
 export function validateSlot(value: unknown): Validation<string> {

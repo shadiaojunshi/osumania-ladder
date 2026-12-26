@@ -19,10 +19,11 @@ const config = [
       'out/**',
       'build/**',
       'output/**',
+      'outputs/**',
+      'scripts/__pycache__/**',
       'src/generated/**',
-      // Unmodified third-party Emscripten/ONNX runtime bundles served as native ESM.
-      'public/mania-analyser/**/ett/versions/minaclac-*.js',
-      'public/mania-analyser/**/estimator/companella/ort/**',
+      // Unmodified third-party Emscripten/ONNX/analyser runtime bundles served as native ESM.
+      'public/mania-analyser/**',
       'reports/**',
       // 本地/工具临时目录
       '.workbuddy/**',

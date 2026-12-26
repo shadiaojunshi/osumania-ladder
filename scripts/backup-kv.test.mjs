@@ -159,30 +159,48 @@ test('列举 KV keys：自带分页，把 cursor 用完为止', async () => {
   assert.equal(calls[0].auth, 'Bearer tok')
 })
 
-test('批量取值：请求过但没返回的 key 记进 missing（bulk/get 只回 JSON 值）', async () => {
+test('列举 KV keys：真实 CF API v4 形状（result 数组 + result_info.cursor）也能翻页', async () => {
+  const calls = []
+  const pages = [
+    { success: true, result: [{ name: 'admins' }, { name: 'audit:1' }], result_info: { count: 2, cursor: 'c1' } },
+    { success: true, result: [{ name: 'trash:t1' }], result_info: { count: 1, cursor: '' } },
+  ]
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, auth: init?.headers?.Authorization })
+    return jsonResponse(pages[calls.length - 1])
+  }
+  const keys = await listAllKvKeys({
+    accountId: 'acc', namespaceId: 'ns', token: 'tok', fetchImpl, log: { log() {} },
+  })
+  assert.deepEqual(keys, ['admins', 'audit:1', 'trash:t1'])
+  assert.equal(calls.length, 2, 'result_info.cursor 必须触发翻页')
+  assert.match(calls[1].url, /cursor=c1/)
+})
+
+test('批量取值：请求过但没返回或值为 null 的 key 记进 missing，且传 type=json', async () => {
   const fetchImpl = async (url, init) => {
     assert.match(url, /bulk\/get$/)
     assert.equal(init.method, 'POST')
-    const sent = JSON.parse(init.body).keys
-    assert.deepEqual(sent, ['admins', 'audit:1', 'trash:t1'])
-    // 服务端只回了两个 —— trash:t1 是"列到了却读不到"。
-    return jsonResponse({ success: true, result: { values: { admins: { a: 1 }, 'audit:1': { b: 2 } } } })
+    const parsed = JSON.parse(init.body)
+    assert.equal(parsed.type, 'json')
+    assert.deepEqual(parsed.keys, ['admins', 'audit:1', 'trash:t1', 'trash:expired'])
+    return jsonResponse({ success: true, result: { values: { admins: { a: 1 }, 'audit:1': { b: 2 }, 'trash:expired': null } } })
   }
   const { values, missing } = await bulkGetValues({
     accountId: 'acc', namespaceId: 'ns', token: 'tok',
-    keys: ['admins', 'audit:1', 'trash:t1'], fetchImpl, log: { warn() {} },
+    keys: ['admins', 'audit:1', 'trash:t1', 'trash:expired'], fetchImpl, log: { warn() {} },
   })
   assert.deepEqual(Object.keys(values).sort(), ['admins', 'audit:1'])
-  assert.deepEqual(missing, ['trash:t1'])
+  assert.deepEqual(missing, ['trash:expired', 'trash:t1'])
 })
 
-test('批量取值：bulk 整批失败 → 退化成逐个读，不整批丢掉', async () => {
+test('批量取值：bulk 整批失败 → 退化成逐个读（真实 CF /values/{key} 原始未包壳响应体）', async () => {
   const seen = []
-  const fetchImpl = async (url, init) => {
+  const fetchImpl = async (url) => {
     seen.push(url)
     if (/bulk\/get$/.test(url)) return jsonResponse({ success: false, errors: [{ code: 1000, message: 'boom' }] }, false, 500)
-    if (/values\/admins$/.test(url)) return jsonResponse({ success: true, result: { a: 1 } })
-    return jsonResponse({ success: true, result: null }, true, 200) // 单个读拿到 null = 没这个键
+    if (/values\/admins$/.test(url)) return { ok: true, status: 200, text: async () => JSON.stringify({ a: 1 }) }
+    return { ok: false, status: 404, text: async () => '' }
   }
   const { values, missing } = await bulkGetValues({
     accountId: 'acc', namespaceId: 'ns', token: 'tok',

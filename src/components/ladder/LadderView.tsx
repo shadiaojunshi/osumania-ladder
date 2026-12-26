@@ -4,7 +4,7 @@ import { DEFAULT_LADDER_ZOOM, useViewStore } from '@/stores/viewStore'
 import { getDifficultyColor } from '@/lib/difficulty'
 import type { Tournament, Round, ReferencePoint } from '@/lib/types'
 import { tournaments } from '@/generated/tournaments'
-import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
+import { memo, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
 import type { WheelEvent } from 'react'
 import { HoverCard } from './HoverCard'
 import { RoundDetailModal } from './RoundDetailModal'
@@ -114,12 +114,12 @@ export function LadderView() {
     })
   }, [mode])
 
-  const scrollFromSidebar = (event: WheelEvent<HTMLDivElement>) => {
+  const scrollFromSidebar = useCallback((event: WheelEvent<HTMLDivElement>) => {
     const el = scrollContainerRef.current
     if (!el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1
     el.scrollTop += event.deltaY * unit
-  }
+  }, [])
 
   useLayoutEffect(() => {
     const el = scrollContainerRef.current
@@ -148,8 +148,23 @@ export function LadderView() {
       clearTimeout(hideTimeoutRef.current)
       hideTimeoutRef.current = null
     }
-    setHoveredRound((current) => updateLadderHover(current, { round, tournament, x, y, type, slot }, mode === 'tournament'))
+    setHoveredRound((current) => {
+      // round 视图下同一轮次内移动鼠标时锁定卡片锚点：避免卡片追逃鼠标导致点不到详情，
+      // 同时消除 mousemove 触发的 60~120fps 根组件重渲染。切换轮次时重新定位。
+      if (mode === 'round'
+        && current?.tournament === tournament
+        && current.round === round
+        && current.type === type
+        && current.slot === slot) {
+        return current
+      }
+      return updateLadderHover(current, { round, tournament, x, y, type, slot }, mode === 'tournament')
+    })
   }, [mode])
+
+  const handleColumnEnter = useCallback((tournamentId: string) => {
+    setHoveredColId(tournamentId)
+  }, [])
 
   const scheduleHide = useCallback(() => {
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
@@ -206,9 +221,11 @@ export function LadderView() {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f5f7fb] dark:bg-[#10131c]">
       {searchQuery.trim() && (
         <LadderSearchResults
-          key={`${searchQuery}/${yearFilter}/${roundFilter}`}
+          key={`${searchQuery}/${yearFilter}/${roundFilter}/${hideQualifiers}`}
           results={searchResults}
-          onSelect={(tournament, round, trigger) => openRoundDetail(tournament, round, trigger)}
+          hideQualifiers={hideQualifiers}
+          roundFilter={roundFilter}
+          onSelect={openRoundDetail}
         />
       )}
       <div className="flex-1 flex overflow-hidden">
@@ -262,11 +279,11 @@ export function LadderView() {
                 roundFilter={roundFilter}
                 roundBorderAlways={roundBorderAlways}
                 isHoveredColumn={hoveredColId === tournament.id}
-                onColumnEnter={() => setHoveredColId(tournament.id)}
+                onColumnEnter={handleColumnEnter}
                 registerRangeHover={registerRangeHover}
-                onHover={(round, x, y, type, slot) => showHover(round, tournament, x, y, type, slot)}
+                onHover={showHover}
                 onLeave={scheduleHide}
-                onOpenDetail={(round, trigger) => openRoundDetail(tournament, round, trigger)}
+                onOpenDetail={openRoundDetail}
               />
             ))}
           </div>
@@ -388,7 +405,7 @@ function useViewportTier(): ViewportTier {
 
 type LadderSidebarProps = { plotHeight: number; axis: LadderAxis; onWheel: (event: WheelEvent<HTMLDivElement>) => void }
 
-const LeftScaleInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
+const LeftScaleInner = memo(forwardRef<HTMLDivElement, LadderSidebarProps>(
   function LeftScaleInner({ plotHeight, axis, onWheel }, ref) {
     const { activeFilter, rfAnchor, lnAnchor } = useViewStore()
     const theme = usePrefsStore((s) => s.theme)
@@ -511,11 +528,11 @@ const LeftScaleInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
       </div>
     )
   }
-)
+))
 
 import referencesData from '@data/references.json'
 
-const RightRefInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
+const RightRefInner = memo(forwardRef<HTMLDivElement, LadderSidebarProps>(
   function RightRefInner({ plotHeight, axis, onWheel }, ref) {
     // 任务 D:与三视图共用同一原点与内容高度。
     const contentHeight = ORIGIN_Y + plotHeight
@@ -539,7 +556,7 @@ const RightRefInner = forwardRef<HTMLDivElement, LadderSidebarProps>(
       </div>
     )
   }
-)
+))
 
 // 超界带条目(任务 D):每列收集超出绘图区上界的项,渲染成暗红边界按钮。
 interface BandItem {
@@ -567,6 +584,26 @@ function OverflowBand({ items, bordered, onHover, onLeave, onOpenDetail }: {
 }) {
   const t = useT()
   const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const handleMouseDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
   if (items.length === 0) return null
 
   const sorted = [...items].sort((a, b) => {
@@ -610,7 +647,7 @@ function OverflowBand({ items, bordered, onHover, onLeave, onOpenDetail }: {
   }
 
   return (
-    <>
+    <div ref={containerRef} className="relative h-full w-full">
       <button
         type="button"
         className={`overflow-marker overflow-marker-summary pointer-events-auto absolute ${bordered ? 'always-border' : ''}`}
@@ -628,18 +665,21 @@ function OverflowBand({ items, bordered, onHover, onLeave, onOpenDetail }: {
               key={item.key}
               type="button"
               className="block w-full px-2 py-1.5 text-left text-[11px] text-gray-800 dark:text-neutral-200 hover:bg-gray-100 dark:hover:bg-neutral-800"
-              onClick={(e) => onOpenDetail(item.round, e.currentTarget)}
+              onClick={(e) => {
+                setOpen(false)
+                onOpenDetail(item.round, e.currentTarget)
+              }}
             >
               ↑ {describe(item)}
             </button>
           ))}
         </div>
       )}
-    </>
+    </div>
   )
 }
 
-function TournamentColumn({
+const TournamentColumn = memo(function TournamentColumn({
   tournament,
   mode,
   plotHeight,
@@ -668,14 +708,23 @@ function TournamentColumn({
   roundFilter: string | null
   roundBorderAlways: boolean
   isHoveredColumn: boolean
-  onColumnEnter: () => void
+  onColumnEnter: (tournamentId: string) => void
   registerRangeHover: RegisterRangeHover
-  onHover: (round: Round, x: number, y: number, type?: string, slot?: string) => void
+  onHover: (round: Round, tournament: Tournament, x: number, y: number, type?: string, slot?: string) => void
   onLeave: () => void
-  onOpenDetail: (round: Round, trigger?: HTMLElement | null) => void
+  onOpenDetail: (tournament: Tournament, round: Round, trigger?: HTMLElement | null) => void
 }) {
   const { bounds, project } = axis
   const [promotedRoundKey, setPromotedRoundKey] = useState<string | null>(null)
+  const handleEnterColumn = useCallback(() => onColumnEnter(tournament.id), [onColumnEnter, tournament.id])
+  const handleHover = useCallback(
+    (round: Round, x: number, y: number, type?: string, slot?: string) => onHover(round, tournament, x, y, type, slot),
+    [onHover, tournament],
+  )
+  const handleOpenDetail = useCallback(
+    (round: Round, trigger?: HTMLElement | null) => onOpenDetail(tournament, round, trigger),
+    [onOpenDetail, tournament],
+  )
 
   const visibleRounds = useMemo(() => {
     let rs = hideQualifiers ? tournament.rounds.filter((r) => !r.isQualifier) : tournament.rounds
@@ -764,7 +813,12 @@ function TournamentColumn({
   )
 
   if (mode === 'tournament') {
-    const byRound = visibleRounds.map((round) => {
+    const matchingRounds = activeFilter
+      ? visibleRounds.filter((r) => r.maps.some((m) => m.type === activeFilter))
+      : visibleRounds
+    const hasMatchingFilter = !activeFilter || matchingRounds.length > 0
+    const roundsForBox = hasMatchingFilter ? matchingRounds : visibleRounds
+    const byRound = roundsForBox.map((round) => {
       const maps = countableMaps(round.maps)
       const diffs = projectedDifficulties(maps, activeFilter, axis)
       const nonTb = maps.filter((map) => map.type !== 'TB')
@@ -786,7 +840,7 @@ function TournamentColumn({
     // 任务 D:统一几何,去掉旧 `top + 20` 专用偏移;超界时裁切并给红边。
     const geometry = computeRangeGeometry(maxDiff, minDiff, plotHeight, bounds)
     if (!geometry) return null
-    const lastRound = visibleRounds[visibleRounds.length - 1]
+    const lastRound = roundsForBox[roundsForBox.length - 1]
     const surface = rangeSurface(geometry, plotHeight, minDiff, axis, gradient)
     // 整场框按实际绘制高度均分，难度只决定轮次的顺序。
     const orderedRounds = byRound
@@ -796,14 +850,14 @@ function TournamentColumn({
       roundAtBoxHeight(orderedRounds, clientY - rectTop, rectHeight) ?? lastRound
 
     return (
-      <div className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`} style={{ width: columnWidth }} onMouseEnter={onColumnEnter}>
+      <div className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`} style={{ width: columnWidth }} onMouseEnter={handleEnterColumn}>
         {columnHeader}
         {/* 熔岩头和范围框共用一个按钮、背景和外边框，避免接缝及两套 hover。 */}
         <div className="absolute inset-0" style={{ zIndex: 10 }}>
           {surface.visible && (
             <button
               type="button"
-              className={`round-box absolute left-0.5 right-0.5 ${surface.className} ${roundBorderAlways ? 'always-border' : ''}`}
+              className={`round-box absolute left-0.5 right-0.5 ${surface.className} ${!hasMatchingFilter ? 'dimmed' : ''} ${roundBorderAlways ? 'always-border' : ''}`}
               aria-label={tournament.name}
               title={tournament.name}
               data-range-hover
@@ -811,27 +865,27 @@ function TournamentColumn({
                 if (!element) return
                 return registerRangeHover(element, (x, y) => {
                   const rect = element.getBoundingClientRect()
-                  onHover(pickRoundAtPointer(y, rect.top, rect.height), x, y)
+                  handleHover(pickRoundAtPointer(y, rect.top, rect.height), x, y)
                 })
               }}
               style={surface.style}
               onMouseEnter={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
-                onHover(pickRoundAtPointer(e.clientY, rect.top, rect.height), e.clientX, e.clientY)
+                handleHover(pickRoundAtPointer(e.clientY, rect.top, rect.height), e.clientX, e.clientY)
               }}
               onMouseMove={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
-                onHover(pickRoundAtPointer(e.clientY, rect.top, rect.height), e.clientX, e.clientY)
+                handleHover(pickRoundAtPointer(e.clientY, rect.top, rect.height), e.clientX, e.clientY)
               }}
               onMouseLeave={onLeave}
               onFocus={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
-                onHover(lastRound, rect.left + rect.width / 2, rect.bottom)
+                handleHover(lastRound, rect.left + rect.width / 2, rect.bottom)
               }}
               onBlur={onLeave}
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect()
-                onOpenDetail(e.detail === 0 ? lastRound : pickRoundAtPointer(e.clientY, rect.top, rect.height), e.currentTarget)
+                handleOpenDetail(e.detail === 0 ? lastRound : pickRoundAtPointer(e.clientY, rect.top, rect.height), e.currentTarget)
               }}
             >
               <RangeDecoration above={geometry.above} below={geometry.below} />
@@ -890,7 +944,7 @@ function TournamentColumn({
       <div
         className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`}
         style={{ width: columnWidth }}
-        onMouseEnter={onColumnEnter}
+        onMouseEnter={handleEnterColumn}
         onMouseLeave={() => {
           setPromotedRoundKey(null)
           onLeave()
@@ -905,7 +959,7 @@ function TournamentColumn({
             const matched = resolveRoundAtClientY(e.currentTarget, e.clientY)
             if (matched) {
               setPromotedRoundKey(matched.layout.key)
-              onHover(matched.layout.round, e.clientX, e.clientY)
+              handleHover(matched.layout.round, e.clientX, e.clientY)
             } else {
               setPromotedRoundKey(null)
               onLeave()
@@ -927,7 +981,7 @@ function TournamentColumn({
                 onFocus={(e) => {
                   setPromotedRoundKey(l.key)
                   const rect = e.currentTarget.getBoundingClientRect()
-                  onHover(l.round, rect.left + rect.width / 2, rect.top)
+                  handleHover(l.round, rect.left + rect.width / 2, rect.top)
                 }}
                 onBlur={() => {
                   setPromotedRoundKey(null)
@@ -937,7 +991,7 @@ function TournamentColumn({
                   // 键盘激活(e.detail === 0)打开焦点所在轮；鼠标点击按就近文字行命中目标轮。
                   const container = e.currentTarget.parentElement
                   const matched = e.detail !== 0 && container ? resolveRoundAtClientY(container, e.clientY) : null
-                  onOpenDetail(matched ? matched.layout.round : l.round, e.currentTarget)
+                  handleOpenDetail(matched ? matched.layout.round : l.round, e.currentTarget)
                 }}
               >
                 <RangeDecoration above={geometry.above} below={geometry.below} />
@@ -1103,11 +1157,11 @@ function TournamentColumn({
   }
 
   return (
-    <div className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`} style={{ width: columnWidth }} onMouseEnter={onColumnEnter}>
+    <div className={`relative shrink-0 transition-colors duration-150 ${laneHoverClass}`} style={{ width: columnWidth }} onMouseEnter={handleEnterColumn}>
       {columnHeader}
       {/* 超界带:与 tournament 分支一致——随内容滚动不 sticky,z-35 低于列头,滚过头被列头盖住。 */}
       <div className="absolute top-8 left-0 right-0 h-8 pointer-events-none" style={{ zIndex: 35 }}>
-        <OverflowBand items={bandItems} bordered={roundBorderAlways} onHover={onHover} onLeave={onLeave} onOpenDetail={onOpenDetail} />
+        <OverflowBand items={bandItems} bordered={roundBorderAlways} onHover={handleHover} onLeave={onLeave} onOpenDetail={handleOpenDetail} />
       </div>
       {/* 框体层:z-10 独立层叠上下文。 */}
       <div className="absolute inset-0" style={{ zIndex: 10 }}>
@@ -1146,10 +1200,10 @@ function TournamentColumn({
                 left,
                 right,
               }}
-              onMouseEnter={(e) => onHover(round, e.clientX, e.clientY, type, label && label !== type ? label : undefined)}
+              onMouseEnter={(e) => handleHover(round, e.clientX, e.clientY, type, label && label !== type ? label : undefined)}
               onMouseLeave={onLeave}
               // type 分支左键打开该框所属轮次的详情(不改变原始数据)。
-              onClick={(e) => onOpenDetail(round, e.currentTarget)}
+              onClick={(e) => handleOpenDetail(round, e.currentTarget)}
             >
               <span className="truncate block w-full text-center">
                 {tournament.abbreviation} {round.abbreviation} {label}
@@ -1161,7 +1215,7 @@ function TournamentColumn({
       </div>
     </div>
   )
-}
+})
 
 function getUniqueTypes(round: Round): string[] {
   const seen = new Set<string>()

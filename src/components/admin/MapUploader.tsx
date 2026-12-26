@@ -423,7 +423,7 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     setBackfillSummary(summary)
   }, [backfillRunning, backfillCandidates, selectedTournament, tournamentData, stagePatches])
 
-  const uploadFile = useCallback(async (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => {
+  const uploadFile = useCallback(async (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta): Promise<boolean> => {
     // 记下这次操作属于哪场比赛:完成回调只在"这场比赛仍被选中"时才写 UI,
     // 否则 A 的上传结果会污染 B 的勾选/错误/补丁池。
     const opTournament = selectedTournament
@@ -434,13 +434,13 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     setErrorMsg(prev => { const n = { ...prev }; delete n[key]; return n })
 
     try {
-      if (!file.name.endsWith('.osz')) return
+      if (!file.name.endsWith('.osz')) return false
 
       if (file.size > MAX_SIZE) {
         setStatus(prev => ({ ...prev, [key]: 'error' }))
         setErrorMsg(prev => ({ ...prev, [key]: t('mapUpload.alert.fileTooBig', { n: MAX_SIZE / 1024 / 1024 }) }))
         alert(t('mapUpload.alert.fileTooBig', { n: MAX_SIZE / 1024 / 1024 }))
-        return
+        return false
       }
 
       // 上传瞬时失败(网络抖动 / R2 5xx)重试 3 次,指数退避。
@@ -476,7 +476,7 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
 
       if (!ok) throw new Error(lastErr || 'upload failed')
       // 期间切了比赛 → 结果整体丢弃(文件已经传上去了,但不要写进 B 的界面状态)。
-      if (!stillCurrent()) return
+      if (!stillCurrent()) return false
 
       setStatus(prev => ({ ...prev, [key]: 'success' }))
       const setKey = `${roundId}/${slot}`
@@ -504,15 +504,17 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
           stagePatches(new Map([[`${roundId}/${slot}`, patch]]), 'fill')
         }
       }
+      return true
     } catch (err) {
       if (stillCurrent()) {
         setStatus(prev => ({ ...prev, [key]: 'error' }))
         setErrorMsg(prev => ({ ...prev, [key]: err instanceof Error ? err.message : String(err) }))
       }
+      return false
     } finally {
       if (stillCurrent()) setUploading(prev => ({ ...prev, [key]: false }))
     }
-  }, [tournamentData, stagePatches, t])
+  }, [selectedTournament, tournamentData, stagePatches, t])
 
   const uploadThreeFiles = useCallback(async (roundId: string, slot: string, osuFile: File, audioFile: File, bgFile: File, isNsv: boolean) => {
     const totalSize = osuFile.size + audioFile.size + bgFile.size
@@ -529,7 +531,7 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     const blob = await zip.generateAsync({ type: 'blob' })
     const oszFile = new File([blob], `${slot}${isNsv ? '.nsv' : ''}.osz`, { type: 'application/octet-stream' })
     await uploadFile(roundId, slot, oszFile, isNsv, meta)
-  }, [uploadFile])
+  }, [uploadFile, t])
 
   // 统一保存:把**所有比赛**的待提交补丁打成一次 batch(一次 commit / 一次重建)。
   // 补丁解析的纯逻辑在 @/lib/mapPatchCommit(可单测),批量写入契约见
@@ -831,10 +833,15 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
       {/* 待保存栏:所有比赛攒下来的元数据补丁,统一保存一次 = 一次 commit / 一次重建。 */}
       {(pendingPatches.size > 0 || saveMsg) && (
         <div className="sticky bottom-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-lg shadow-sm p-3 flex items-center justify-between gap-3">
-          <div className="text-xs text-amber-800 dark:text-amber-200">
-            {pendingPatches.size > 0
-              ? t('mapUpload.stage.pendingCount', { n: countStagedGroups(pendingPatches), tournaments: pendingPatches.size })
-              : saveMsg && <span className={saveMsg.kind === 'ok' ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>{saveMsg.text}</span>}
+          <div className="text-xs text-amber-800 dark:text-amber-200 space-y-0.5">
+            {pendingPatches.size > 0 && (
+              <div>{t('mapUpload.stage.pendingCount', { n: countStagedGroups(pendingPatches), tournaments: pendingPatches.size })}</div>
+            )}
+            {saveMsg && (
+              <div className={saveMsg.kind === 'ok' ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
+                {saveMsg.text}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {savingMeta && <span className="text-[11px] text-amber-700 dark:text-amber-300">{t('mapUpload.stage.saving')}</span>}
@@ -881,7 +888,7 @@ function RoundUploadSection({
   uploading: Record<string, boolean>
   status: Record<string, 'success' | 'error'>
   errorMsg: Record<string, string>
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<void> | void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<boolean | void> | void
   onUploadThree: (roundId: string, slot: string, osu: File, audio: File, bg: File, isNsv: boolean) => void
   onDelete: (roundId: string, slot: string, isNsv: boolean) => void
   onStagePatches: (patches: PatchMap, origin?: PatchOrigin) => void
@@ -919,14 +926,16 @@ function RoundUploadSection({
         // 占位/缺失的 setId 不能当下载目标（会去下载 beatmapset 1 那种无关的图）。
         const setId = usableBeatmapsetId(m.beatmapsetId)
         if (!setId) { errors.push({ slot: m.slot, msg: t('mapUpload.bulk.noSetId') }); continue }
-        const result = await autoDownloadAndTrim(setId, expectedVersion, m.slot, false, t)
+        const result = await autoDownloadAndTrim(setId, expectedVersion, m.slot, false, t, isNsvEligible(m.type))
         if (result.needsManualSelect) {
           errors.push({ slot: m.slot, msg: t('mapUpload.bulk.multiDiff') })
         } else {
-          await onUploadOsz(round.id, m.slot, result.file, false, result.meta)
+          const mainOk = await onUploadOsz(round.id, m.slot, result.file, false, result.meta)
+          if (mainOk === false) throw new Error('upload failed')
           // 如果检测到 NSV 文件，自动上传
           if (result.nsvFile) {
-            await onUploadOsz(round.id, m.slot, result.nsvFile, true)
+            const nsvOk = await onUploadOsz(round.id, m.slot, result.nsvFile, true)
+            if (nsvOk === false) throw new Error('NSV upload failed')
           }
         }
       } catch (err) {
@@ -1036,7 +1045,7 @@ function PasteBidPanel({
   roundMaps: MapInfo[]
   uploadedSlots: Set<string>
   onClose: () => void
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<void> | void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<boolean | void> | void
   onStagePatches: (patches: PatchMap, origin?: PatchOrigin) => void
 }) {
   type RowState = 'pending' | 'fetching' | 'downloading' | 'uploading' | 'ok' | 'error' | 'skip'
@@ -1091,10 +1100,11 @@ function PasteBidPanel({
       let mapId: string | null = null
       if (/^\d+$/.test(idRaw.trim())) mapId = idRaw.trim()
       else {
+        const bm = idRaw.match(/osu\.ppy\.sh\/beatmaps\/(\d+)/i)
         const b = idRaw.match(/osu\.ppy\.sh\/b\/(\d+)/i)
         const s = idRaw.match(/osu\.ppy\.sh\/beatmapsets\/\d+#\w+\/(\d+)/i)
         const last = idRaw.match(/(\d+)(?!.*\d)/)
-        mapId = (b?.[1] || s?.[1] || last?.[1]) ?? null
+        mapId = (bm?.[1] || b?.[1] || s?.[1] || last?.[1]) ?? null
       }
       if (!mapId) {
         parsed.push({ rawSlot, rawMapId: '', assignedSlot: '', state: 'error', msg: t('mapUpload.paste.errNoMapId') })
@@ -1104,10 +1114,11 @@ function PasteBidPanel({
       const matched = slotByNorm.get(norm)
       let assigned = ''
       if (matched && !usedAssigned.has(matched)) {
-        // 默认匹配上的 slot,但如果是已上传的 + 用户没勾"包含已上传",此时也保留指派,
-        // 在 run 阶段会按 includeUploaded 过滤。这里给个默认值即可,review 阶段用户能改。
-        assigned = matched
-        usedAssigned.add(matched)
+        const isAlreadyUploaded = uploadedSlots.has(`${roundId}/${matched}`)
+        if (!isAlreadyUploaded || includeUploaded) {
+          assigned = matched
+          usedAssigned.add(matched)
+        }
       }
       parsed.push({ rawSlot, rawMapId: mapId, assignedSlot: assigned, state: 'pending' })
     }
@@ -1162,6 +1173,12 @@ function PasteBidPanel({
       }
       const targetSlot = next[i].assignedSlot
       const wasUploaded = uploadedSlots.has(`${roundId}/${targetSlot}`)
+      if (wasUploaded && !includeUploaded) {
+        next[i] = { ...next[i], state: 'skip', msg: t('mapUpload.paste.skipMsg') }
+        setRows([...next])
+        continue
+      }
+      const targetMap = roundMaps.find((m) => m.slot === targetSlot)
       const r = next[i]
       try {
         next[i] = { ...r, state: 'fetching' }
@@ -1193,16 +1210,18 @@ function PasteBidPanel({
         // 占位 setId（<=1）不能拿去下载 —— 会去下 beatmapset 1（完全无关的图）。
         const setId = usableBeatmapsetId(Number(meta.beatmapsetId))
         if (!setId) throw new Error(t('mapUpload.bulk.noSetId'))
-        const result = await autoDownloadAndTrim(setId, meta.version, targetSlot, false, t)
+        const result = await autoDownloadAndTrim(setId, meta.version, targetSlot, false, t, isNsvEligible(targetMap?.type || ''))
         if (result.needsManualSelect) {
           next[i] = { ...next[i], state: 'error', msg: t('mapUpload.paste.errMultiDiff') }
         } else {
           next[i] = { ...next[i], state: 'uploading' }
           setRows([...next])
-          await onUploadOsz(roundId, targetSlot, result.file, false)
+          const mainOk = await onUploadOsz(roundId, targetSlot, result.file, false)
+          if (mainOk === false) throw new Error('upload failed')
           // 如果检测到 NSV 文件，自动上传
           if (result.nsvFile) {
-            await onUploadOsz(roundId, targetSlot, result.nsvFile, true)
+            const nsvOk = await onUploadOsz(roundId, targetSlot, result.nsvFile, true)
+            if (nsvOk === false) throw new Error('NSV upload failed')
           }
           next[i] = { ...next[i], state: 'ok', msg: wasUploaded ? t('mapUpload.paste.overrideMsg') : undefined }
         }
@@ -1487,16 +1506,20 @@ function parseOsuMeta(content: string): OsuDiffInfo {
     const t = line.trim()
     if (t.startsWith('[') && t.endsWith(']')) { section = t.slice(1, -1); continue }
     if (section === 'Metadata') {
-      if (t.startsWith('Version:')) version = t.slice(8).trim()
-      if (t.startsWith('Artist:')) artist = t.slice(7).trim()
-      if (t.startsWith('Title:')) title = t.slice(6).trim()
+      const colon = t.indexOf(':')
+      const val = colon >= 0 ? t.slice(colon + 1).trim() : ''
+      if (t.startsWith('Version:')) version = val
+      if (t.startsWith('Artist:')) artist = val
+      if (t.startsWith('Title:')) title = val
       // 占位 ID（0/1/负数）不算有 ID —— `.mcz`→`.osz` 的转换器会写 `BeatmapSetID:1`，
       // 以前只滤 `> 0`，于是 1 被当成真 set id 存进 JSON（见 beatmapIds.ts）。
-      if (t.startsWith('BeatmapID:')) beatmapId = usableBeatmapId(parseInt(t.slice(10).trim(), 10)) ?? undefined
-      if (t.startsWith('BeatmapSetID:')) beatmapsetId = usableBeatmapsetId(parseInt(t.slice(14).trim(), 10)) ?? undefined
+      if (t.startsWith('BeatmapID:')) beatmapId = usableBeatmapId(parseInt(val, 10)) ?? undefined
+      if (t.startsWith('BeatmapSetID:')) beatmapsetId = usableBeatmapsetId(parseInt(val, 10)) ?? undefined
     }
-    if (section === 'General' && t.startsWith('AudioFilename:'))
-      audioFilename = t.slice(14).trim()
+    if (section === 'General' && t.startsWith('AudioFilename:')) {
+      const colon = t.indexOf(':')
+      audioFilename = colon >= 0 ? t.slice(colon + 1).trim() : ''
+    }
     if (section === 'Events' && !bgFile) {
       const m = t.match(/"([^"]+\.(jpg|jpeg|png))"/i)
       if (m) bgFile = m[1]
@@ -1538,6 +1561,20 @@ function cleanOsuEvents(content: string): string {
   return out.join('\n')
 }
 
+function findZipEntry(sourceZip: JSZip, target: string): { name: string; file: JSZip.JSZipObject } | null {
+  if (!target) return null
+  if (sourceZip.files[target] && !sourceZip.files[target].dir) {
+    return { name: target, file: sourceZip.files[target] }
+  }
+  const normalize = (p: string) => p.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase()
+  const needle = normalize(target)
+  for (const name of Object.keys(sourceZip.files)) {
+    const file = sourceZip.files[name]
+    if (!file.dir && normalize(name) === needle) return { name, file }
+  }
+  return null
+}
+
 async function buildTrimmedOsz(sourceZip: JSZip, diff: OsuDiffInfo, slot: string, isNsv: boolean): Promise<File> {
   const newZip = new JSZip()
   const added = new Set<string>()
@@ -1545,15 +1582,17 @@ async function buildTrimmedOsz(sourceZip: JSZip, diff: OsuDiffInfo, slot: string
   newZip.file(diff.fileName, cleanOsuEvents(rawOsu))
   added.add(diff.fileName)
 
-  if (diff.audioFilename && sourceZip.files[diff.audioFilename]) {
-    const audio = await sourceZip.files[diff.audioFilename].async('uint8array')
-    newZip.file(diff.audioFilename, audio)
-    added.add(diff.audioFilename)
+  const audioEntry = findZipEntry(sourceZip, diff.audioFilename)
+  if (audioEntry) {
+    const audio = await audioEntry.file.async('uint8array')
+    newZip.file(audioEntry.name, audio)
+    added.add(audioEntry.name)
   }
-  if (diff.bgFile && sourceZip.files[diff.bgFile]) {
-    const bg = await sourceZip.files[diff.bgFile].async('uint8array')
-    newZip.file(diff.bgFile, bg)
-    added.add(diff.bgFile)
+  const bgEntry = findZipEntry(sourceZip, diff.bgFile)
+  if (bgEntry) {
+    const bg = await bgEntry.file.async('uint8array')
+    newZip.file(bgEntry.name, bg)
+    added.add(bgEntry.name)
   }
 
   // 保留所有打击音效 / keysound（.wav/.ogg/.mp3，含子目录路径）。.osu 的
@@ -1605,6 +1644,7 @@ async function autoDownloadAndTrim(
   slot: string,
   isNsv: boolean,
   t: ReturnType<typeof useT>,
+  allowNsv = true,
 ): Promise<
   | { file: File; nsvFile?: File; meta: OsuDiffInfo; needsManualSelect: false }
   | { zip: JSZip; diffs: OsuDiffInfo[]; needsManualSelect: true }
@@ -1635,15 +1675,13 @@ async function autoDownloadAndTrim(
     diffs.push(meta)
   }
 
-  // 检测 NSV 难度：只有恰好一个难度名包含 "nsv"（不区分大小写）时才自动处理
-  const nsvDiffs = diffs.filter(d => /nsv/i.test(d.version))
-  const hasUniqueNsv = !isNsv && nsvDiffs.length === 1
-
   if (expectedVersion) {
     const matched = diffs.find(d => d.version === expectedVersion)
     if (matched) {
       const file = await buildTrimmedOsz(zip, matched, slot, isNsv)
-      // 如果是 SV 版本且检测到唯一 NSV，自动生成 NSV 文件
+      // 仅对允许 NSV 的槽位、且存在唯一独立的 NSV 难度（避免把主难度自身或子串误判）时生成 NSV 文件
+      const nsvDiffs = diffs.filter(d => d !== matched && /\bnsv\b/i.test(d.version))
+      const hasUniqueNsv = allowNsv && !isNsv && nsvDiffs.length === 1
       const nsvFile = hasUniqueNsv ? await buildTrimmedOsz(zip, nsvDiffs[0], slot, true) : undefined
       return { file, nsvFile, meta: matched, needsManualSelect: false }
     }
@@ -1701,6 +1739,7 @@ function MapUploadRow({
           slot={slot}
           roundId={roundId}
           isNsv={false}
+          allowNsv={showNsv}
           isUploaded={isUploaded}
           isUploading={uploading[`${roundId}/${slot}`] || false}
           uploadStatus={status[`${roundId}/${slot}`]}
@@ -1738,6 +1777,7 @@ function MapUploadCell({
   slot,
   roundId,
   isNsv,
+  allowNsv = true,
   isUploaded,
   isUploading,
   uploadStatus,
@@ -1752,6 +1792,7 @@ function MapUploadCell({
   slot: string
   roundId: string
   isNsv: boolean
+  allowNsv?: boolean
   isUploaded: boolean
   isUploading: boolean
   uploadStatus?: 'success' | 'error'
@@ -1759,7 +1800,7 @@ function MapUploadCell({
   beatmapsetId?: number
   expectedVersion: string | null
   mapName?: string
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<boolean | void> | void
   onUploadThree: (roundId: string, slot: string, osu: File, audio: File, bg: File, isNsv: boolean) => void
   onDelete: (roundId: string, slot: string, isNsv: boolean) => void
 }) {
@@ -1858,15 +1899,15 @@ function MapUploadCell({
     setAutoDownloading(true)
     setAutoError(null)
     try {
-      const result = await autoDownloadAndTrim(beatmapsetId, expectedVersion, slot, isNsv, t)
+      const result = await autoDownloadAndTrim(beatmapsetId, expectedVersion, slot, isNsv, t, allowNsv)
       if (result.needsManualSelect) {
         setPendingZip(result.zip)
         setAvailableDiffs(result.diffs)
         setSelectedDiff(0)
       } else {
-        await onUploadOsz(roundId, slot, result.file, isNsv, result.meta)
+        const mainOk = await onUploadOsz(roundId, slot, result.file, isNsv, result.meta)
         // 如果检测到 NSV 文件，自动上传
-        if (result.nsvFile && !isNsv) {
+        if (mainOk !== false && result.nsvFile && !isNsv) {
           await onUploadOsz(roundId, slot, result.nsvFile, true)
         }
       }

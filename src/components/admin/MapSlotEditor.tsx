@@ -10,6 +10,7 @@ import { classifySetConflict } from '@/lib/mapConflictDetection'
 import { normalizeRealType } from '@/lib/realType'
 import { CATEGORY_COLORS, defaultRealTypeFor, needsDualDifficulty, realTypeOptionsFor, type MapCategory } from '@/lib/realTypeCatalog'
 import { estimateBeatmapDifficulty, ManiaAnalysisError, type ManiaAnalysisEstimate } from '@/lib/maniaAnalyserClient'
+import { isApplicableEstimate, normalizeAnalyzerRcEstimate, parseEstimatorLabel } from '@/lib/estimatorScale'
 import {
   DIFFICULTY_MAX,
   DIFFICULTY_WARN_ABOVE,
@@ -72,30 +73,6 @@ function toRefType(category: MapCategory): RefType {
   }
 }
 
-function labelToNumeric(label: string): number | null {
-  const text = String(label || '').trim().toLowerCase()
-  if (!text || /^(?:-|invalid|unknown|<)/i.test(text)) return null
-  const gradeOffsets: Record<string, number> = {
-    'mid/low': -0.2,
-    'low/mid': -0.2,
-    low: -0.4,
-    'mid/high': 0.2,
-    high: 0.4,
-    mid: 0,
-  }
-  const grade = Object.entries(gradeOffsets).find(([name]) => text.endsWith(name))
-  const offset = grade?.[1] || 0
-  const numbered = text.match(/(?:reform|regular|ln)\s*(-?\d+(?:\.\d+)?)/i)
-  if (numbered) return Number(numbered[1]) + offset
-  const levels: Record<string, number> = {
-    alpha: 11, beta: 12, gamma: 13, delta: 14, epsilon: 15,
-    zeta: 16, eta: 17, theta: 18, iota: 19, kappa: 20,
-    zenith: 10, stellium: 10,
-  }
-  const found = Object.entries(levels).find(([name]) => new RegExp(`\\b${name}\\b`, 'i').test(text))
-  return found ? found[1] + offset : null
-}
-
 function EstimateHint({
   estimate,
   status,
@@ -121,15 +98,15 @@ function EstimateHint({
   if (status === 'error') return <button type="button" onClick={onEstimate} className="text-[10px] text-gray-400 dark:text-neutral-500 hover:underline" title={t(errorKey || 'mapSlot.estimate.unavailable')}>{t('mapSlot.estimate.unavailableShort')}</button>
   if (!estimate) return null
   if (field === 'rc') {
-    const label = estimate.rcLabel
-    const parsed = estimate.rcNumeric ?? (label ? labelToNumeric(label) : null)
+    const { label, value: parsed } = normalizeAnalyzerRcEstimate(estimate.rcNumeric, estimate.rcLabel)
+    const applicable = isApplicableEstimate(parsed)
     return (
       <span
         className="inline-flex flex-wrap items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-300 whitespace-nowrap"
         title={`${t(estimate.source === 'r2' ? 'mapSlot.estimate.uploadedSource' : 'mapSlot.estimate.onlineSource')} ${t('mapSlot.estimate.source')}`}
       >
         <span>{t('mapSlot.estimate.prefix')} {label || t('mapSlot.estimate.noResult')}{parsed != null ? ` (${parsed.toFixed(2)})` : ''}</span>
-        {parsed != null && (
+        {applicable && (
           <button
             type="button"
             aria-label={`${t('mapSlot.estimate.apply')} RC`}
@@ -155,12 +132,13 @@ function EstimateHint({
       title={`${t(estimate.source === 'r2' ? 'mapSlot.estimate.uploadedSource' : 'mapSlot.estimate.onlineSource')} ${t('mapSlot.estimate.source')}`}
     >
       {lnResults.map(({ name, label }) => {
-        const value = label ? labelToNumeric(label) : null
+        const value = label ? parseEstimatorLabel(label) : null
+        const applicable = isApplicableEstimate(value)
         return (
           <span key={name} className="inline-flex flex-wrap items-center gap-1">
             <strong>{name}</strong>
             <span>{label || t('mapSlot.estimate.noResult')}{value != null ? ` (${value.toFixed(2)})` : ''}</span>
-            {value != null && (
+            {applicable && (
               <button
                 type="button"
                 aria-label={`${t('mapSlot.estimate.apply')} ${name} LN`}
@@ -235,7 +213,8 @@ export function MapSlotEditor({ map, onChange, onRemove, getMapHistory, enableEs
 
   useEffect(() => {
     // Late responses must not fill another slot after editing/removing a row.
-    return () => { estimateGeneration.current++ }
+    const invalidate = () => { estimateGeneration.current += 1 }
+    return invalidate
   }, [slotIdentity])
 
   useEffect(() => {
@@ -517,7 +496,7 @@ export function MapSlotEditor({ map, onChange, onRemove, getMapHistory, enableEs
                 status={estimateStatus}
                 errorKey={estimateErrorKey}
                 field={map.category === 'LN' ? 'ln' : 'rc'}
-                onApply={(value) => updateField('difficulty', value)}
+                onApply={(value) => { if (isApplicableEstimate(value)) updateField('difficulty', value) }}
                 onEstimate={() => runEstimate(true)}
               />
             )}
@@ -548,7 +527,7 @@ export function MapSlotEditor({ map, onChange, onRemove, getMapHistory, enableEs
                   status={estimateStatus}
                   errorKey={estimateErrorKey}
                   field="ln"
-                  onApply={(value) => updateField('difficultyLn', value)}
+                  onApply={(value) => { if (isApplicableEstimate(value)) updateField('difficultyLn', value) }}
                   onEstimate={() => runEstimate(true)}
                 />
               )}

@@ -43,7 +43,7 @@ export function FeedbackForm({ row, onClose }: { row: MapBrowserRow; onClose: ()
   const [retryAt, setRetryAt] = useState(0)
   const [clock, setClock] = useState(0)
   const [pending, setPending] = useState<SuggestStoredSubmission | null>(null)
-  const [verifying, setVerifying] = useState(false)
+  const [verifyingForKey, setVerifyingForKey] = useState<string | null>(null)
   const tournament = tournaments.find(t => t.id === row.tournamentId)!
   // 目标用**唯一实现** `browserRowTarget`（占位 BID 会被丢掉，见 beatmapIds.ts），
   // 不在这里再抄一遍 `> 1` 的判据 —— 抄出来的副本正是上次 0/1 占位事故的来源。
@@ -54,6 +54,7 @@ export function FeedbackForm({ row, onClose }: { row: MapBrowserRow; onClose: ()
     : { kind, target: { tournamentId: row.tournamentId, roundId: row.roundId }, reference: { tournamentId: row.tournamentId, roundId: row.roundId, offset }, value: values }
   const plan = planSuggestChange({ rounds: tournament.rounds, proposal })
   const contentKey = JSON.stringify({ proposal, reason, alias, links })
+  const verifying = verifyingForKey === contentKey
   const token = challengeResult.key === contentKey ? challengeResult.token : ''
 
   // Restore only this target's draft; the retry UUID/body survive refresh without token.
@@ -75,7 +76,14 @@ export function FeedbackForm({ row, onClose }: { row: MapBrowserRow; onClose: ()
   }, [draftKey, ready, receipt, row.key, kind, realType, difficulty, difficultyLn, offset, reason, alias, links, pending])
   useEffect(() => {
     if (!retryAt) return
-    const timer = setInterval(() => setClock(Date.now()), 1000)
+    const timer = setInterval(() => {
+      const now = Date.now()
+      setClock(now)
+      if (now >= retryAt) {
+        setRetryAt(0)
+        clearInterval(timer)
+      }
+    }, 1000)
     return () => clearInterval(timer)
   }, [retryAt])
   const remaining = Math.max(0, Math.ceil((retryAt - clock) / 1000))
@@ -120,7 +128,7 @@ export function FeedbackForm({ row, onClose }: { row: MapBrowserRow; onClose: ()
         <h2 className="text-base font-bold text-slate-900 dark:text-white">{row.tournamentName}</h2>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{row.roundName} · {row.slot} · {row.name}</p>
       </div>
-      <button disabled={busy} onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10">{tr('关闭', 'Close')}</button>
+      <button type="button" disabled={busy} onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10">{tr('关闭', 'Close')}</button>
     </div>
     {receipt ? <p className="mt-5 break-all rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200" role="status">{tr('已收到，等待审核。收据编号：', 'Received, awaiting review. Receipt: ')}{receipt}</p> : <fieldset disabled={busy} className="mt-4 space-y-4">
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('建议内容', 'Suggestion type')}<select className={inputClass} value={kind} onChange={e => setKind(e.target.value as SuggestKind)}><option value="slot.realType">{tr('槽位键型', 'Map pattern')}</option><option value="slot.difficulty">{tr('槽位难度', 'Map difficulty')}</option><option value="round.reference">{tr('整轮参考难度', 'Round reference difficulty')}</option></select></label>
@@ -130,9 +138,9 @@ export function FeedbackForm({ row, onClose }: { row: MapBrowserRow; onClose: ()
       <div className="max-h-44 overflow-auto rounded-xl border border-slate-100 bg-slate-50 p-3 font-mono text-xs text-slate-700 dark:border-white/[0.06] dark:bg-[#0f121b] dark:text-slate-300">{plan.ok ? (plan.slot ? plan.changes.map(c => ({ ...c, slot: plan.slot, category: plan.category })) : plan.roundChanges).map((c, i) => <p key={i}>{c.slot} · {c.field === 'realType' ? tr('键型', 'Pattern') : c.field === 'difficultyLn' || c.category === 'LN' ? 'LN' : 'RF'}: {c.before || '—'} → {c.after}{c.field === 'realType' && c.category && !realTypeMatchesCategory(c.category, String(c.after)) && <span className="ml-2 font-sans font-medium text-amber-700 dark:text-amber-300">{tr('（跨类别：这张谱会归入另一个键型的包）', '(cross-category: this map joins another pattern\'s pack)')}</span>}</p>) : planErrorText(plan, tr)}</div>
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('理由（可选）', 'Reason (optional)')}<textarea className={inputClass} maxLength={500} rows={3} value={reason} onChange={e => setReason(e.target.value)} /></label>
       <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('昵称（可选）', 'Alias (optional)')}<input className={inputClass} maxLength={60} value={alias} onChange={e => setAlias(e.target.value)} /></label><label className="text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('证据链接（最多两个 HTTPS 链接，每行一个）', 'Evidence (up to two HTTPS links, one per line)')}<textarea className={inputClass} rows={2} value={links} maxLength={1002} onChange={e => setLinks(e.target.value)} /></label></div>
-      {!endpoint || !siteKey ? <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">{tr('反馈提交暂未开放，你可以先浏览与填写建议。', 'Submission is not open yet. You can browse and prepare a suggestion.')}</p> : verifying ? <TurnstileChallenge key={`${contentKey}:${challenge}`} siteKey={siteKey} onToken={value => setChallengeResult({ key: contentKey, token: value })} errorText={tr('验证加载失败，请稍后重试。', 'Challenge unavailable. Please retry later.')} retryText={tr('重新验证', 'Retry verification')} /> : <button className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200" onClick={() => setVerifying(true)}>{tr('填写完成，开始验证', 'Ready — verify to submit')}</button>}
+      {!endpoint || !siteKey ? <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">{tr('反馈提交暂未开放，你可以先浏览与填写建议。', 'Submission is not open yet. You can browse and prepare a suggestion.')}</p> : verifying ? <TurnstileChallenge key={challenge} siteKey={siteKey} onToken={value => setChallengeResult({ key: contentKey, token: value })} errorText={tr('验证加载失败，请稍后重试。', 'Challenge unavailable. Please retry later.')} retryText={tr('重新验证', 'Retry verification')} /> : <button type="button" className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200" onClick={() => setVerifyingForKey(contentKey)}>{tr('填写完成，开始验证', 'Ready — verify to submit')}</button>}
       {error && <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-      <button className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-40" disabled={!ready || !endpoint || !siteKey || !token || !plan.ok || plan.noop || remaining > 0} onClick={submit}>{busy ? tr('提交中…', 'Submitting…') : remaining ? `${remaining}s` : tr('提交建议', 'Submit suggestion')}</button>
+      <button type="button" className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-40" disabled={!ready || !endpoint || !siteKey || !token || !plan.ok || plan.noop || remaining > 0} onClick={submit}>{busy ? tr('提交中…', 'Submitting…') : remaining ? `${remaining}s` : tr('提交建议', 'Submit suggestion')}</button>
       <p className="text-xs text-slate-400 dark:text-slate-500">{tr('无需登录。两种反馈共用每 IP 每天 10 条额度（北京时间早上 8 点重置）。建议审核后才会修改数据。', 'No login required. Both feedback types share 10 submissions per IP per UTC day. Changes require review.')}</p>
     </fieldset>}
   </section>

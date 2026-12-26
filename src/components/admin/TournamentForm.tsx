@@ -275,16 +275,17 @@ export function TournamentForm({ onUpdate, initialData, saveSignal, onDirtyChang
 }
 
 function distributeDiffsForType<F extends 'difficulty' | 'difficultyLn'>(
-  maps: { type: string; difficulty?: number; difficultyLn?: number }[],
+  maps: { type: string; difficulty?: number; difficultyLn?: number; excludeFromDifficulty?: boolean }[],
   min: number,
   max: number,
   avg: number,
   field: F,
 ) {
-  if (maps.length === 0) return
-  const eligible = maps.filter((m) => !m[field] || m[field] === 0)
+  const active = maps.filter((m) => m.excludeFromDifficulty !== true)
+  if (active.length === 0) return
+  const eligible = active.filter((m) => !m[field] || m[field] === 0)
   if (eligible.length === 0) return
-  const allEligible = eligible.length === maps.length
+  const allEligible = eligible.length === active.length
 
   if (allEligible && eligible.length >= 2 && min > 0 && max > 0) {
     eligible.forEach((m, i) => {
@@ -309,8 +310,8 @@ function roundWithMetaToOutput(r: RoundWithMeta): Round {
   if (!_mapDifficultiesCleared) {
     distributeDiffsForType(maps.filter((m) => m.type === 'RC'), _typeDiffs.rcMin, _typeDiffs.rcMax, _typeDiffs.rc, 'difficulty')
     distributeDiffsForType(maps.filter((m) => m.type === 'LN'), _typeDiffs.lnMin, _typeDiffs.lnMax, _typeDiffs.ln, 'difficulty')
-    distributeDiffsForType(maps.filter((m) => m.type === 'HB'), _typeDiffs.hbMin, _typeDiffs.hbMax, _typeDiffs.hbLn, 'difficultyLn')
-    distributeDiffsForType(maps.filter((m) => m.type === 'HB'), 0, 0, _typeDiffs.hbRf, 'difficulty')
+    distributeDiffsForType(maps.filter((m) => m.type === 'HB'), _typeDiffs.hbMin, _typeDiffs.hbMax, _typeDiffs.hbRf, 'difficulty')
+    distributeDiffsForType(maps.filter((m) => m.type === 'HB'), _typeDiffs.hbLnMin, _typeDiffs.hbLnMax, _typeDiffs.hbLn, 'difficultyLn')
     distributeDiffsForType(maps.filter((m) => m.type === 'SV'), _typeDiffs.svMin, _typeDiffs.svMax, _typeDiffs.sv, 'difficulty')
     // TB 双字段:rf 走 difficulty 用 tbMin/tbMax,ln 走 difficultyLn 用 tbLnMin/tbLnMax。
     // 纯米 TB 不填 ln(=0),纯长 TB 不填 rf(=0),distributeDiffsForType 在 avg/min/max 全 0
@@ -324,12 +325,15 @@ function roundWithMetaToOutput(r: RoundWithMeta): Round {
   let min: number, max: number, average: number
 
   if (_diffMode === 'summary') {
-    const userMins = [_typeDiffs.rcMin, _typeDiffs.hbMin, _typeDiffs.lnMin, _typeDiffs.svMin].filter((v) => v > 0)
-    const userMaxes = [_typeDiffs.rcMax, _typeDiffs.hbMax, _typeDiffs.lnMax, _typeDiffs.svMax].filter((v) => v > 0)
-    const userAvgs = [_typeDiffs.rc, _typeDiffs.hbLn, _typeDiffs.ln, _typeDiffs.sv].filter((v) => v > 0)
+    const userMins = [_typeDiffs.rcMin, _typeDiffs.hbMin, _typeDiffs.hbLnMin, _typeDiffs.lnMin, _typeDiffs.svMin].filter((v) => v > 0)
+    const userMaxes = [_typeDiffs.rcMax, _typeDiffs.hbMax, _typeDiffs.hbLnMax, _typeDiffs.lnMax, _typeDiffs.svMax].filter((v) => v > 0)
+    const hbAvg = _typeDiffs.hbRf > 0 && _typeDiffs.hbLn > 0
+      ? +(_typeDiffs.hbRf + (_typeDiffs.hbLn - _typeDiffs.hbRf) * (2 / 3)).toFixed(2)
+      : (_typeDiffs.hbLn || _typeDiffs.hbRf)
+    const userAvgs = [_typeDiffs.rc, hbAvg, _typeDiffs.ln, _typeDiffs.sv].filter((v) => v > 0)
     min = userMins.length > 0 ? Math.min(...userMins) : calculated.min
     max = userMaxes.length > 0 ? Math.max(...userMaxes) : calculated.max
-    average = userAvgs.length > 0 ? +(userAvgs.reduce((s, v) => s + v, 0) / userAvgs.length).toFixed(2) : 0
+    average = userAvgs.length > 0 ? +(userAvgs.reduce((s, v) => s + v, 0) / userAvgs.length).toFixed(2) : calculated.average
   } else {
     ;({ min, max, average } = calculated)
   }
@@ -441,7 +445,7 @@ function BasicInfoStep({
           value={tournament.name}
           onChange={(e) => {
             updateField('name', e.target.value)
-            if (!tournament.id || tournament.id === autoId(tournament.name)) {
+            if (!isEditing && (!tournament.id || tournament.id === autoId(tournament.name))) {
               updateField('id', autoId(e.target.value))
             }
           }}
@@ -609,10 +613,11 @@ function RoundsStep({
     // 会上传互相覆盖、补丁按 roundId 定位也会写串(SSR 的 SF/F 曾因此互吞数据)。
     // 取未占用的最小序号,而不是 rounds.length+1。
     const usedIds = new Set(rounds.map((r) => r.id))
-    let order = 1
-    while (usedIds.has(`round-${order}`)) order++
+    let idNum = 1
+    while (usedIds.has(`round-${idNum}`)) idNum++
+    const order = rounds.reduce((max, r) => Math.max(max, r.order || 0), 0) + 1
     const newRound: RoundWithMeta = {
-      id: `round-${order}`,
+      id: `round-${idNum}`,
       name: '',
       abbreviation: '',
       order,
@@ -697,6 +702,8 @@ function RoundsStep({
           onImport={handleImport}
           onClose={() => setImporterOpen(false)}
           existingRoundCount={rounds.length}
+          existingRoundIds={rounds.map((r) => r.id)}
+          maxExistingOrder={rounds.reduce((max, r) => Math.max(max, r.order || 0), 0)}
           currentTournamentId={editingTournamentId}
         />
       )}

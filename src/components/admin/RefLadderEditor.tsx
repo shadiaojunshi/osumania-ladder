@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { tournaments } from '@/generated/tournaments'
 import { useT } from '@/lib/i18n'
 import { invalidateRefLadder } from './DifficultyRefPicker'
@@ -23,6 +23,8 @@ function labelOf(entry: LadderEntry): string {
 
 export function RefLadderEditor() {
   const t = useT()
+  const tRef = useRef(t)
+  useEffect(() => { tRef.current = t }, [t])
   const [entries, setEntries] = useState<LadderEntry[]>([])
   const [sha, setSha] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -33,7 +35,7 @@ export function RefLadderEditor() {
   const [addTn, setAddTn] = useState<string>('')
   const [addRound, setAddRound] = useState<string>('')
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true)
     try {
       const res = await fetch('/api/ref-ladder')
@@ -43,11 +45,11 @@ export function RefLadderEditor() {
       setOriginal(JSON.stringify(data.entries || []))
       setSha(s)
     } catch {
-      setStatus({ type: 'error', message: t('refLadder.loadFailed') })
+      setStatus({ type: 'error', message: tRef.current('refLadder.loadFailed') })
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   // 取数函数必须先声明、再在 effect 里引用（否则命中 react-hooks/immutability
   // 的 "Cannot access variable before it is declared"）。行为不变。
@@ -56,7 +58,7 @@ export function RefLadderEditor() {
     // 也算成「同步 setState」，此处属误报（同类先例见 ladder/RoundDetailModal.tsx:122）。
     // eslint-disable-next-line react-hooks/set-state-in-effect -- await 之后的 setState 不是同步 setState
     fetchData()
-  }, [])
+  }, [fetchData])
   const sortedTournaments = useMemo(
     () =>
       [...tournaments].sort((a, b) => {

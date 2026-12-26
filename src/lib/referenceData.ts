@@ -12,6 +12,7 @@ import type { Tournament } from './types'
 // 显式带扩展名：referenceData 会被 node --test 直接导入（scripts/reference-data.test.mjs
 // 没注册 loader），省略扩展名会让那条链 ERR_MODULE_NOT_FOUND。同 tournamentDiagnostics.ts。
 import { readMapDifficulty } from './mapDifficultyReading.ts'
+import { countableMaps } from './difficultyCount.ts'
 
 export type RefType = 'RC' | 'HB' | 'LN' | 'SV' | 'TB'
 export type RefField = 'rf' | 'ln'
@@ -90,7 +91,7 @@ export function getRefValue(
     if (typeof v === 'number' && v > 0) return v
   }
 
-  const slots = round.maps.filter((m) => m.type === type)
+  const slots = countableMaps(round.maps).filter((m) => m.type === type)
   if (slots.length === 0) return null
   const diffs: number[] = []
   for (const m of slots) {

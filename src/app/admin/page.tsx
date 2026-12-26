@@ -255,6 +255,14 @@ export default function AdminPage() {
         return next
       })
       setBrowserSaved(current => ({ ...current, ...Object.fromEntries(pending!.items.map(item => [item.id, item.tournament])) }))
+      if (editingId) {
+        const savedEditing = pending!.items.find(item => item.id === editingId)
+        if (savedEditing) {
+          const savedSha = body.files.find((f: { id: string; sha?: string }) => f.id === editingId)?.sha
+          if (savedSha) setEditingSha(savedSha)
+          setEditingBaseline(savedEditing.tournament)
+        }
+      }
       drafts.writeAux('pendingBatch', null); setPendingFeedback(false)
       if (!body.pendingSuggestions?.length) drafts.writeAux('finalizations', waiting.filter(id => id !== pending!.suggestionBatch.id))
       setSubmitStatus({ type: 'success', message: t('admin.suggestion.save.batchDone', { n: pending.items.length, sha: body.commit.slice(0, 8) }) + (body.pendingSuggestions?.length ? t('admin.suggestion.save.tailPending') : t('admin.suggestion.save.tailSynced')) })
@@ -470,6 +478,7 @@ export default function AdminPage() {
       return
     }
     setEditingSha(loaded.sha)
+    setEditingBaseline(loaded.tournament)
     setSubmitStatus({ type: 'local', message: t('admin.conflict.baseRefreshed') })
   }
 
@@ -575,6 +584,7 @@ export default function AdminPage() {
         error?: string
         code?: string
         conflicts?: EditConflict[]
+        files?: { id: string; sha?: string }[]
       }
       let followed: FollowNote[] = []
 
@@ -600,6 +610,14 @@ export default function AdminPage() {
       if (!res.ok) throw new Error(payload.error || t('admin.stage.submitError'))
 
       setBrowserSaved((current) => ({ ...current, ...Object.fromEntries(writtenItems.map((item) => [item.id, item.tournament])) }))
+      if (editingId) {
+        const savedEditing = writtenItems.find((item) => item.id === editingId)
+        if (savedEditing) {
+          const savedSha = payload.files?.find((f) => f.id === editingId)?.sha
+          if (savedSha) setEditingSha(savedSha)
+          setEditingBaseline(savedEditing.tournament)
+        }
+      }
       setStagedChanges((current) => {
         const next = { ...current }
         for (const [id, entry] of snapshot) {
@@ -674,9 +692,11 @@ export default function AdminPage() {
       const base = current[change.tournamentId] ?? fetchedBase
       if (!base) return current
       const draft = JSON.parse(JSON.stringify(base.data)) as Tournament
-      // Legacy tournament files can reuse a round id (SSR SF/F both use round-8).
-      // Prefer the browser-provided index, with the id as a compatibility fallback.
-      const round = draft.rounds[change.roundIndex] || draft.rounds.find((item) => item.id === change.roundId)
+      // Legacy tournament files can reuse a round id (SSR SF/F used to share round-8).
+      // Prefer the browser-provided index only when its roundId still matches; otherwise fall back by id.
+      const indexedRound = draft.rounds[change.roundIndex]
+      const round = (indexedRound && indexedRound.id === change.roundId ? indexedRound : undefined)
+        || draft.rounds.find((item) => item.id === change.roundId)
       const map = round?.maps.find((item) =>
         item.slot === change.slot && (change.beatmapId ? item.beatmapId === change.beatmapId : true),
       )
@@ -716,7 +736,9 @@ export default function AdminPage() {
       const base = current[change.tournamentId] ?? fetchedBase
       if (!base) return current
       const draft = JSON.parse(JSON.stringify(base.data)) as Tournament
-      const round = draft.rounds[change.roundIndex] || draft.rounds.find((item) => item.id === change.roundId)
+      const indexedRound = draft.rounds[change.roundIndex]
+      const round = (indexedRound && indexedRound.id === change.roundId ? indexedRound : undefined)
+        || draft.rounds.find((item) => item.id === change.roundId)
       const map = round?.maps.find((item) =>
         item.slot === change.slot && (change.beatmapId ? item.beatmapId === change.beatmapId : true),
       )

@@ -9,10 +9,13 @@ import Link from 'next/link'
 import type { AnimationEvent as ReactAnimationEvent } from 'react'
 import {
   FloatingFocusManager,
+  FloatingNode,
   FloatingOverlay,
   FloatingPortal,
+  FloatingTree,
   useDismiss,
   useFloating,
+  useFloatingNodeId,
   useInteractions,
 } from '@floating-ui/react'
 import type { BeatmapMeta, Round, Tournament } from '@/lib/types'
@@ -36,7 +39,19 @@ function slotSortKey(slot: string, type: string): number {
 
 const EXIT_ANIMATION_NAMES = new Set(['ladder-fade-out', 'ladder-dismiss'])
 
-export function RoundDetailModal({
+export function RoundDetailModal(props: {
+  round: Round
+  tournament: Tournament
+  onClose: () => void
+}) {
+  return (
+    <FloatingTree>
+      <RoundDetailModalInner {...props} />
+    </FloatingTree>
+  )
+}
+
+function RoundDetailModalInner({
   round,
   tournament,
   onClose,
@@ -78,7 +93,9 @@ export function RoundDetailModal({
     }
   }, [])
 
+  const nodeId = useFloatingNodeId()
   const { refs, context } = useFloating({
+    nodeId,
     open: true,
     onOpenChange: (open) => {
       if (!open) requestClose()
@@ -102,7 +119,8 @@ export function RoundDetailModal({
   )
 
   return (
-    <FloatingPortal>
+    <FloatingNode id={nodeId}>
+      <FloatingPortal>
       <FloatingOverlay
         lockScroll
         className={`ladder-detail-backdrop flex items-center justify-center backdrop-blur-[2px] ${closing ? 'ladder-detail-closing' : ''}`}
@@ -132,7 +150,9 @@ export function RoundDetailModal({
                   {tournament.abbreviation} {round.abbreviation} · {round.name}
                 </div>
                 <div className="mt-0.5 font-mono text-xs text-slate-400 tabular-nums dark:text-slate-500">
-                  {t('roundDetail.summary', { count: round.maps.length, min: round.difficulty.min.toFixed(1), max: round.difficulty.max.toFixed(1) })}
+                  {round.difficulty.min > 0 || round.difficulty.max > 0
+                    ? t('roundDetail.summary', { count: round.maps.length, min: round.difficulty.min.toFixed(1), max: round.difficulty.max.toFixed(1) })
+                    : t('roundDetail.summaryUnrated', { count: round.maps.length })}
                 </div>
               </div>
               <button
@@ -161,6 +181,7 @@ export function RoundDetailModal({
         </FloatingFocusManager>
       </FloatingOverlay>
     </FloatingPortal>
+    </FloatingNode>
   )
 }
 
@@ -194,11 +215,20 @@ function MapRow({
       {map.slot}
     </span>
   )
-  const diffVal = map.difficulty > 0 ? map.difficulty : (map.difficultyLn ?? 0)
-  const diff = diffVal > 0 ? (
-    <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: getDifficultyColor(diffVal) }} />
-      {diffVal.toFixed(1)}
+  const hasRf = map.difficulty > 0
+  const hasLn = (map.difficultyLn ?? 0) > 0
+  const dotVal = hasRf && hasLn
+    ? map.difficulty + (map.difficultyLn! - map.difficulty) * (2 / 3)
+    : (hasRf ? map.difficulty : (map.difficultyLn ?? 0))
+  const diff = (hasRf || hasLn) ? (
+    <span
+      title={hasRf && hasLn ? `RC ${map.difficulty.toFixed(1)} / LN ${map.difficultyLn!.toFixed(1)}` : undefined}
+      className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300"
+    >
+      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: getDifficultyColor(dotVal) }} />
+      {hasRf && hasLn
+        ? `${map.difficulty.toFixed(1)} / ${map.difficultyLn!.toFixed(1)}`
+        : dotVal.toFixed(1)}
     </span>
   ) : null
 

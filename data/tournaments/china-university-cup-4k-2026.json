@@ -266,10 +266,354 @@
       }
     },
     {
+      "id": "round-4",
+      "name": "Quarterfinals",
+      "abbreviation": "QF",
+      "order": 3,
+      "difficulty": {
+        "min": 4.6,
+        "max": 7,
+        "average": 5.85
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "Creepy Nuts - Inu mo ku wanai [we are dog]",
+          "difficulty": 5,
+          "beatmapId": 5560097,
+          "beatmapsetId": 2519437
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "JS",
+          "name": "Papa Roach - To Be Loved [Love Ablaze]",
+          "difficulty": 5.3,
+          "beatmapId": 5559481,
+          "beatmapsetId": 2519253
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "SJ",
+          "name": "Junk - Qualia [My Feeling]",
+          "difficulty": 5.3,
+          "beatmapId": 5560071,
+          "beatmapsetId": 2519430
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "STC",
+          "name": "The Flashbulb - Passage D [Abyss 1.1x (198bpm)]",
+          "difficulty": 5.3,
+          "beatmapId": 1209937,
+          "beatmapsetId": 570859
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "DP",
+          "name": "BewhY - GOTTASADAE [Authority]",
+          "difficulty": 4.6,
+          "beatmapId": 3742950,
+          "beatmapsetId": 1772232
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "JTC",
+          "name": "Desired - Wake Up [edit]",
+          "difficulty": 5.8,
+          "beatmapId": 5560199,
+          "beatmapsetId": 2519487
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "LucaProject - [Re]Creation [Inverted World 1.05x]",
+          "difficulty": 5.6,
+          "difficultyLn": 5.6,
+          "beatmapId": 5560197,
+          "beatmapsetId": 2519486
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "HB2",
+          "name": "Supa7onyz feat. 5-let - Les Cadences Magiques [Les Rythmes Combines]",
+          "difficulty": 5.6,
+          "difficultyLn": 5.6,
+          "beatmapId": 5493241,
+          "beatmapsetId": 2498160
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "HB3",
+          "name": "Juggernaut. - Invoke [Post-Traumatic Stress Disorder]",
+          "difficulty": 5.6,
+          "difficultyLn": 5.6,
+          "beatmapId": 5550308,
+          "beatmapsetId": 2516473
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "RE",
+          "name": "Mu Rong Xiao Xiao - Ai Qing Mai Mai (Cut Ver.) [LN Betray]",
+          "difficulty": 6.7,
+          "beatmapId": 5560232,
+          "beatmapsetId": 2519494
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "DE",
+          "name": "Piko - Kotonoha (Cut Ver.) [/ 1.15]",
+          "difficulty": 6.7,
+          "beatmapId": 4819466,
+          "beatmapsetId": 2263920
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "JW",
+          "name": "Titana - Kagaribi feat. inabakumori [elexire's Disillusion [1.05x Rate]]",
+          "difficulty": 6.7,
+          "beatmapId": 5560260,
+          "beatmapsetId": 2519496
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "SI",
+          "name": "Tobu - Colors (Cut Ver.) [Arcoiris]",
+          "difficulty": 7,
+          "beatmapId": 5560085,
+          "beatmapsetId": 2519432
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "SV1",
+          "name": "linear ring - isomorph [Stage 1: Procrastination]",
+          "difficulty": 7,
+          "beatmapId": 4193330,
+          "beatmapsetId": 2014844
+        },
+        {
+          "slot": "TB1",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Yooh - RPG [Reign, Power, Glory.]",
+          "difficulty": 6,
+          "difficultyLn": 6.6,
+          "beatmapId": 5338727,
+          "beatmapsetId": 2445853
+        }
+      ],
+      "bestOf": 11,
+      "typeDifficulties": {
+        "RC": {
+          "rf": 5.3
+        },
+        "HB": {
+          "rf": 4.6,
+          "ln": 5.4
+        },
+        "LN": {
+          "ln": 5.7
+        },
+        "SV": {
+          "rf": 7
+        },
+        "TB": {
+          "rf": 6,
+          "ln": 6.6
+        }
+      }
+    },
+    {
+      "id": "round-5",
+      "name": "Semifinals",
+      "abbreviation": "SF",
+      "order": 4,
+      "difficulty": {
+        "min": 5.47,
+        "max": 8,
+        "average": 7.4
+      },
+      "maps": [
+        {
+          "slot": "RC1",
+          "type": "RC",
+          "realType": "SS",
+          "name": "DJ He Peng - Da Dong Bei Wo De Jia Xiang [DaiPai (CUC Edit)]",
+          "difficulty": 7.37,
+          "beatmapId": 5571389,
+          "beatmapsetId": 2522958
+        },
+        {
+          "slot": "RC2",
+          "type": "RC",
+          "realType": "SA",
+          "name": "DJ Sharpnel - G.K.Surviver [Easy 1.1x]",
+          "difficulty": 7,
+          "beatmapId": 5571252,
+          "beatmapsetId": 2522945
+        },
+        {
+          "slot": "RC3",
+          "type": "RC",
+          "realType": "FCJ",
+          "name": "Plutian - Until the Blue Moon Rises [Luna]",
+          "difficulty": 5.47,
+          "beatmapId": 5571354,
+          "beatmapsetId": 2522982
+        },
+        {
+          "slot": "RC4",
+          "type": "RC",
+          "realType": "MX",
+          "name": "Sven Noon - The Map [THE MODERATE TURMOIL x1.1]",
+          "difficulty": 5.7,
+          "beatmapId": 5570721,
+          "beatmapsetId": 2522760
+        },
+        {
+          "slot": "RC5",
+          "type": "RC",
+          "realType": "DP",
+          "name": "dj-Jo - Gourmet Race (dj-Jo Remix) [LET HIM COOK (ft. Znow) (cut)]",
+          "difficulty": 5.98,
+          "beatmapId": 4864129,
+          "beatmapsetId": 2199368
+        },
+        {
+          "slot": "RC6",
+          "type": "RC",
+          "realType": "MX",
+          "name": "Pa's Lam System - City Lights Feat. EVO+ , Jinmenusagi (Pa's Lam System Remix) [Phosphorescent]",
+          "difficulty": 6.6,
+          "beatmapId": 4462321,
+          "beatmapsetId": 2123348
+        },
+        {
+          "slot": "HB1",
+          "type": "HB",
+          "realType": "HB1",
+          "name": "Halv & kuro - Arkhe [cut+edit]",
+          "difficulty": 6.6,
+          "difficultyLn": 7,
+          "beatmapId": 5571248,
+          "beatmapsetId": 2522942
+        },
+        {
+          "slot": "HB2",
+          "type": "HB",
+          "realType": "HB2",
+          "name": "School Food Punishment - Y/N [Mayhaps]",
+          "difficulty": 5.6,
+          "difficultyLn": 6.2,
+          "beatmapId": 4985448,
+          "beatmapsetId": 2325795
+        },
+        {
+          "slot": "HB3",
+          "type": "HB",
+          "realType": "HB3",
+          "name": "MEMODEMO X AQUASINE - Point and Click [Confusion and 69.]",
+          "difficulty": 6.4,
+          "difficultyLn": 6.8,
+          "beatmapId": 4703808,
+          "beatmapsetId": 2219116
+        },
+        {
+          "slot": "LN1",
+          "type": "LN",
+          "realType": "CO",
+          "name": "sekai - Doctorine [live well, mr. \"greatest\" with your \"perfect cure-all\"!]",
+          "difficulty": 6.2,
+          "beatmapId": 4471161,
+          "beatmapsetId": 2126901
+        },
+        {
+          "slot": "LN2",
+          "type": "LN",
+          "realType": "DE",
+          "name": "Hommarju - Crazy Jackpot [GambLiNg Feast 1.05x]",
+          "difficulty": 6.8,
+          "beatmapId": 4109550,
+          "beatmapsetId": 1979429
+        },
+        {
+          "slot": "LN3",
+          "type": "LN",
+          "realType": "LNTC",
+          "name": "Iyowa feat. Hatsune Miku - The Peachy Key (Cut Ver.) [Weep And Will]",
+          "difficulty": 6.2,
+          "beatmapId": 5246578,
+          "beatmapsetId": 2414552
+        },
+        {
+          "slot": "SV1",
+          "type": "SV",
+          "realType": "SV2",
+          "name": "Synthion - VIVIDVELOCITY [First Stage | a celestial journey;]",
+          "difficulty": 8,
+          "beatmapId": 4235473,
+          "beatmapsetId": 2031971
+        },
+        {
+          "slot": "SV2",
+          "type": "SV",
+          "realType": "SV1",
+          "name": "KORAII - Empress (Cut Ver.) [Seeking]",
+          "difficulty": 8,
+          "beatmapId": 5571308,
+          "beatmapsetId": 2522965
+        },
+        {
+          "slot": "TB1",
+          "type": "TB",
+          "realType": "TB",
+          "name": "Cansol - Train of Thought [Cool And Cheerful]",
+          "difficulty": 7.5,
+          "difficultyLn": 8,
+          "beatmapId": 4726997,
+          "beatmapsetId": 2228034
+        }
+      ],
+      "bestOf": 11,
+      "typeDifficulties": {
+        "RC": {
+          "rf": 6.6
+        },
+        "HB": {
+          "rf": 7.5,
+          "ln": 7.5
+        },
+        "LN": {
+          "ln": 7.5
+        },
+        "SV": {
+          "rf": 8
+        },
+        "TB": {
+          "rf": 7.5,
+          "ln": 8
+        }
+      }
+    },
+    {
       "id": "round-3",
       "name": "Finals",
       "abbreviation": "F",
-      "order": 3,
+      "order": 5,
       "difficulty": {
         "min": 6.9,
         "max": 8.5,
@@ -452,350 +796,6 @@
         "TB": {
           "rf": 8.5,
           "ln": 9.5
-        }
-      }
-    },
-    {
-      "id": "round-4",
-      "name": "Quarterfinals",
-      "abbreviation": "QF",
-      "order": 4,
-      "difficulty": {
-        "min": 4.6,
-        "max": 7,
-        "average": 5.85
-      },
-      "maps": [
-        {
-          "slot": "RC1",
-          "type": "RC",
-          "realType": "SS",
-          "name": "Creepy Nuts - Inu mo ku wanai [we are dog]",
-          "difficulty": 5,
-          "beatmapId": 5560097,
-          "beatmapsetId": 2519437
-        },
-        {
-          "slot": "RC2",
-          "type": "RC",
-          "realType": "JS",
-          "name": "Papa Roach - To Be Loved [Love Ablaze]",
-          "difficulty": 5.3,
-          "beatmapId": 5559481,
-          "beatmapsetId": 2519253
-        },
-        {
-          "slot": "RC3",
-          "type": "RC",
-          "realType": "SJ",
-          "name": "Junk - Qualia [My Feeling]",
-          "difficulty": 5.3,
-          "beatmapId": 5560071,
-          "beatmapsetId": 2519430
-        },
-        {
-          "slot": "RC4",
-          "type": "RC",
-          "realType": "STC",
-          "name": "The Flashbulb - Passage D [Abyss 1.1x (198bpm)]",
-          "difficulty": 5.3,
-          "beatmapId": 1209937,
-          "beatmapsetId": 570859
-        },
-        {
-          "slot": "RC5",
-          "type": "RC",
-          "realType": "DP",
-          "name": "BewhY - GOTTASADAE [Authority]",
-          "difficulty": 4.6,
-          "beatmapId": 3742950,
-          "beatmapsetId": 1772232
-        },
-        {
-          "slot": "RC6",
-          "type": "RC",
-          "realType": "JTC",
-          "name": "Desired - Wake Up [edit]",
-          "difficulty": 5.8,
-          "beatmapId": 5560199,
-          "beatmapsetId": 2519487
-        },
-        {
-          "slot": "HB1",
-          "type": "HB",
-          "realType": "HB1",
-          "name": "LucaProject - [Re]Creation [Inverted World 1.05x]",
-          "difficulty": 5.6,
-          "difficultyLn": 5.6,
-          "beatmapId": 5560197,
-          "beatmapsetId": 2519486
-        },
-        {
-          "slot": "HB2",
-          "type": "HB",
-          "realType": "HB2",
-          "name": "Supa7onyz feat. 5-let - Les Cadences Magiques [Les Rythmes Combines]",
-          "difficulty": 5.6,
-          "difficultyLn": 5.6,
-          "beatmapId": 5493241,
-          "beatmapsetId": 2498160
-        },
-        {
-          "slot": "HB3",
-          "type": "HB",
-          "realType": "HB3",
-          "name": "Juggernaut. - Invoke [Post-Traumatic Stress Disorder]",
-          "difficulty": 5.6,
-          "difficultyLn": 5.6,
-          "beatmapId": 5550308,
-          "beatmapsetId": 2516473
-        },
-        {
-          "slot": "LN1",
-          "type": "LN",
-          "realType": "RE",
-          "name": "Mu Rong Xiao Xiao - Ai Qing Mai Mai (Cut Ver.) [LN Betray]",
-          "difficulty": 6.7,
-          "beatmapId": 5560232,
-          "beatmapsetId": 2519494
-        },
-        {
-          "slot": "LN2",
-          "type": "LN",
-          "realType": "DE",
-          "name": "Piko - Kotonoha (Cut Ver.) [/ 1.15]",
-          "difficulty": 6.7,
-          "beatmapId": 4819466,
-          "beatmapsetId": 2263920
-        },
-        {
-          "slot": "LN3",
-          "type": "LN",
-          "realType": "JW",
-          "name": "Titana - Kagaribi feat. inabakumori [elexire's Disillusion [1.05x Rate]]",
-          "difficulty": 6.7,
-          "beatmapId": 5560260,
-          "beatmapsetId": 2519496
-        },
-        {
-          "slot": "SV1",
-          "type": "SV",
-          "realType": "SI",
-          "name": "Tobu - Colors (Cut Ver.) [Arcoiris]",
-          "difficulty": 7,
-          "beatmapId": 5560085,
-          "beatmapsetId": 2519432
-        },
-        {
-          "slot": "SV2",
-          "type": "SV",
-          "realType": "SV1",
-          "name": "linear ring - isomorph [Stage 1: Procrastination]",
-          "difficulty": 7,
-          "beatmapId": 4193330,
-          "beatmapsetId": 2014844
-        },
-        {
-          "slot": "TB1",
-          "type": "TB",
-          "realType": "TB",
-          "name": "Yooh - RPG [Reign, Power, Glory.]",
-          "difficulty": 6,
-          "difficultyLn": 6.6,
-          "beatmapId": 5338727,
-          "beatmapsetId": 2445853
-        }
-      ],
-      "bestOf": 11,
-      "typeDifficulties": {
-        "RC": {
-          "rf": 5.3
-        },
-        "HB": {
-          "rf": 4.6,
-          "ln": 5.4
-        },
-        "LN": {
-          "ln": 5.7
-        },
-        "SV": {
-          "rf": 7
-        },
-        "TB": {
-          "rf": 6,
-          "ln": 6.6
-        }
-      }
-    },
-    {
-      "id": "round-5",
-      "name": "Semifinals",
-      "abbreviation": "SF",
-      "order": 5,
-      "difficulty": {
-        "min": 5.47,
-        "max": 8,
-        "average": 7.4
-      },
-      "maps": [
-        {
-          "slot": "RC1",
-          "type": "RC",
-          "realType": "SS",
-          "name": "DJ He Peng - Da Dong Bei Wo De Jia Xiang [DaiPai (CUC Edit)]",
-          "difficulty": 7.37,
-          "beatmapId": 5571389,
-          "beatmapsetId": 2522958
-        },
-        {
-          "slot": "RC2",
-          "type": "RC",
-          "realType": "SA",
-          "name": "DJ Sharpnel - G.K.Surviver [Easy 1.1x]",
-          "difficulty": 7,
-          "beatmapId": 5571252,
-          "beatmapsetId": 2522945
-        },
-        {
-          "slot": "RC3",
-          "type": "RC",
-          "realType": "FCJ",
-          "name": "Plutian - Until the Blue Moon Rises [Luna]",
-          "difficulty": 5.47,
-          "beatmapId": 5571354,
-          "beatmapsetId": 2522982
-        },
-        {
-          "slot": "RC4",
-          "type": "RC",
-          "realType": "MX",
-          "name": "Sven Noon - The Map [THE MODERATE TURMOIL x1.1]",
-          "difficulty": 5.7,
-          "beatmapId": 5570721,
-          "beatmapsetId": 2522760
-        },
-        {
-          "slot": "RC5",
-          "type": "RC",
-          "realType": "DP",
-          "name": "dj-Jo - Gourmet Race (dj-Jo Remix) [LET HIM COOK (ft. Znow) (cut)]",
-          "difficulty": 5.98,
-          "beatmapId": 4864129,
-          "beatmapsetId": 2199368
-        },
-        {
-          "slot": "RC6",
-          "type": "RC",
-          "realType": "MX",
-          "name": "Pa's Lam System - City Lights Feat. EVO+ , Jinmenusagi (Pa's Lam System Remix) [Phosphorescent]",
-          "difficulty": 6.6,
-          "beatmapId": 4462321,
-          "beatmapsetId": 2123348
-        },
-        {
-          "slot": "HB1",
-          "type": "HB",
-          "realType": "HB1",
-          "name": "Halv & kuro - Arkhe [cut+edit]",
-          "difficulty": 6.6,
-          "difficultyLn": 7,
-          "beatmapId": 5571248,
-          "beatmapsetId": 2522942
-        },
-        {
-          "slot": "HB2",
-          "type": "HB",
-          "realType": "HB2",
-          "name": "School Food Punishment - Y/N [Mayhaps]",
-          "difficulty": 5.6,
-          "difficultyLn": 6.2,
-          "beatmapId": 4985448,
-          "beatmapsetId": 2325795
-        },
-        {
-          "slot": "HB3",
-          "type": "HB",
-          "realType": "HB3",
-          "name": "MEMODEMO X AQUASINE - Point and Click [Confusion and 69.]",
-          "difficulty": 6.4,
-          "difficultyLn": 6.8,
-          "beatmapId": 4703808,
-          "beatmapsetId": 2219116
-        },
-        {
-          "slot": "LN1",
-          "type": "LN",
-          "realType": "CO",
-          "name": "sekai - Doctorine [live well, mr. \"greatest\" with your \"perfect cure-all\"!]",
-          "difficulty": 6.2,
-          "beatmapId": 4471161,
-          "beatmapsetId": 2126901
-        },
-        {
-          "slot": "LN2",
-          "type": "LN",
-          "realType": "DE",
-          "name": "Hommarju - Crazy Jackpot [GambLiNg Feast 1.05x]",
-          "difficulty": 6.8,
-          "beatmapId": 4109550,
-          "beatmapsetId": 1979429
-        },
-        {
-          "slot": "LN3",
-          "type": "LN",
-          "realType": "LNTC",
-          "name": "Iyowa feat. Hatsune Miku - The Peachy Key (Cut Ver.) [Weep And Will]",
-          "difficulty": 6.2,
-          "beatmapId": 5246578,
-          "beatmapsetId": 2414552
-        },
-        {
-          "slot": "SV1",
-          "type": "SV",
-          "realType": "SV2",
-          "name": "Synthion - VIVIDVELOCITY [First Stage | a celestial journey;]",
-          "difficulty": 8,
-          "beatmapId": 4235473,
-          "beatmapsetId": 2031971
-        },
-        {
-          "slot": "SV2",
-          "type": "SV",
-          "realType": "SV1",
-          "name": "KORAII - Empress (Cut Ver.) [Seeking]",
-          "difficulty": 8,
-          "beatmapId": 5571308,
-          "beatmapsetId": 2522965
-        },
-        {
-          "slot": "TB1",
-          "type": "TB",
-          "realType": "TB",
-          "name": "Cansol - Train of Thought [Cool And Cheerful]",
-          "difficulty": 7.5,
-          "difficultyLn": 8,
-          "beatmapId": 4726997,
-          "beatmapsetId": 2228034
-        }
-      ],
-      "bestOf": 11,
-      "typeDifficulties": {
-        "RC": {
-          "rf": 6.6
-        },
-        "HB": {
-          "rf": 7.5,
-          "ln": 7.5
-        },
-        "LN": {
-          "ln": 7.5
-        },
-        "SV": {
-          "rf": 8
-        },
-        "TB": {
-          "rf": 7.5,
-          "ln": 8
         }
       }
     },

@@ -138,13 +138,22 @@ export async function fetchOsuMe(
   }
   if (useProxy) headers['X-Proxy-Secret'] = env.OSU_PROXY_SECRET!
 
-  const res = await fetch(meUrl, { headers })
+  const res = await fetch(meUrl, { headers, signal: AbortSignal.timeout(10_000) })
 
   if (!res.ok) {
     const diag = `via=${useProxy ? 'proxy' : 'direct'} server=${res.headers.get('server') ?? '-'}`
     throw new Error(`osu /me failed: ${res.status} [${diag}]`)
   }
 
-  const data = (await res.json()) as OsuUser
-  return { id: data.id, username: data.username, avatar_url: data.avatar_url }
+  const data = (await res.json()) as Partial<OsuUser> | null
+  if (
+    !data
+    || !Number.isSafeInteger(data.id)
+    || (data.id as number) <= 0
+    || typeof data.username !== 'string'
+    || data.username.trim() === ''
+  ) {
+    throw new Error('osu /me returned invalid user payload')
+  }
+  return { id: data.id as number, username: data.username, avatar_url: data.avatar_url || '' }
 }

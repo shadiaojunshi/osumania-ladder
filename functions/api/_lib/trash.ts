@@ -113,8 +113,12 @@ export async function addTrashIdempotent(
     if (existing) return { entry: existing, reused: true }
   }
   const created = await addTrash(kv, { ...entry, opId })
-  // marker 写失败只会让"下一次重试"多建一条记录(数据不丢),所以不阻塞主流程。
-  await kv.put(opMarkerKey(opId), created.id, { expirationTtl: RETENTION_SECONDS })
+  // marker 写失败只会让"下一次重试"多建一条记录(数据不丢),所以不能向上抛错触发外层误删已归档的 R2 副本。
+  try {
+    await kv.put(opMarkerKey(opId), created.id, { expirationTtl: RETENTION_SECONDS })
+  } catch (err) {
+    console.error('[trash] failed to write op marker:', err)
+  }
   return { entry: created, reused: false }
 }
 

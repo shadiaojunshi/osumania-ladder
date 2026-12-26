@@ -28,11 +28,12 @@ export function TextFeedbackForm({ target, heading }: { target?: SuggestTarget; 
   const [receipt, setReceipt] = useState('')
   const [error, setError] = useState('')
   const [challenge, setChallenge] = useState(0)
-  const [verifying, setVerifying] = useState(false)
+  const [verifyingForContent, setVerifyingForContent] = useState<string | null>(null)
   const [verified, setVerified] = useState({ content: '', token: '' })
   const [retryAt, setRetryAt] = useState(0)
   const [clock, setClock] = useState(0)
   const content = JSON.stringify({ message, alias, links, target })
+  const verifying = verifyingForContent === content
   const token = verified.content === content ? verified.token : ''
   const snapshot = { message, alias, links, pending }
   useEffect(() => {
@@ -56,7 +57,14 @@ export function TextFeedbackForm({ target, heading }: { target?: SuggestTarget; 
   }, [ready, receipt, key, message, alias, links, pending])
   useEffect(() => {
     if (!retryAt) return
-    const timer = setInterval(() => setClock(Date.now()), 1000)
+    const timer = setInterval(() => {
+      const now = Date.now()
+      setClock(now)
+      if (now >= retryAt) {
+        setRetryAt(0)
+        clearInterval(timer)
+      }
+    }, 1000)
     return () => clearInterval(timer)
   }, [retryAt])
   const remaining = Math.max(0, Math.ceil((retryAt - clock) / 1000))
@@ -97,9 +105,9 @@ export function TextFeedbackForm({ target, heading }: { target?: SuggestTarget; 
     {receipt ? <p role="status" className="break-all rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">{tr('已收到，等待审核。收据编号：', 'Received for review. Receipt: ')}{receipt}</p> : <fieldset disabled={busy || !ready} className="space-y-4">
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('反馈内容', 'Your feedback')}<textarea className={input} rows={5} maxLength={SUGGEST_LIMITS.maxMessageLength} value={message} onChange={e => setMessage(e.target.value)} placeholder={tr('例如：某场比赛的 LN2 比相邻谱面难很多，建议上调……', 'For example: LN2 in this tournament feels harder than nearby maps…')} /><span className="mt-1 block font-mono text-[11px] text-slate-400 tabular-nums">{message.length} / {SUGGEST_LIMITS.maxMessageLength}</span></label>
       <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('昵称（可选）', 'Alias (optional)')}<input className={input} maxLength={60} value={alias} onChange={e => setAlias(e.target.value)} /></label><label className="text-xs font-semibold text-slate-700 dark:text-slate-300">{tr('相关链接（最多两个 HTTPS 链接，每行一个）', 'Links (up to two HTTPS URLs, one per line)')}<textarea className={input} rows={2} maxLength={1002} value={links} onChange={e => setLinks(e.target.value)} /></label></div>
-      {!endpoint || !siteKey ? <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">{tr('反馈提交暂未开放，你可以先填写并保留草稿。', 'Submission is not open yet. Your draft is saved locally.')}</p> : verifying ? <TurnstileChallenge key={`${content}:${challenge}`} siteKey={siteKey} onToken={value => setVerified({ content, token: value })} errorText={tr('验证加载失败，请重试。', 'Verification unavailable. Please retry.')} retryText={tr('重新验证', 'Retry verification')} /> : <button className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200" disabled={!message.trim()} onClick={() => setVerifying(true)}>{tr('填写完成，开始验证', 'Ready — verify to submit')}</button>}
+      {!endpoint || !siteKey ? <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">{tr('反馈提交暂未开放，你可以先填写并保留草稿。', 'Submission is not open yet. Your draft is saved locally.')}</p> : verifying ? <TurnstileChallenge key={challenge} siteKey={siteKey} onToken={value => setVerified({ content, token: value })} errorText={tr('验证加载失败，请重试。', 'Verification unavailable. Please retry.')} retryText={tr('重新验证', 'Retry verification')} /> : <button type="button" className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200" disabled={!message.trim()} onClick={() => setVerifyingForContent(content)}>{tr('填写完成，开始验证', 'Ready — verify to submit')}</button>}
       {error && <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-      <button className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-40" disabled={!token || !message.trim() || !endpoint || !siteKey || remaining > 0} onClick={submit}>{busy ? tr('提交中…', 'Submitting…') : remaining ? `${remaining}s` : tr('提交反馈', 'Send feedback')}</button>
+      <button type="button" className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-40" disabled={!token || !message.trim() || !endpoint || !siteKey || remaining > 0} onClick={submit}>{busy ? tr('提交中…', 'Submitting…') : remaining ? `${remaining}s` : tr('提交反馈', 'Send feedback')}</button>
       <p className="text-xs text-slate-400 dark:text-slate-500">{tr('无需登录。两种反馈合计每个 IP 每天最多 10 条，北京时间早上 8 点重置；重复重试不占新名额。共享网络也共享额度。', 'No login required. Both feedback types share 10 submissions per IP per UTC day. Retries do not use another slot; shared networks share the allowance.')}</p>
     </fieldset>}
   </section>

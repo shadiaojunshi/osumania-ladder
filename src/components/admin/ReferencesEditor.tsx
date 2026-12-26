@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import referencesData from '@data/references.json'
 import { getDifficultyColor } from '@/lib/difficulty'
 import { useT } from '@/lib/i18n'
@@ -14,6 +14,8 @@ const isLocalPreview = process.env.NODE_ENV === 'development'
 
 export function ReferencesEditor() {
   const t = useT()
+  const tRef = useRef(t)
+  useEffect(() => { tRef.current = t }, [t])
   const spacing = useViewStore(state => state.spacing)
   const rfAnchor = useViewStore(state => state.rfAnchor)
   const lnAnchor = useViewStore(state => state.lnAnchor)
@@ -27,7 +29,7 @@ export function ReferencesEditor() {
   const [newDiff, setNewDiff] = useState('')
   const [newType, setNewType] = useState<'rice' | 'ln'>('rice')
 
-  const fetchRefs = async () => {
+  const fetchRefs = useCallback(async () => {
     setLoading(true)
     try {
       const res = await fetch('/api/references')
@@ -36,11 +38,11 @@ export function ReferencesEditor() {
       setPoints(references.points || [])
       setSha(s)
     } catch {
-      setStatus({ type: 'error', message: t('refs.loadFailed') })
+      setStatus({ type: 'error', message: tRef.current('refs.loadFailed') })
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   // 取数函数必须先声明、再在 effect 里引用（否则命中 react-hooks/immutability
   // 的 "Cannot access variable before it is declared"）。行为不变。
@@ -49,7 +51,7 @@ export function ReferencesEditor() {
     // 也算成「同步 setState」，此处属误报（同类先例见 ladder/RoundDetailModal.tsx:122）。
     // eslint-disable-next-line react-hooks/set-state-in-effect -- await 之后的 setState 不是同步 setState
     if (!isLocalPreview) fetchRefs()
-  }, [])
+  }, [fetchRefs])
 
   const addPoint = () => {
     const diff = parseFloat(newDiff)

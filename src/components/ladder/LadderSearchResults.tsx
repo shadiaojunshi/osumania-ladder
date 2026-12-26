@@ -10,8 +10,16 @@ type SearchRow =
   | { kind: 'round'; tournament: Tournament; round: Round }
   | { kind: 'map'; tournament: Tournament; round: Round; map: BeatmapMeta }
 
-export function LadderSearchResults({ results, onSelect }: {
+function filterVisibleRounds(rounds: readonly Round[], hideQualifiers?: boolean, roundFilter?: string | null): Round[] {
+  let rs = hideQualifiers ? rounds.filter((r) => !r.isQualifier) : [...rounds]
+  if (roundFilter) rs = rs.filter((r) => r.abbreviation === roundFilter)
+  return rs.length > 0 ? rs : [...rounds]
+}
+
+export function LadderSearchResults({ results, hideQualifiers, roundFilter, onSelect }: {
   results: TournamentSearchResult[]
+  hideQualifiers?: boolean
+  roundFilter?: string | null
   onSelect: (tournament: Tournament, round: Round, trigger?: HTMLElement | null) => void
 }) {
   const t = useT()
@@ -22,16 +30,14 @@ export function LadderSearchResults({ results, onSelect }: {
     tournamentMatch && rounds.length === 0 && maps.length === 0
       ? [{ kind: 'tournament' as const, tournament }]
       : [])
-  const roundRows: SearchRow[] = results.flatMap(({ tournament, rounds, tournamentMatch }) => {
-    const rows = rounds.map(({ round }) => ({ kind: 'round' as const, tournament, round }))
-    if (!tournamentMatch || !expanded.includes(tournament.id)) return rows
-    const listed = new Set(rows.map((row) => row.round.id))
-    return [...rows, ...tournament.rounds
-      .filter((round) => !listed.has(round.id))
-      .map((round) => ({ kind: 'round' as const, tournament, round }))]
-  })
+  const roundRows: SearchRow[] = results.flatMap(({ tournament, rounds }) =>
+    rounds
+      .filter(({ round }) => (!hideQualifiers || !round.isQualifier) && (!roundFilter || round.abbreviation === roundFilter))
+      .map(({ round }) => ({ kind: 'round' as const, tournament, round })))
   const mapRows: SearchRow[] = results.flatMap(({ tournament, maps }) =>
-    maps.map(({ round, map }) => ({ kind: 'map' as const, tournament, round, map })))
+    maps
+      .filter(({ round }) => (!hideQualifiers || !round.isQualifier) && (!roundFilter || round.abbreviation === roundFilter))
+      .map(({ round, map }) => ({ kind: 'map' as const, tournament, round, map })))
   const rows = [...tournamentRows, ...roundRows, ...mapRows]
 
   return (
@@ -48,6 +54,9 @@ export function LadderSearchResults({ results, onSelect }: {
         <ul className="mt-1.5 divide-y divide-slate-100 dark:divide-white/[0.06]">
           {rows.slice(0, limit).map((row, i) => {
             const open = row.kind === 'tournament' && expanded.includes(row.tournament.id)
+            const expandedRounds = open
+              ? filterVisibleRounds(row.tournament.rounds, hideQualifiers, roundFilter)
+              : []
             return (
               <li
                 className="ladder-search-result"
@@ -80,7 +89,7 @@ export function LadderSearchResults({ results, onSelect }: {
                         {row.tournament.name}
                       </span>
                       <span className="text-xs text-slate-400 dark:text-slate-500">
-                        {t('search.tournamentRounds', { n: row.tournament.rounds.length })}
+                        {t('search.tournamentRounds', { n: filterVisibleRounds(row.tournament.rounds, hideQualifiers, roundFilter).length })}
                       </span>
                       <span className="ml-auto shrink-0 text-xs text-slate-500 dark:text-slate-400">
                         {open ? t('search.collapse') : t('search.expand')}
@@ -103,6 +112,27 @@ export function LadderSearchResults({ results, onSelect }: {
                     </>
                   )}
                 </button>
+                {open && expandedRounds.length > 0 && (
+                  <ul className="ml-4 border-l border-slate-200/80 pl-2 pb-1 dark:border-white/[0.08]">
+                    {expandedRounds.map((round) => (
+                      <li key={`expanded:${row.tournament.id}/${round.id}`}>
+                        <button
+                          type="button"
+                          onClick={(e) => onSelect(row.tournament, round, e.currentTarget)}
+                          className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-indigo-50/70 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-indigo-500/12 motion-reduce:transition-none"
+                        >
+                          <span className="shrink-0 font-semibold text-indigo-600 dark:text-indigo-300">
+                            {row.tournament.abbreviation} · {round.abbreviation || round.name}
+                          </span>
+                          <span className="min-w-0 break-words text-slate-600 dark:text-slate-300">
+                            {t('search.roundPool', { n: round.maps.length })}
+                          </span>
+                          <span className="ml-auto shrink-0 text-slate-500 dark:text-slate-400">{t('search.openRound')} →</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             )
           })}

@@ -110,6 +110,32 @@ test('sort respects activeFilter, hideQualifiers, and max-desc ceiling sorting',
     computeTournamentSortMetric(steadyMid, { activeFilter: 'LN', hideQualifiers: false, roundFilter: null, axis }),
     null,
   )
+
+  // 切到 TB 筛选时，按 TB 谱面本身（含双值 1:2 加权）排序，而不是退回非 TB 的整轮平均
+  const tbHigh = makeTournament('TB_HIGH', [{
+    id: 'gf', name: 'GF', abbreviation: 'GF', order: 1,
+    difficulty: { min: 6, max: 7, average: 6.5 },
+    maps: [
+      { slot: 'RC1', type: 'RC', difficulty: 6.5 },
+      { slot: 'TB', type: 'TB', difficulty: 13, difficultyLn: 14 },
+    ],
+  }])
+  const tbLow = makeTournament('TB_LOW', [{
+    id: 'gf', name: 'GF', abbreviation: 'GF', order: 1,
+    difficulty: { min: 11, max: 12, average: 11.5 },
+    maps: [
+      { slot: 'RC1', type: 'RC', difficulty: 11.5 },
+      { slot: 'TB', type: 'TB', difficulty: 9 },
+    ],
+  }])
+  const tbSorted = sortTournamentsForLadder([tbLow, tbHigh], {
+    sortMode: 'difficulty-desc',
+    activeFilter: 'TB',
+    hideQualifiers: false,
+    roundFilter: null,
+    axis,
+  })
+  assert.deepEqual(tbSorted.map((t) => t.id), ['TB_HIGH', 'TB_LOW'])
 })
 
 test('round stacking separates close labels symmetrically and nearest-label hit splits midpoint evenly', () => {

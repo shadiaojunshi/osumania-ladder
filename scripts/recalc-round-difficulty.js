@@ -18,22 +18,32 @@ const path = require('path')
 
 const dryRun = process.argv.includes('--dry')
 
+// 公式与 src/lib/roundDifficulty.ts 保持单一真相源一致：
+//   - 勾了 excludeFromDifficulty 的图整张不参与统计；
+//   - TB 不参与本轮统计；
+//   - HB 两侧都填时取 rf + (ln - rf) * (2 / 3)（偏 ln 2/3），单侧取那侧，都 0 跳过；
+//   - 其余取 difficulty > 0；结果保留 2 位小数。
 function recalc(maps) {
   const points = []
   for (const m of maps) {
+    if (m.excludeFromDifficulty === true) continue
     if (m.type === 'TB') continue
     if (m.type === 'HB') {
-      const vals = [m.difficulty || 0, m.difficultyLn || 0].filter((v) => v > 0)
-      if (vals.length === 0) continue
-      points.push(vals.reduce((s, v) => s + v, 0) / vals.length)
+      const rf = typeof m.difficulty === 'number' && Number.isFinite(m.difficulty) && m.difficulty > 0 ? m.difficulty : 0
+      const ln = typeof m.difficultyLn === 'number' && Number.isFinite(m.difficultyLn) && m.difficultyLn > 0 ? m.difficultyLn : 0
+      if (rf > 0 && ln > 0) points.push(rf + (ln - rf) * (2 / 3))
+      else if (rf > 0) points.push(rf)
+      else if (ln > 0) points.push(ln)
     } else {
-      if (m.difficulty > 0) points.push(m.difficulty)
+      if (typeof m.difficulty === 'number' && Number.isFinite(m.difficulty) && m.difficulty > 0) {
+        points.push(m.difficulty)
+      }
     }
   }
   if (points.length === 0) return { min: 0, max: 0, average: 0 }
-  const min = +Math.min(...points).toFixed(1)
-  const max = +Math.max(...points).toFixed(1)
-  const average = +(points.reduce((s, d) => s + d, 0) / points.length).toFixed(1)
+  const min = +Math.min(...points).toFixed(2)
+  const max = +Math.max(...points).toFixed(2)
+  const average = +(points.reduce((s, d) => s + d, 0) / points.length).toFixed(2)
   return { min, max, average }
 }
 

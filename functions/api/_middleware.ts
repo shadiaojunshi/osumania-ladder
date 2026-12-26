@@ -60,8 +60,11 @@ export function isWriteMethod(method: string): boolean {
  */
 export function isAllowedWriteOrigin(request: Request, allowlist = ''): boolean {
   const origin = request.headers.get('Origin')
-  // 非浏览器客户端（curl / 脚本）：浏览器跨站写一定带 Origin，所以这拦不住攻击。
-  if (!origin) return true
+  // 非浏览器客户端（curl / 脚本）不带 Origin 且不带 Sec-Fetch-Site；但若浏览器显式声明 cross-site 则必须拦截。
+  if (!origin) {
+    const fetchSite = request.headers.get('Sec-Fetch-Site')?.trim().toLowerCase()
+    return fetchSite !== 'cross-site'
+  }
 
   let normalized: string
   try {

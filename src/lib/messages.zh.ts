@@ -91,6 +91,7 @@ export const messagesZh = {
 
   // ---------- Round detail modal ----------
   'roundDetail.summary': '共 {count} 张谱面 · 难度 {min} ~ {max}',
+  'roundDetail.summaryUnrated': '共 {count} 张谱面',
   'roundDetail.close': '关闭',
   'roundDetail.openOsu': '在 osu! 网站打开',
 

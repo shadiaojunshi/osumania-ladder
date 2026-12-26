@@ -5,6 +5,8 @@ src/generated
 .dev.vars
 .wrangler
 output
+outputs/
+scripts/__pycache__/
 data/packs-manifest.previous.json
 
 # TypeScript 的增量编译缓存：纯本地产物，且每跑一次 tsc 都会变，

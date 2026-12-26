@@ -13,9 +13,8 @@ import {
   SearchIcon,
   XIcon,
 } from '@/components/ui/Icons'
-import packsManifest from '@data/packs-manifest.json'
+import { downloadManifest, tournamentCount } from '@/generated/downloadManifest'
 import csvManifest from '@data/pack-csv-manifest.json'
-import { tournaments } from '@/generated/tournaments'
 import { currentPackCsv, type PackCsvCollection } from '@/lib/packCsv'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { isMirrorPending, readPendingMirrors } from '@/lib/packMirrors'
@@ -165,7 +164,7 @@ function TypeGuidePanel({ open, onClose }: { open: boolean; onClose: () => void 
   )
 }
 
-const ALL_PACKS = (packsManifest.packs || []) as Pack[]
+const ALL_PACKS = (downloadManifest.packs || []) as unknown as Pack[]
 
 export default function DownloadPage() {
   const t = useT()
@@ -176,7 +175,7 @@ export default function DownloadPage() {
   const [csvExpanded, setCsvExpanded] = useState(false)
 
   const pendingMirrors = readPendingMirrors(
-    (packsManifest as { pendingMirrors?: unknown }).pendingMirrors,
+    (downloadManifest as { pendingMirrors?: unknown }).pendingMirrors,
   )
 
   const { sections, counts, stats } = useMemo(() => {
@@ -289,7 +288,7 @@ export default function DownloadPage() {
                   {t('download.stats.parts', { parts: stats.partCount, size: stats.sizeText })}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-slate-600 tabular-nums dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300">
-                  {t('download.stats.tournaments', { n: tournaments.length })}
+                  {t('download.stats.tournaments', { n: tournamentCount })}
                 </span>
                 {stats.latestUpdated && (
                   <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-slate-500 tabular-nums dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400">

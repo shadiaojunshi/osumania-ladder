@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import JSZip from 'jszip'
 import { useT } from '@/lib/i18n'
 import { isPlaceholderName, isUsableBeatmapId, usableBeatmapId, usableBeatmapsetId } from '@/lib/beatmapIds'
-import { fetchWithNetworkRetry, isNetworkFailure, withNetworkRetry } from '@/lib/fetchRetry'
+import { fetchWithNetworkRetry, isNetworkFailure } from '@/lib/fetchRetry'
+import { downloadBeatmapOszBlob } from '@/lib/beatmapDownload'
 import {
   applyPatches,
   applyStagedPatches,
@@ -918,33 +919,47 @@ function RoundUploadSection({
     if (bulkRunning || eligibleForBulk.length === 0) return
     setBulkRunning(true)
     setBulkProgress({ done: 0, total: eligibleForBulk.length })
-    const errors: { slot: string; msg: string }[] = []
-    for (let i = 0; i < eligibleForBulk.length; i++) {
-      const m = eligibleForBulk[i]
-      try {
-        const expectedVersion = extractVersionFromName(m.name)
-        // 占位/缺失的 setId 不能当下载目标（会去下载 beatmapset 1 那种无关的图）。
-        const setId = usableBeatmapsetId(m.beatmapsetId)
-        if (!setId) { errors.push({ slot: m.slot, msg: t('mapUpload.bulk.noSetId') }); continue }
-        const result = await autoDownloadAndTrim(setId, expectedVersion, m.slot, false, t, isNsvEligible(m.type))
-        if (result.needsManualSelect) {
-          errors.push({ slot: m.slot, msg: t('mapUpload.bulk.multiDiff') })
-        } else {
-          const mainOk = await onUploadOsz(round.id, m.slot, result.file, false, result.meta)
-          if (mainOk === false) throw new Error('upload failed')
-          // 如果检测到 NSV 文件，自动上传
-          if (result.nsvFile) {
-            const nsvOk = await onUploadOsz(round.id, m.slot, result.nsvFile, true)
-            if (nsvOk === false) throw new Error('NSV upload failed')
+    const errorsByIdx: ({ slot: string; msg: string } | null)[] = new Array(eligibleForBulk.length).fill(null)
+    let nextIdx = 0
+    let completed = 0
+    const CONCURRENCY = 3
+
+    const worker = async () => {
+      for (;;) {
+        const i = nextIdx++
+        if (i >= eligibleForBulk.length) break
+        const m = eligibleForBulk[i]
+        try {
+          const expectedVersion = extractVersionFromName(m.name)
+          // 占位/缺失的 setId 不能当下载目标（会去下载 beatmapset 1 那种无关的图）。
+          const setId = usableBeatmapsetId(m.beatmapsetId)
+          if (!setId) {
+            errorsByIdx[i] = { slot: m.slot, msg: t('mapUpload.bulk.noSetId') }
+          } else {
+            const result = await autoDownloadAndTrim(setId, expectedVersion, m.slot, false, t, isNsvEligible(m.type))
+            if (result.needsManualSelect) {
+              errorsByIdx[i] = { slot: m.slot, msg: t('mapUpload.bulk.multiDiff') }
+            } else {
+              const mainOk = await onUploadOsz(round.id, m.slot, result.file, false, result.meta)
+              if (mainOk === false) throw new Error('upload failed')
+              // 如果检测到 NSV 文件，自动上传
+              if (result.nsvFile) {
+                const nsvOk = await onUploadOsz(round.id, m.slot, result.nsvFile, true)
+                if (nsvOk === false) throw new Error('NSV upload failed')
+              }
+            }
           }
+        } catch (err) {
+          errorsByIdx[i] = { slot: m.slot, msg: err instanceof Error ? err.message : String(err) }
         }
-      } catch (err) {
-        errors.push({ slot: m.slot, msg: err instanceof Error ? err.message : String(err) })
+        completed += 1
+        setBulkProgress({ done: completed, total: eligibleForBulk.length })
+        await new Promise(r => setTimeout(r, 150))
       }
-      setBulkProgress({ done: i + 1, total: eligibleForBulk.length })
-      await new Promise(r => setTimeout(r, 200))
     }
-    setBulkErrors(errors)
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, eligibleForBulk.length) }, () => worker()))
+    setBulkErrors(errorsByIdx.filter((item): item is { slot: string; msg: string } => item !== null))
     setBulkRunning(false)
   }
 
@@ -1649,16 +1664,11 @@ async function autoDownloadAndTrim(
   | { file: File; nsvFile?: File; meta: OsuDiffInfo; needsManualSelect: false }
   | { zip: JSZip; diffs: OsuDiffInfo[]; needsManualSelect: true }
 > {
-  // 单个 set 几十 MB:fetch 只等到响应头,真正的传输在 res.blob() 里。
-  // 把两步一起重试,否则"流到一半断了"这种最常见的中断救不回来。
-  // HTTP 错误抛的是普通 Error(不是 TypeError),按 withNetworkRetry 的规则不会重试。
-  const blob = await withNetworkRetry(async () => {
-    const res = await fetch(`/api/osu/download?setId=${setId}`)
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}))
-      throw new Error((body as { error?: string }).error || t('mapUpload.err.downloadFailed', { status: res.status }))
-    }
-    return await res.blob()
+  // 优先浏览器直连支持 CORS 的镜像（sayobot novideo → osu.direct），避免经海外
+  // Cloudflare Workers 跨洋倒拉国内镜像；直连都失败再回落同源 /api/osu/download。
+  const { blob } = await downloadBeatmapOszBlob(setId, {
+    maxBytes: MAX_SIZE,
+    formatProxyError: (status) => t('mapUpload.err.downloadFailed', { status }),
   })
   if (blob.size > MAX_SIZE) {
     throw new Error(t('mapUpload.err.setTooBig', { n: MAX_SIZE / 1024 / 1024 }))

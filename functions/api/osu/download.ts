@@ -29,11 +29,12 @@ interface MirrorSpec {
 }
 
 const MIRRORS: readonly MirrorSpec[] = [
-  // sayobot 实测速度最快且真去视频；未同步的新图会直接回 503(error code -3)，重试无益，单次失败即切兜底。
-  { name: 'sayobot', buildUrl: (id) => `https://dl.sayobot.cn/beatmaps/download/novideo/${id}`, maxAttempts: 1 },
+  // 本端点跑在海外 Cloudflare Workers 边缘节点（前端浏览器已先直连 sayobot / osu.direct）。
+  // 服务端作为兜底优先走海外镜像，最后再尝试 sayobot，避免海外节点跨洋倒拉国内移动线路。
   { name: 'osu.direct', buildUrl: (id) => `https://osu.direct/api/d/${id}` },
   { name: 'nerinyan', buildUrl: (id) => `https://api.nerinyan.moe/d/${id}?nv=1` },
   { name: 'catboy', buildUrl: (id) => `https://catboy.best/d/${id}` },
+  { name: 'sayobot', buildUrl: (id) => `https://dl.sayobot.cn/beatmaps/download/novideo/${id}`, maxAttempts: 1 },
 ]
 
 const USER_AGENT = 'osumania-ladder/1.0 (+https://osumania-ladder.pages.dev)'

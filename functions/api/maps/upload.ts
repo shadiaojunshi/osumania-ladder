@@ -50,8 +50,22 @@ type TournamentFetch =
   | { ok: true; value: unknown }
   | { ok: false; error: string; code: string; status: number }
 
+// 批量上传同一场比赛的几十张图时，避免每张图都重复拉 GitHub + atob 解码整份 JSON。
+// 只在 isolate 内存里短缓存 15s；一旦某槽位在缓存里找不到，立即绕过缓存重拉最新份，
+// 保证刚新增槽位立刻上传不会被旧缓存误拒。
+const TOURNAMENT_CACHE_TTL_MS = 15_000
+const tournamentCache = new Map<string, { value: unknown; expiresAt: number }>()
+
 // 读权威比赛 JSON(仓库里已提交的那份),用于确认 round/slot 真的存在。
-async function fetchTournamentJson(env: Env, id: string): Promise<TournamentFetch> {
+async function fetchTournamentJson(env: Env, id: string, bypassCache = false): Promise<TournamentFetch> {
+  const now = Date.now()
+  if (!bypassCache) {
+    const cached = tournamentCache.get(id)
+    if (cached && cached.expiresAt > now) {
+      return { ok: true, value: cached.value }
+    }
+  }
+
   // 走共享入口:_lib/github.ts 会把上游故障分类(401/限流/5xx/网络)。
   const res = await githubFetch(`/contents/data/tournaments/${id}.json`, env)
 
@@ -73,7 +87,13 @@ async function fetchTournamentJson(env: Env, id: string): Promise<TournamentFetc
       return { ok: false, error: '比赛数据响应缺少 content', code: 'UPSTREAM_ERROR', status: 502 }
     }
     const text = decodeURIComponent(escape(atob(file.content.replace(/\n/g, ''))))
-    return { ok: true, value: JSON.parse(text) }
+    const parsed = JSON.parse(text)
+    tournamentCache.delete(id)
+    tournamentCache.set(id, { value: parsed, expiresAt: now + TOURNAMENT_CACHE_TTL_MS })
+    if (tournamentCache.size > 4) {
+      tournamentCache.delete(tournamentCache.keys().next().value!)
+    }
+    return { ok: true, value: parsed }
   } catch {
     return { ok: false, error: '比赛数据不是合法 JSON', code: 'UPSTREAM_ERROR', status: 502 }
   }
@@ -137,10 +157,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
   if (!archive.ok) return bad(archive.error, 'INVALID_ARCHIVE')
 
   // 与权威比赛数据对齐:轮次/槽位必须存在且唯一(重复时要求先修数据,不靠数组下标糊过去)。
-  const tournament = await fetchTournamentJson(env, tournamentId)
+  let tournament = await fetchTournamentJson(env, tournamentId)
   if (!tournament.ok) return bad(tournament.error, tournament.code, tournament.status)
-  const located = locateMapSlot(tournament.value, roundId.value, slot.value)
-  if (!located.ok) return bad(located.error, 'UNKNOWN_SLOT')
+  let located = locateMapSlot(tournament.value, roundId.value, slot.value)
+  if (!located.ok) {
+    // 若命中短缓存里没有这个槽位，绕过缓存重拉一次最新 JSON 确认。
+    tournament = await fetchTournamentJson(env, tournamentId, true)
+    if (!tournament.ok) return bad(tournament.error, tournament.code, tournament.status)
+    located = locateMapSlot(tournament.value, roundId.value, slot.value)
+    if (!located.ok) return bad(located.error, 'UNKNOWN_SLOT')
+  }
 
   const key = mapObjectKey(tournamentId, roundId.value, slot.value, nsv.value)
 

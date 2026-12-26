@@ -116,3 +116,19 @@ export async function downloadBeatmapOszBlob(
 
   return { blob, source: 'proxy' }
 }
+
+/**
+ * 串行队列：把多个异步任务排成严格 1 并发执行（用于保护 128MB 内存上限的
+ * Cloudflare Workers 上传端点，避免多个大文件 multipart 同时打进同一个 isolate 触发 503）。
+ * 单项抛错不会卡死后续任务。
+ */
+export function createSerialQueue() {
+  let tail: Promise<unknown> = Promise.resolve()
+  return {
+    run<T>(task: () => Promise<T>): Promise<T> {
+      const next = tail.then(task, task)
+      tail = next.then(() => undefined, () => undefined)
+      return next
+    },
+  }
+}

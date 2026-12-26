@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { downloadBeatmapOszBlob } from '../src/lib/beatmapDownload.ts'
+import { createSerialQueue, downloadBeatmapOszBlob } from '../src/lib/beatmapDownload.ts'
 
 const VALID_ZIP_BYTES = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00])
 
@@ -112,4 +112,34 @@ test('downloadBeatmapOszBlob skips direct mirror when Content-Length exceeds max
     'https://d2.example/2600630',
     '/api/osu/download?setId=2600630',
   ])
+})
+
+test('createSerialQueue executes tasks strictly one at a time and recovers after errors', async () => {
+  const queue = createSerialQueue()
+  let active = 0
+  let maxActive = 0
+  const events = []
+
+  const runTask = (name, fail = false) => queue.run(async () => {
+    active += 1
+    maxActive = Math.max(maxActive, active)
+    events.push(`start:${name}`)
+    await new Promise((r) => setTimeout(r, 15))
+    events.push(`end:${name}`)
+    active -= 1
+    if (fail) throw new Error(`boom:${name}`)
+    return name
+  })
+
+  const results = await Promise.allSettled([
+    runTask('a'),
+    runTask('b', true),
+    runTask('c'),
+  ])
+
+  assert.equal(maxActive, 1)
+  assert.deepEqual(events, ['start:a', 'end:a', 'start:b', 'end:b', 'start:c', 'end:c'])
+  assert.deepEqual(results[0], { status: 'fulfilled', value: 'a' })
+  assert.equal(results[1].status, 'rejected')
+  assert.deepEqual(results[2], { status: 'fulfilled', value: 'c' })
 })

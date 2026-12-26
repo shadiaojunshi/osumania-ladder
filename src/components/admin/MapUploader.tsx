@@ -5,7 +5,7 @@ import JSZip from 'jszip'
 import { useT } from '@/lib/i18n'
 import { isPlaceholderName, isUsableBeatmapId, usableBeatmapId, usableBeatmapsetId } from '@/lib/beatmapIds'
 import { fetchWithNetworkRetry, isNetworkFailure } from '@/lib/fetchRetry'
-import { downloadBeatmapOszBlob } from '@/lib/beatmapDownload'
+import { createSerialQueue, downloadBeatmapOszBlob } from '@/lib/beatmapDownload'
 import {
   applyPatches,
   applyStagedPatches,
@@ -47,11 +47,16 @@ function isNsvEligible(type: string): boolean {
 
 const MAX_SIZE = 100 * 1024 * 1024
 
+// 全局上传串行队列：浏览器端允许并发下载+裁剪，但 POST /api/maps/upload
+// 必须一次只发一张，避免多个大 .osz multipart 同时占满 Cloudflare Workers 128MB 内存导致 503。
+const uploadQueue = createSerialQueue()
+
 // 补丁池的类型与纯逻辑在 @/lib/mapPatchCommit(可单测):
 // 池条目 = { patch, origin },origin 决定提交时能不能覆盖远端已有的值。
 
 // 从 .osu [Metadata] 解析出、可随上传一起回填的元数据子集。
 type UploadMeta = Pick<OsuDiffInfo, 'artist' | 'title' | 'version' | 'beatmapId' | 'beatmapsetId'>
+type UploadResult = { ok: true } | { ok: false; error: string }
 
 interface BackfillSummary {
   staged: number
@@ -147,14 +152,17 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
   const [saveMsg, setSaveMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
   // 异步回调里用 ref 读"现在还在不在看同一场比赛",避免把 A 的结果写进 B。
   const selectedTournamentRef = useRef(selectedTournament)
-  selectedTournamentRef.current = selectedTournament
   // 异步回调(loadTournament / commitPending)里要用**最新**的暂存池,不能吃渲染闭包。
   const stagedGroupsRef = useRef(pendingPatches)
-  stagedGroupsRef.current = pendingPatches
   // 切换比赛的请求令牌:只有令牌仍是最新那次切换,才允许写 UI 状态。
   const loadTokenRef = useRef(0)
   // 存档里每个 slot 的 name/BID(删除文件后把本地回显退回去用,见 buildSlotBaseline)。
   const slotBaselineRef = useRef<PatchMap>(new Map())
+
+  useEffect(() => {
+    selectedTournamentRef.current = selectedTournament
+    stagedGroupsRef.current = pendingPatches
+  }, [selectedTournament, pendingPatches])
 
   const loadTournamentList = useCallback(async () => {
     try {
@@ -174,24 +182,35 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     }
   }, [t])
 
-  useEffect(() => { void loadTournamentList() }, [loadTournamentList])
+  useEffect(() => {
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) void loadTournamentList()
+    })
+    return () => { cancelled = true }
+  }, [loadTournamentList])
 
   // 读盘:localStorage 只在浏览器里有,所以放在 mount 之后(SSR 首帧不碰 window)。
   // 内容坏掉 / 被禁用一律当作"没有暂存" —— 上传页不能因为一份脏存档打不开。
   useEffect(() => {
-    let restored = 0
-    try {
-      const raw = window.localStorage.getItem(STAGED_STORAGE_KEY)
-      if (raw) {
-        const groups = parseStagedGroups(JSON.parse(raw))
-        restored = countStagedGroups(groups)
-        if (restored > 0) setPendingPatches((current) => (countStagedGroups(current) > 0 ? current : groups))
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (cancelled) return
+      let restored = 0
+      try {
+        const raw = window.localStorage.getItem(STAGED_STORAGE_KEY)
+        if (raw) {
+          const groups = parseStagedGroups(JSON.parse(raw))
+          restored = countStagedGroups(groups)
+          if (restored > 0) setPendingPatches((current) => (countStagedGroups(current) > 0 ? current : groups))
+        }
+      } catch {
+        /* storage 被禁用 / 存档坏掉 */
       }
-    } catch {
-      /* storage 被禁用 / 存档坏掉 */
-    }
-    setRestoredCount(restored)
-    setStagedLoaded(true)
+      setRestoredCount(restored)
+      setStagedLoaded(true)
+    })
+    return () => { cancelled = true }
   }, [])
 
   // 写盘:暂存一变就落盘,刷页 / 关掉再回来都还在(这就是"跨比赛"的底气)。
@@ -218,6 +237,25 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     return () => window.removeEventListener('beforeunload', handler)
   }, [pendingPatches])
 
+  // 本地回显:只改前端 state,不触网。暂存时用,让每张图 row 立即看到新 name/BID。
+  const applyPatchesLocal = useCallback((patches: PatchMap) => {
+    setTournamentData((prev) => {
+      if (!prev) return prev
+      const rounds = prev.rounds.map((r) => ({ ...r, maps: r.maps.map((m) => ({ ...m })) as unknown as Record<string, unknown>[] }))
+      applyPatches(rounds, patches)
+      return {
+        id: prev.id,
+        rounds: rounds.map((r) => ({
+          id: r.id as unknown as string,
+          abbreviation: (r as unknown as { abbreviation: string }).abbreviation,
+          maps: (r.maps as unknown as MapInfo[]).map((m) => ({
+            slot: m.slot, type: m.type, name: m.name, beatmapId: m.beatmapId, beatmapsetId: m.beatmapsetId,
+          })),
+        })),
+      }
+    })
+  }, [])
+
   const loadTournament = async (id: string) => {
     // 注:切比赛**不再**丢暂存(2026-09-19)—— 池子按比赛分组,每场比赛自己的补丁
     // 挂在 stagedGroupsRef 里,所以这里不需要再 confirm 一次"切换会丢失"。
@@ -232,6 +270,7 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     // 注意:这里**不动**暂存池 —— 它是跨比赛的,切走再切回来还要接着攒。
     const token = loadTokenRef.current + 1
     loadTokenRef.current = token
+    selectedTournamentRef.current = id
     setSaveMsg(null)
     setSelectedTournament(id)
     setUploadedSlots(new Set())
@@ -288,25 +327,6 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
 
   const cellKey = (roundId: string, slot: string, isNsv: boolean) =>
     `${roundId}/${slot}${isNsv ? '#nsv' : ''}`
-
-  // 本地回显:只改前端 state,不触网。暂存时用,让每张图 row 立即看到新 name/BID。
-  const applyPatchesLocal = useCallback((patches: PatchMap) => {
-    setTournamentData((prev) => {
-      if (!prev) return prev
-      const rounds = prev.rounds.map((r) => ({ ...r, maps: r.maps.map((m) => ({ ...m })) as unknown as Record<string, unknown>[] }))
-      applyPatches(rounds, patches)
-      return {
-        id: prev.id,
-        rounds: rounds.map((r) => ({
-          id: r.id as unknown as string,
-          abbreviation: (r as unknown as { abbreviation: string }).abbreviation,
-          maps: (r.maps as unknown as MapInfo[]).map((m) => ({
-            slot: m.slot, type: m.type, name: m.name, beatmapId: m.beatmapId, beatmapsetId: m.beatmapsetId,
-          })),
-        })),
-      }
-    })
-  }, [])
 
   // 暂存本轮:合进**当前这场比赛**那一组 + 本地回显。不触网、不重建。
   // origin='fill'(默认)只补"原本缺失"的字段,提交时不会覆盖远端已有的值;
@@ -424,7 +444,7 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     setBackfillSummary(summary)
   }, [backfillRunning, backfillCandidates, selectedTournament, tournamentData, stagePatches])
 
-  const uploadFile = useCallback(async (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta): Promise<boolean> => {
+  const uploadFile = useCallback(async (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta): Promise<UploadResult> => {
     // 记下这次操作属于哪场比赛:完成回调只在"这场比赛仍被选中"时才写 UI,
     // 否则 A 的上传结果会污染 B 的勾选/错误/补丁池。
     const opTournament = selectedTournament
@@ -435,49 +455,57 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     setErrorMsg(prev => { const n = { ...prev }; delete n[key]; return n })
 
     try {
-      if (!file.name.endsWith('.osz')) return false
+      if (!file.name.endsWith('.osz')) return { ok: false, error: 'not a .osz file' }
 
       if (file.size > MAX_SIZE) {
+        const msg = t('mapUpload.alert.fileTooBig', { n: MAX_SIZE / 1024 / 1024 })
         setStatus(prev => ({ ...prev, [key]: 'error' }))
-        setErrorMsg(prev => ({ ...prev, [key]: t('mapUpload.alert.fileTooBig', { n: MAX_SIZE / 1024 / 1024 }) }))
-        alert(t('mapUpload.alert.fileTooBig', { n: MAX_SIZE / 1024 / 1024 }))
-        return false
+        setErrorMsg(prev => ({ ...prev, [key]: msg }))
+        alert(msg)
+        return { ok: false, error: msg }
       }
 
-      // 上传瞬时失败(网络抖动 / R2 5xx)重试 3 次,指数退避。
-      // 4xx(权限/参数)不重试,直接抛出服务器返回的真实错误信息。
-      let lastErr = ''
-      let ok = false
-      for (let attempt = 0; attempt < 3; attempt++) {
-        // FormData/File stream 只能消费一次,每次重试都重建。
-        const formData = new FormData()
-        formData.append('tournamentId', opTournament)
-        formData.append('roundId', roundId)
-        formData.append('slot', slot)
-        formData.append('file', file)
-        if (isNsv) formData.append('nsv', '1')
+      // 上传排队串行发出，避免并发大文件 multipart 打爆 Workers 128MB 内存限制（HTTP 503）。
+      // 瞬时失败（网络抖动 / 5xx）最多试 4 次、指数退避；4xx（权限/参数）不重试。
+      const outcome = await uploadQueue.run(async (): Promise<{ ok: true } | { ok: false; error: string; switched?: boolean }> => {
+        if (!stillCurrent()) return { ok: false, error: 'tournament switched', switched: true }
+        let lastErr = ''
+        const MAX_ATTEMPTS = 4
+        for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+          // FormData/File stream 只能消费一次,每次重试都重建。
+          const formData = new FormData()
+          formData.append('tournamentId', opTournament)
+          formData.append('roundId', roundId)
+          formData.append('slot', slot)
+          formData.append('file', file)
+          if (isNsv) formData.append('nsv', '1')
 
-        let res: Response
-        try {
-          res = await fetch('/api/maps/upload', { method: 'POST', body: formData })
-        } catch (netErr) {
-          lastErr = netErr instanceof Error ? netErr.message : String(netErr)
-          await new Promise(r => setTimeout(r, 500 * (attempt + 1)))
-          continue
+          let res: Response
+          try {
+            res = await fetch('/api/maps/upload', { method: 'POST', body: formData })
+          } catch (netErr) {
+            lastErr = netErr instanceof Error ? netErr.message : String(netErr)
+            if (attempt + 1 < MAX_ATTEMPTS) await new Promise(r => setTimeout(r, 600 * (2 ** attempt)))
+            continue
+          }
+
+          if (res.ok) return { ok: true }
+
+          const body = await res.json().catch(() => ({})) as { error?: string }
+          lastErr = body.error || `HTTP ${res.status}`
+          // 4xx 是确定性失败(权限/字段/过大),重试没用。
+          if (res.status >= 400 && res.status < 500) break
+          if (attempt + 1 < MAX_ATTEMPTS) await new Promise(r => setTimeout(r, 600 * (2 ** attempt)))
         }
+        return { ok: false, error: lastErr || 'upload failed' }
+      })
 
-        if (res.ok) { ok = true; break }
-
-        const body = await res.json().catch(() => ({})) as { error?: string }
-        lastErr = body.error || `HTTP ${res.status}`
-        // 4xx 是确定性失败(权限/字段/过大),重试没用。
-        if (res.status >= 400 && res.status < 500) break
-        await new Promise(r => setTimeout(r, 500 * (attempt + 1)))
+      if (!outcome.ok) {
+        if (outcome.switched) return { ok: false, error: outcome.error }
+        throw new Error(outcome.error)
       }
-
-      if (!ok) throw new Error(lastErr || 'upload failed')
       // 期间切了比赛 → 结果整体丢弃(文件已经传上去了,但不要写进 B 的界面状态)。
-      if (!stillCurrent()) return false
+      if (!stillCurrent()) return { ok: false, error: 'tournament switched' }
 
       setStatus(prev => ({ ...prev, [key]: 'success' }))
       const setKey = `${roundId}/${slot}`
@@ -505,13 +533,14 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
           stagePatches(new Map([[`${roundId}/${slot}`, patch]]), 'fill')
         }
       }
-      return true
+      return { ok: true }
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
       if (stillCurrent()) {
         setStatus(prev => ({ ...prev, [key]: 'error' }))
-        setErrorMsg(prev => ({ ...prev, [key]: err instanceof Error ? err.message : String(err) }))
+        setErrorMsg(prev => ({ ...prev, [key]: msg }))
       }
-      return false
+      return { ok: false, error: msg }
     } finally {
       if (stillCurrent()) setUploading(prev => ({ ...prev, [key]: false }))
     }
@@ -889,7 +918,7 @@ function RoundUploadSection({
   uploading: Record<string, boolean>
   status: Record<string, 'success' | 'error'>
   errorMsg: Record<string, string>
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<boolean | void> | void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<UploadResult | void> | void
   onUploadThree: (roundId: string, slot: string, osu: File, audio: File, bg: File, isNsv: boolean) => void
   onDelete: (roundId: string, slot: string, isNsv: boolean) => void
   onStagePatches: (patches: PatchMap, origin?: PatchOrigin) => void
@@ -922,7 +951,9 @@ function RoundUploadSection({
     const errorsByIdx: ({ slot: string; msg: string } | null)[] = new Array(eligibleForBulk.length).fill(null)
     let nextIdx = 0
     let completed = 0
-    const CONCURRENCY = 3
+    // 浏览器端 2 并发下载+裁剪形成流水线；实际上传由全局 uploadQueue 严格串行，
+    // 既不停顿等下载，也不会把多个大文件同时打进 Workers 触发 503。
+    const CONCURRENCY = 2
 
     const worker = async () => {
       for (;;) {
@@ -940,12 +971,12 @@ function RoundUploadSection({
             if (result.needsManualSelect) {
               errorsByIdx[i] = { slot: m.slot, msg: t('mapUpload.bulk.multiDiff') }
             } else {
-              const mainOk = await onUploadOsz(round.id, m.slot, result.file, false, result.meta)
-              if (mainOk === false) throw new Error('upload failed')
+              const mainRes = await onUploadOsz(round.id, m.slot, result.file, false, result.meta)
+              if (mainRes && !mainRes.ok) throw new Error(mainRes.error || 'upload failed')
               // 如果检测到 NSV 文件，自动上传
               if (result.nsvFile) {
-                const nsvOk = await onUploadOsz(round.id, m.slot, result.nsvFile, true)
-                if (nsvOk === false) throw new Error('NSV upload failed')
+                const nsvRes = await onUploadOsz(round.id, m.slot, result.nsvFile, true)
+                if (nsvRes && !nsvRes.ok) throw new Error(nsvRes.error || 'NSV upload failed')
               }
             }
           }
@@ -1060,7 +1091,7 @@ function PasteBidPanel({
   roundMaps: MapInfo[]
   uploadedSlots: Set<string>
   onClose: () => void
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<boolean | void> | void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<UploadResult | void> | void
   onStagePatches: (patches: PatchMap, origin?: PatchOrigin) => void
 }) {
   type RowState = 'pending' | 'fetching' | 'downloading' | 'uploading' | 'ok' | 'error' | 'skip'
@@ -1231,12 +1262,12 @@ function PasteBidPanel({
         } else {
           next[i] = { ...next[i], state: 'uploading' }
           setRows([...next])
-          const mainOk = await onUploadOsz(roundId, targetSlot, result.file, false)
-          if (mainOk === false) throw new Error('upload failed')
+          const mainRes = await onUploadOsz(roundId, targetSlot, result.file, false)
+          if (mainRes && !mainRes.ok) throw new Error(mainRes.error || 'upload failed')
           // 如果检测到 NSV 文件，自动上传
           if (result.nsvFile) {
-            const nsvOk = await onUploadOsz(roundId, targetSlot, result.nsvFile, true)
-            if (nsvOk === false) throw new Error('NSV upload failed')
+            const nsvRes = await onUploadOsz(roundId, targetSlot, result.nsvFile, true)
+            if (nsvRes && !nsvRes.ok) throw new Error(nsvRes.error || 'NSV upload failed')
           }
           next[i] = { ...next[i], state: 'ok', msg: wasUploaded ? t('mapUpload.paste.overrideMsg') : undefined }
         }
@@ -1730,7 +1761,7 @@ function MapUploadRow({
   uploading: Record<string, boolean>
   status: Record<string, 'success' | 'error'>
   errorMsg: Record<string, string>
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<UploadResult | void> | void
   onUploadThree: (roundId: string, slot: string, osu: File, audio: File, bg: File, isNsv: boolean) => void
   onDelete: (roundId: string, slot: string, isNsv: boolean) => void
 }) {
@@ -1810,7 +1841,7 @@ function MapUploadCell({
   beatmapsetId?: number
   expectedVersion: string | null
   mapName?: string
-  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<boolean | void> | void
+  onUploadOsz: (roundId: string, slot: string, file: File, isNsv: boolean, meta?: UploadMeta) => Promise<UploadResult | void> | void
   onUploadThree: (roundId: string, slot: string, osu: File, audio: File, bg: File, isNsv: boolean) => void
   onDelete: (roundId: string, slot: string, isNsv: boolean) => void
 }) {
@@ -1915,9 +1946,9 @@ function MapUploadCell({
         setAvailableDiffs(result.diffs)
         setSelectedDiff(0)
       } else {
-        const mainOk = await onUploadOsz(roundId, slot, result.file, isNsv, result.meta)
+        const mainRes = await onUploadOsz(roundId, slot, result.file, isNsv, result.meta)
         // 如果检测到 NSV 文件，自动上传
-        if (mainOk !== false && result.nsvFile && !isNsv) {
+        if ((!mainRes || mainRes.ok) && result.nsvFile && !isNsv) {
           await onUploadOsz(roundId, slot, result.nsvFile, true)
         }
       }

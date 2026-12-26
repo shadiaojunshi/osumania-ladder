@@ -22,33 +22,77 @@ export const onRequestOptions: PagesFunction<Env> = async () => {
   return new Response(null, { status: 204, headers: corsHeaders() })
 }
 
-const MIRRORS = [
-  (id: string) => `https://catboy.best/d/${id}`,
-  (id: string) => `https://api.nerinyan.moe/d/${id}?nv=1`,
+interface MirrorSpec {
+  name: string
+  buildUrl: (id: string) => string
+  maxAttempts?: number
+}
+
+const MIRRORS: readonly MirrorSpec[] = [
+  // sayobot 实测速度最快且真去视频；未同步的新图会直接回 503(error code -3)，重试无益，单次失败即切兜底。
+  { name: 'sayobot', buildUrl: (id) => `https://dl.sayobot.cn/beatmaps/download/novideo/${id}`, maxAttempts: 1 },
+  { name: 'osu.direct', buildUrl: (id) => `https://osu.direct/api/d/${id}` },
+  { name: 'nerinyan', buildUrl: (id) => `https://api.nerinyan.moe/d/${id}?nv=1` },
+  { name: 'catboy', buildUrl: (id) => `https://catboy.best/d/${id}` },
 ]
 
-export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
-  const url = new URL(request.url)
-  const setId = url.searchParams.get('setId')
-  if (!setId || !/^\d+$/.test(setId)) return errorResponse('invalid setId', 400)
+const USER_AGENT = 'osumania-ladder/1.0 (+https://osumania-ladder.pages.dev)'
 
-  let lastErr: unknown = null
-  for (const buildUrl of MIRRORS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+function isNonArchiveContentType(contentType: string | null): boolean {
+  if (!contentType) return false
+  return /^(?:text\/|application\/json\b)/i.test(contentType.trim())
+}
+
+async function cancelBody(res: Response) {
+  try {
+    await res.body?.cancel()
+  } catch {
+    // 忽略已关闭/已消费流的取消错误
+  }
+}
+
+export async function downloadFromMirrors(
+  setId: string,
+  options: {
+    mirrors?: readonly MirrorSpec[]
+    fetchImpl?: typeof fetch
+    sleep?: (ms: number) => Promise<void>
+    timeoutMs?: number
+  } = {},
+): Promise<Response> {
+  const mirrors = options.mirrors ?? MIRRORS
+  const fetchImpl = options.fetchImpl ?? fetch
+  const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)))
+  const timeoutMs = options.timeoutMs ?? 60_000
+
+  const errors: string[] = []
+  for (const mirror of mirrors) {
+    const targetUrl = mirror.buildUrl(setId)
+    const maxAttempts = mirror.maxAttempts ?? 2
+    let mirrorErr = ''
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
-        const upstream = await fetch(buildUrl(setId), {
-          headers: { 'User-Agent': 'osumania-ladder' },
+        const upstream = await fetchImpl(targetUrl, {
+          headers: { 'User-Agent': USER_AGENT },
           redirect: 'follow',
-          signal: AbortSignal.timeout(60_000),
+          signal: AbortSignal.timeout(timeoutMs),
         })
         if (!upstream.ok) {
-          lastErr = `mirror ${buildUrl(setId)} -> ${upstream.status}`
+          await cancelBody(upstream)
+          mirrorErr = `${mirror.name} -> ${upstream.status}`
           if (upstream.status >= 400 && upstream.status < 500) break
-          await new Promise((r) => setTimeout(r, 500))
+          if (attempt + 1 < maxAttempts) await sleep(400)
           continue
         }
+        const contentType = upstream.headers.get('Content-Type')
+        if (isNonArchiveContentType(contentType)) {
+          await cancelBody(upstream)
+          mirrorErr = `${mirror.name} -> unexpected ${contentType?.split(';')[0].trim()}`
+          break
+        }
         if (!upstream.body) {
-          lastErr = 'empty body'
+          mirrorErr = `${mirror.name} -> empty body`
+          if (attempt + 1 < maxAttempts) await sleep(400)
           continue
         }
         return new Response(upstream.body, {
@@ -60,11 +104,20 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
           },
         })
       } catch (err) {
-        lastErr = err
-        await new Promise((r) => setTimeout(r, 500))
+        const msg = err instanceof Error ? err.message : String(err)
+        mirrorErr = `${mirror.name} -> ${msg}`
+        if (attempt + 1 < maxAttempts) await sleep(400)
       }
     }
+    if (mirrorErr) errors.push(mirrorErr)
   }
 
-  return errorResponse(`all mirrors failed: ${String(lastErr ?? '')}`, 502)
+  return errorResponse(`all mirrors failed: ${errors.join('; ')}`, 502)
+}
+
+export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
+  const url = new URL(request.url)
+  const setId = url.searchParams.get('setId')
+  if (!setId || !/^\d+$/.test(setId)) return errorResponse('invalid setId', 400)
+  return downloadFromMirrors(setId)
 }

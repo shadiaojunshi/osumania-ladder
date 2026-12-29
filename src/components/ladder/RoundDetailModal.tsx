@@ -27,6 +27,10 @@ import { ExternalLinkIcon, XIcon } from '@/components/ui/Icons'
 import { normalizeRealType, isPendingRealType } from '@/lib/realType'
 import { REAL_TYPES } from '@/lib/realTypeCatalog'
 import { isUsableBeatmapId } from '@/lib/beatmapIds'
+import { parseMapNameParts, resolveMapperCredit, type MapperCreditsConfig } from '@/lib/mapperCredits'
+import mapperCreditsData from '@data/mapper-credits.json'
+
+const mapperCredits = mapperCreditsData as MapperCreditsConfig
 
 const realTypeNames = new Map(Object.values(REAL_TYPES).flat().map(({ id, name }) => [id, name]))
 
@@ -201,12 +205,36 @@ function MapRow({
   const label = map.name || map.slot
   const realType = normalizeRealType(map.realType)
   const patternLabel = !realType || isPendingRealType(realType) ? t('roundDetail.pendingType') : realType
+  const parsedName = parseMapNameParts(map.name)
+  const credit = resolveMapperCredit(
+    {
+      creator: map.creator,
+      version: parsedName.version,
+      mapperOverride: map.mapper,
+      beatmapId: map.beatmapId,
+      slotKey: `${tournamentId}/${roundId}/${map.slot}`,
+    },
+    mapperCredits,
+  )
+  const mapperTitle = credit.mapper && map.creator && map.creator.toLowerCase() !== credit.mapper.toLowerCase()
+    ? t('roundDetail.mapperUploadedBy', { mapper: credit.mapper, creator: map.creator })
+    : undefined
   const pattern = (
-    <span
-      title={`${t('roundDetail.realType')}: ${realTypeNames.get(realType) ?? patternLabel}`}
-      className="mt-1 inline-block max-w-full rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300"
-    >
-      {patternLabel}
+    <span className="mt-1 inline-flex flex-wrap items-center gap-1.5">
+      <span
+        title={`${t('roundDetail.realType')}: ${realTypeNames.get(realType) ?? patternLabel}`}
+        className="inline-block max-w-full rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300"
+      >
+        {patternLabel}
+      </span>
+      {credit.mapper && (
+        <span
+          title={mapperTitle}
+          className="inline-block max-w-full truncate text-[11px] text-slate-500 dark:text-slate-400"
+        >
+          {t('search.byMapper', { mapper: credit.mapper })}
+        </span>
+      )}
     </span>
   )
   const hasBID = isUsableBeatmapId(map.beatmapId)

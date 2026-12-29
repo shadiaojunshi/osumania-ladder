@@ -13,13 +13,17 @@ import test from 'node:test'
 
 import {
   scopeToFilter,
+  matchesFilter,
   projectedDifficulties,
+  projectExMap,
+  computeExBoxAverage,
   resolveTitleAvg,
   isLnBased,
   getLnDiff,
   LN_REAL_TYPES,
   HB_REAL_TYPES,
 } from '../src/lib/ladderScope.ts'
+import { countableMaps } from '../src/lib/difficultyCount.ts'
 
 import { createLadderAxis } from '../src/lib/ladderAxis.ts'
 
@@ -154,4 +158,71 @@ test('标题高度：两个来源都没有时返回 null（调用方退到难度
   }
   assert.equal(resolveTitleAvg(empty, empty.maps, null, axis), null)
   assert.equal(resolveTitleAvg(empty, empty.maps, 'RC', axis), null)
+})
+
+test('勾选排除图的框高与文字位置分离：框体上下界不变，每轮文字位置排除 EX/AC', () => {
+  const baseMaps = [
+    { type: 'RC', realType: 'SS', difficulty: 10, slot: 'RC1' },
+    { type: 'RC', realType: 'JS', difficulty: 12, slot: 'RC2' },
+    { type: 'RC', realType: 'SS', difficulty: 8, slot: 'AC1' },
+    { type: 'RC', realType: 'JS', difficulty: 16, slot: 'EX1' },
+  ]
+  const flaggedMaps = [
+    { type: 'RC', realType: 'SS', difficulty: 10, slot: 'RC1' },
+    { type: 'RC', realType: 'JS', difficulty: 12, slot: 'RC2' },
+    { type: 'RC', realType: 'SS', difficulty: 8, slot: 'AC1', excludeFromDifficulty: true },
+    { type: 'RC', realType: 'JS', difficulty: 16, slot: 'EX1', excludeFromDifficulty: true },
+  ]
+
+  // 框体上下界传整轮 maps：勾选前后完全一致（[8, 16]）
+  const beforeBox = projectedDifficulties(baseMaps, null, axis)
+  const afterBox = projectedDifficulties(flaggedMaps, null, axis)
+  assert.deepEqual([Math.min(...afterBox), Math.max(...afterBox)], [Math.min(...beforeBox), Math.max(...beforeBox)])
+  assert.deepEqual([Math.min(...afterBox), Math.max(...afterBox)], [8, 16])
+
+  // 文字位置传 countableMaps：勾选后从 11.5 变为 11（无论 stored average 是否为 0）
+  const unstored = { difficulty: { min: 0, max: 0, average: 0 } }
+  assert.equal(resolveTitleAvg(unstored, baseMaps, null, axis), 11.5)
+  assert.equal(resolveTitleAvg(unstored, countableMaps(flaggedMaps), null, axis), 11)
+
+  const stored = { difficulty: { min: 10, max: 12, average: 11 } }
+  assert.equal(resolveTitleAvg(stored, countableMaps(flaggedMaps), null, axis), 11)
+})
+
+test('EX 独立框与 EX 筛选：每张 EX 按各自键型投影（RC→rf / LN→ln / HB→1:2偏ln）后取平均', () => {
+  const maps = [
+    { type: 'RC', realType: 'SS', difficulty: 10, slot: 'RC1' },
+    { type: 'RC', realType: 'JS', difficulty: 14, slot: 'EX1', excludeFromDifficulty: true },
+    { type: 'LN', realType: 'RE', difficulty: 15, slot: 'LNX', excludeFromDifficulty: true },
+    { type: 'HB', realType: 'HB1', difficulty: 12, difficultyLn: 15, slot: 'HB-EX', excludeFromDifficulty: true },
+    { type: 'RC', realType: 'SS', difficulty: 0, slot: 'EX2', excludeFromDifficulty: true },
+  ]
+
+  assert.equal(matchesFilter(maps[0], 'EX'), false)
+  assert.equal(matchesFilter(maps[1], 'EX'), true)
+  assert.equal(matchesFilter(maps[2], 'EX'), true)
+  assert.equal(matchesFilter(maps[3], 'EX'), true)
+
+  const exRc = 14
+  const exLn = axis.project(15, 'ln')
+  const exHb = 12 + (axis.project(15, 'ln') - 12) * (2 / 3)
+  assert.equal(projectExMap(maps[1], axis), exRc)
+  assert.equal(projectExMap(maps[2], axis), exLn)
+  assert.equal(projectExMap(maps[3], axis), exHb)
+  assert.equal(projectExMap(maps[4], axis), null)
+
+  const expectedAvg = (exRc + exLn + exHb) / 3
+  assert.equal(computeExBoxAverage(maps.slice(1), axis), expectedAvg)
+  assert.deepEqual(projectedDifficulties(maps, 'EX', axis), [exRc, exLn, exHb])
+
+  const exRound = {
+    difficulty: { min: 10, max: 10, average: 10 },
+    typeDifficulties: { RC: { rf: 10 } },
+  }
+  assert.equal(resolveTitleAvg(exRound, maps, 'EX', axis), expectedAvg)
+
+  // 无 EX 的轮次：scopeToFilter 退回整轮（保持 dimmed 列高度节奏）
+  const noEx = [maps[0]]
+  assert.equal(scopeToFilter(noEx, 'EX'), noEx)
+  assert.deepEqual(projectedDifficulties(noEx, 'EX', axis), [10])
 })

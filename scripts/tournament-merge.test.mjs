@@ -390,6 +390,10 @@ function sampleFor(key) {
     packAs: 'SS',
     beatmapId: 999999,
     beatmapsetId: 888888,
+    creator: 'ServerCreator',
+    mapper: 'ActualMapper',
+    artistUnicode: 'かめりあ',
+    titleUnicode: 'テスト曲',
     oszUrl: 'https://example.com/a.osz',
   }
   return samples[key]

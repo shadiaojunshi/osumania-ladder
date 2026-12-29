@@ -14,7 +14,17 @@ import {
 import { scopeToFilter, isLnBased, getLnDiff, LN_REAL_TYPES, HB_REAL_TYPES } from '../src/lib/ladderScope.ts'
 import { REAL_TYPES, PENDING_REAL_TYPE_BY_CATEGORY } from '../src/lib/realTypeCatalog.ts'
 import { createLadderAxis, DEFAULT_LADDER_TOP_DAN, LN_TOP_DAN, RF_TOP_DAN } from '../src/lib/ladderAxis.ts'
-import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '../src/lib/referencePointLayout.ts'
+import {
+  createReferencePreviewBounds,
+  layoutReferencePoints,
+  layoutReferencePreviewPoints,
+  measureReferenceLabel,
+  REFERENCE_LABEL_HEIGHT,
+  REFERENCE_PREVIEW_MAX_DAN,
+  REFERENCE_PREVIEW_MIN_DAN,
+  REFERENCE_WRAP_CHAR_LIMIT,
+  REFERENCE_WRAPPED_LINE_HEIGHT,
+} from '../src/lib/referencePointLayout.ts'
 
 // 与 src/lib/difficulty.ts 的 difficultyToY 相同的公式(该文件因 @data 别名无法在
 // node --test 下导入,这里锁定两处实现一致;改动 difficultyToY 必须同步)。
@@ -147,6 +157,67 @@ test('reference rows share RF/LN alignment, visual compression and visible bound
       assert.equal(rows[2].y, Math.min(bottomY, height - REFERENCE_LABEL_HEIGHT / 2))
     }
   }
+})
+
+test('reference labels > 20 chars wrap with multi-line collision spacing while <= 20 stay single line', () => {
+  assert.equal('about MWC GF+4 LN???'.length, REFERENCE_WRAP_CHAR_LIMIT)
+  assert.deepEqual(measureReferenceLabel('about MWC GF+4 LN???'), {
+    wrapped: false,
+    lines: 1,
+    height: REFERENCE_LABEL_HEIGHT,
+  })
+  assert.deepEqual(measureReferenceLabel('Someday, Beyond the Horizon'), {
+    wrapped: true,
+    lines: 2,
+    height: REFERENCE_WRAPPED_LINE_HEIGHT * 2,
+  })
+
+  const axis = createLadderAxis('rate', 10, 10, true)
+  const rows = layoutReferencePoints(
+    [
+      { label: 'Someday, Beyond the Horizon', difficulty: 16.5 },
+      { label: 'about MWC GF+4 RC???', difficulty: 16.5 },
+    ],
+    axis,
+    1200,
+  )
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0].wrapped, true)
+  assert.equal(rows[1].wrapped, false)
+  // 2 行 (28px) 与 1 行 (16px) 的中心间距至少为 (28 + 16) / 2 = 22px，绝不互相重叠
+  assert.ok(rows[1].y - rows[0].y >= (rows[0].height + rows[1].height) / 2 - 1e-9)
+})
+
+test('admin reference preview spans 1 to eta (17) and allows exact-Y overlap without pushing', () => {
+  const axis = createLadderAxis('rate', 10, 10, true)
+  const previewBounds = createReferencePreviewBounds(axis)
+  assert.equal(previewBounds.min, axis.project(REFERENCE_PREVIEW_MIN_DAN, 'rf'))
+  assert.equal(previewBounds.max, axis.project(REFERENCE_PREVIEW_MAX_DAN, 'rf'))
+
+  const preview = layoutReferencePreviewPoints(
+    [
+      { label: 'Below 1', difficulty: 0.8 },
+      { label: 'Exact A', difficulty: 10.2 },
+      { label: 'Exact B', difficulty: 10.2 },
+      { label: 'Someday, Beyond the Horizon', difficulty: 17 },
+      { label: 'Above eta', difficulty: 17.5 },
+    ],
+    axis,
+    640,
+  )
+  const byLabel = new Map(preview.map((row) => [row.point.label, row]))
+  // 两个同难度参考点保持完全相同的真实 Y，不被防重叠推开
+  assert.equal(byLabel.get('Exact A').y, byLabel.get('Exact B').y)
+  assert.equal(byLabel.get('Exact A').outOfRange, null)
+  // 17 (eta) 落在最顶部 y = 0，且长标题保留换行标记
+  assert.equal(byLabel.get('Someday, Beyond the Horizon').y, 0)
+  assert.equal(byLabel.get('Someday, Beyond the Horizon').wrapped, true)
+  assert.equal(byLabel.get('Someday, Beyond the Horizon').outOfRange, null)
+  // 低于 1 和高于 eta 贴边并标注 outOfRange
+  assert.equal(byLabel.get('Below 1').y, 640)
+  assert.equal(byLabel.get('Below 1').outOfRange, 'below')
+  assert.equal(byLabel.get('Above eta').y, 0)
+  assert.equal(byLabel.get('Above eta').outOfRange, 'above')
 })
 
 test('layout partitions: origin equals header 32px + overflow band 32px', () => {

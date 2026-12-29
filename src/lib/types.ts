@@ -13,6 +13,14 @@ export interface BeatmapMeta {
   packAs?: string
   beatmapId?: number
   beatmapsetId?: number
+  /** 谱面原始上传者（来自 .osu / osu! API 的 Creator 字段）。 */
+  creator?: string
+  /** 可选：显式指定的实际谱师覆盖（优先级高于难度名自动提取；用于官号重传、混淆难度名等）。 */
+  mapper?: string
+  /** 仅当与 ASCII 曲师不同时写入（如日/中文原名），供曲师搜索使用。 */
+  artistUnicode?: string
+  /** 仅当与 ASCII 曲名不同时写入，供歌名搜索使用。 */
+  titleUnicode?: string
   oszUrl?: string
 }
 

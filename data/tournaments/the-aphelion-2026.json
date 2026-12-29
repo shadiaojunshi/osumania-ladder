@@ -117,7 +117,8 @@
           "name": "Ikeda Ayako - Prism [The Lost Answer]",
           "difficulty": 3.75,
           "beatmapId": 5520764,
-          "beatmapsetId": 2506904
+          "beatmapsetId": 2506904,
+          "creator": "0DZ0"
         },
         {
           "slot": "RC2",
@@ -153,7 +154,10 @@
           "name": "Sasuke Haraguchi feat. Kasane Teto - Igaku [Saemitsu's Insane]",
           "difficulty": 3.85,
           "beatmapId": 4756701,
-          "beatmapsetId": 2178391
+          "beatmapsetId": 2178391,
+          "creator": "[GB]SuddenDeath",
+          "artistUnicode": "原口沙輔 feat. 重音テト",
+          "titleUnicode": "イガク"
         },
         {
           "slot": "HB1",
@@ -163,7 +167,8 @@
           "difficulty": 2.27,
           "beatmapId": 5428438,
           "beatmapsetId": 2474422,
-          "difficultyLn": 4
+          "difficultyLn": 4,
+          "creator": "AelSan"
         },
         {
           "slot": "HB2",
@@ -294,7 +299,8 @@
           "name": "Terminal 11 - Bullets Over Brainwaves (Cut Ver.) [Subconscious Shuffle]",
           "difficulty": 4.91,
           "beatmapId": 5730199,
-          "beatmapsetId": 2573661
+          "beatmapsetId": 2573661,
+          "creator": "Davix150"
         },
         {
           "slot": "RC6",
@@ -463,7 +469,10 @@
           "name": "bk feat. Kasane Teto - Aku Shumi [Bad Taste]",
           "difficulty": 0,
           "beatmapId": 5187697,
-          "beatmapsetId": 2395156
+          "beatmapsetId": 2395156,
+          "creator": "Doshowz",
+          "artistUnicode": "bk feat. 重音テト",
+          "titleUnicode": "悪趣味"
         },
         {
           "slot": "HB1",
@@ -473,7 +482,9 @@
           "difficulty": 6,
           "beatmapId": 5368995,
           "beatmapsetId": 2456331,
-          "difficultyLn": 6.6
+          "difficultyLn": 6.6,
+          "creator": "OxalicAcid",
+          "artistUnicode": "とろまる"
         },
         {
           "slot": "HB2",
@@ -585,7 +596,8 @@
           "name": "Lime - Chronomia [Catharsis]",
           "difficulty": 8.94,
           "beatmapId": 3589152,
-          "beatmapsetId": 1753753
+          "beatmapsetId": 1753753,
+          "creator": "Mipha-"
         },
         {
           "slot": "RC3",
@@ -781,7 +793,8 @@
           "name": "Falcom Sound Team jdk - Lift-off! [Valimar x1.05]",
           "difficulty": 9.13,
           "beatmapId": 4242761,
-          "beatmapsetId": 2034984
+          "beatmapsetId": 2034984,
+          "creator": "lemonguy"
         },
         {
           "slot": "RC5",
@@ -865,7 +878,8 @@
           "name": "Supa7onyz - dntnk.jfl [smpl.cmplxty]",
           "difficulty": 8.2,
           "beatmapId": 5318746,
-          "beatmapsetId": 2438674
+          "beatmapsetId": 2438674,
+          "creator": "Saemitsu"
         },
         {
           "slot": "LN4",
@@ -968,7 +982,8 @@
           "name": "Frums - NEERWUISSALEARNTD [HNIA1M9NHRIO1C9]",
           "difficulty": 10.04,
           "beatmapId": 5298316,
-          "beatmapsetId": 2431980
+          "beatmapsetId": 2431980,
+          "creator": "hi19hi19"
         },
         {
           "slot": "RC6",
@@ -1005,7 +1020,9 @@
           "difficulty": 11.33,
           "beatmapId": 5775983,
           "beatmapsetId": 2588988,
-          "difficultyLn": 10.4
+          "difficultyLn": 10.4,
+          "creator": "[Crz]Nurture",
+          "titleUnicode": "WLD U HOLD IT AGAINST ME? ♫ TURN.UP.THE.BASS- Part_117 (Cut Ver.)"
         },
         {
           "slot": "HB2",
@@ -1053,7 +1070,8 @@
           "name": "Hayakore Tatsumi - Drawing for your Eyes (Cut Ver.) [Stage 5: Broken Wing]",
           "difficulty": 10.4,
           "beatmapId": 5649405,
-          "beatmapsetId": 2548404
+          "beatmapsetId": 2548404,
+          "creator": "Hylotl"
         },
         {
           "slot": "LN3",
@@ -1062,7 +1080,8 @@
           "name": "myslash - Vector [Distance metric]",
           "difficulty": 9.4,
           "beatmapId": 5505313,
-          "beatmapsetId": 2502074
+          "beatmapsetId": 2502074,
+          "creator": "zidae"
         },
         {
           "slot": "LN4",
@@ -1156,7 +1175,8 @@
           "name": "SEGA SOUND TEAM & Tomoya Ohtani - Find Your Flame (feat. Kellin Quinn & Tyler Smyth) [Perfect Chaos]",
           "difficulty": 11.45,
           "beatmapId": 5800070,
-          "beatmapsetId": 2596182
+          "beatmapsetId": 2596182,
+          "creator": "Valedict"
         },
         {
           "slot": "RC4",
@@ -1211,7 +1231,9 @@
           "difficulty": 9.8,
           "beatmapId": 5485135,
           "beatmapsetId": 2495466,
-          "difficultyLn": 10.6
+          "difficultyLn": 10.6,
+          "creator": "Lowla",
+          "artistUnicode": "かめりあ"
         },
         {
           "slot": "HB2",
@@ -1250,7 +1272,10 @@
           "name": "Ito Kashitaro - Shura Nikki [Creation(Nerfed)]",
           "difficulty": 10.5,
           "beatmapId": 4906761,
-          "beatmapsetId": 2282152
+          "beatmapsetId": 2282152,
+          "creator": "[GB]mmttyy233",
+          "artistUnicode": "伊東歌詞太郎",
+          "titleUnicode": "修羅日記"
         },
         {
           "slot": "LN2",

@@ -1,4 +1,4 @@
-export type PatternFamilyKey = 'RC' | 'HB' | 'LN' | 'SV' | 'TB' | 'OTHER'
+export type PatternFamilyKey = 'RC' | 'HB' | 'LN' | 'SV' | 'TB' | 'EX' | 'OTHER'
 
 export interface PatternFamilyTheme {
   key: PatternFamilyKey
@@ -15,6 +15,7 @@ export interface PatternFamilyTheme {
  * - LN：红色
  * - SV：紫色
  * - TB：淡绿色
+ * - EX：洋红色（独立 EX 框与筛选）
  * - 其他 / 自定义键型：绿色
  */
 export const PATTERN_FAMILY_THEMES: Record<PatternFamilyKey, PatternFamilyTheme> = {
@@ -58,6 +59,14 @@ export const PATTERN_FAMILY_THEMES: Record<PatternFamilyKey, PatternFamilyTheme>
       'bg-emerald-50/90 text-emerald-600 border-emerald-200/80 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-300/25',
     borderLeftClass: 'border-l-emerald-400',
   },
+  EX: {
+    key: 'EX',
+    hex: '#ec4899',
+    dotClass: 'bg-pink-500',
+    badgeClass:
+      'bg-pink-50 text-pink-700 border-pink-200/80 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-400/25',
+    borderLeftClass: 'border-l-pink-500',
+  },
   OTHER: {
     key: 'OTHER',
     hex: '#16a34a',
@@ -80,6 +89,8 @@ export function getPatternFamilyTheme(type: string | null | undefined): PatternF
       return PATTERN_FAMILY_THEMES.SV
     case 'TB':
       return PATTERN_FAMILY_THEMES.TB
+    case 'EX':
+      return PATTERN_FAMILY_THEMES.EX
     default:
       return PATTERN_FAMILY_THEMES.OTHER
   }

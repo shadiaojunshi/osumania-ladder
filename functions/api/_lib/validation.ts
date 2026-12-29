@@ -371,6 +371,10 @@ function validateMaps(ctx: Ctx, maps: unknown[], roundPath: string): void {
     checkNumber(ctx, raw.difficulty, `${path}.difficulty`, { required: true, min: 0, max: LIMITS.maxDifficulty })
     checkNumber(ctx, raw.difficultyLn, `${path}.difficultyLn`, { min: 0, max: LIMITS.maxDifficulty })
     checkString(ctx, raw.name, `${path}.name`, { maxLength: LIMITS.maxNameLength })
+    checkString(ctx, raw.creator, `${path}.creator`, { maxLength: LIMITS.maxNameLength, noControlChar: true })
+    checkString(ctx, raw.mapper, `${path}.mapper`, { maxLength: LIMITS.maxNameLength, noControlChar: true })
+    checkString(ctx, raw.artistUnicode, `${path}.artistUnicode`, { maxLength: LIMITS.maxNameLength, noControlChar: true })
+    checkString(ctx, raw.titleUnicode, `${path}.titleUnicode`, { maxLength: LIMITS.maxNameLength, noControlChar: true })
     checkSafeUrlString(ctx, raw.oszUrl, `${path}.oszUrl`)
 
     for (const key of ['beatmapId', 'beatmapsetId'] as const) {

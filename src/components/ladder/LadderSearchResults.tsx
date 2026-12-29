@@ -8,7 +8,7 @@ import type { TournamentSearchResult } from '@/lib/tournamentSearch'
 type SearchRow =
   | { kind: 'tournament'; tournament: Tournament }
   | { kind: 'round'; tournament: Tournament; round: Round }
-  | { kind: 'map'; tournament: Tournament; round: Round; map: BeatmapMeta }
+  | { kind: 'map'; tournament: Tournament; round: Round; map: BeatmapMeta; mapper?: string }
 
 function filterVisibleRounds(rounds: readonly Round[], hideQualifiers?: boolean, roundFilter?: string | null): Round[] {
   let rs = hideQualifiers ? rounds.filter((r) => !r.isQualifier) : [...rounds]
@@ -37,7 +37,7 @@ export function LadderSearchResults({ results, hideQualifiers, roundFilter, onSe
   const mapRows: SearchRow[] = results.flatMap(({ tournament, maps }) =>
     maps
       .filter(({ round }) => (!hideQualifiers || !round.isQualifier) && (!roundFilter || round.abbreviation === roundFilter))
-      .map(({ round, map }) => ({ kind: 'map' as const, tournament, round, map })))
+      .map(({ round, map, mapper }) => ({ kind: 'map' as const, tournament, round, map, mapper })))
   const rows = [...tournamentRows, ...roundRows, ...mapRows]
 
   return (
@@ -105,6 +105,11 @@ export function LadderSearchResults({ results, hideQualifiers, roundFilter, onSe
                           ? t('search.roundPool', { n: row.round.maps.length })
                           : (row.map.name || t('search.unnamed'))}
                       </span>
+                      {row.kind === 'map' && row.mapper && (
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
+                          {t('search.byMapper', { mapper: row.mapper })}
+                        </span>
+                      )}
                       {row.kind === 'map' && row.map.beatmapId && (
                         <span className="font-mono text-xs text-slate-400 dark:text-slate-500">BID {row.map.beatmapId}</span>
                       )}

@@ -107,7 +107,8 @@
           "name": "HappyHappyTwin - ankira!?kyousoukyoku [Happy Stream]",
           "difficulty": 0,
           "beatmapId": 3252949,
-          "beatmapsetId": 1592753
+          "beatmapsetId": 1592753,
+          "creator": "SaltedFISSH"
         },
         {
           "slot": "RC2",
@@ -116,7 +117,8 @@
           "name": "Ayaka Saotome (CV: Yui Nakajima) - What color... [Jumpstream Rave! 1.1x]",
           "difficulty": 0,
           "beatmapId": 3341615,
-          "beatmapsetId": 1637394
+          "beatmapsetId": 1637394,
+          "creator": "Crisper"
         },
         {
           "slot": "RC3",
@@ -125,7 +127,8 @@
           "name": "Suou Patra - I am Number 1 Patra-chan-sama [Hard]",
           "difficulty": 0,
           "beatmapId": 4402173,
-          "beatmapsetId": 2098657
+          "beatmapsetId": 2098657,
+          "creator": "ExNeko"
         },
         {
           "slot": "RC4",
@@ -134,7 +137,8 @@
           "name": "Watashi (CV: Yuuki Aoi) - Ganbare! Kumoko-san no Thema (TV Size) [11Bit's Hard]",
           "difficulty": 0,
           "beatmapId": 2884973,
-          "beatmapsetId": 1398110
+          "beatmapsetId": 1398110,
+          "creator": "Shirou"
         },
         {
           "slot": "HB1",
@@ -143,7 +147,8 @@
           "name": "NayutalieN - Dance Robot Dance (feat. Emu Otori & Kusanagi Nene & Hatsune Miku) [L(OwO)7]",
           "difficulty": 0,
           "beatmapId": 2831933,
-          "beatmapsetId": 1369553
+          "beatmapsetId": 1369553,
+          "creator": "ATing"
         },
         {
           "slot": "HB2",
@@ -152,7 +157,8 @@
           "name": "himmel feat. YooSanHyakurei - Maple Wind [Autumn]",
           "difficulty": 0,
           "beatmapId": 2806478,
-          "beatmapsetId": 1356026
+          "beatmapsetId": 1356026,
+          "creator": "Muse Dash"
         },
         {
           "slot": "LN1",
@@ -161,7 +167,10 @@
           "name": "Prim - Haochi~ kung-fu musume no tekken full course!! [Yummy / 1.05]",
           "difficulty": 0,
           "beatmapId": 4368038,
-          "beatmapsetId": 2085119
+          "beatmapsetId": 2085119,
+          "creator": "Yuiesta",
+          "artistUnicode": "もえよ!攻夫娘々☆Prim",
+          "titleUnicode": "はおち～♡カンフー娘の鉄拳フルコース!!"
         },
         {
           "slot": "LN2",
@@ -170,7 +179,8 @@
           "name": "Mayu Sakuma (CV:Yui Makino), Sae Kobayakawa (CV:Ricca Tachibana) - Aikurushii [nerf (cut)]",
           "difficulty": 0,
           "beatmapId": 4350920,
-          "beatmapsetId": 2077886
+          "beatmapsetId": 2077886,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "SV",
@@ -188,7 +198,8 @@
           "name": "sana - Sunset March [Sunset Sky]",
           "difficulty": 0,
           "beatmapId": 3678175,
-          "beatmapsetId": 1794544
+          "beatmapsetId": 1794544,
+          "creator": "DenYi"
         }
       ],
       "typeDifficulties": {
@@ -217,7 +228,10 @@
           "name": "Dempagumi.inc - Back! to the Future (Cut Ver.) [Back! to the YuDong]",
           "difficulty": 0,
           "beatmapId": 4368305,
-          "beatmapsetId": 2085221
+          "beatmapsetId": 2085221,
+          "creator": "YuEast 2018",
+          "artistUnicode": "でんぱ組.inc",
+          "titleUnicode": "破! to the Future (Cut Ver.)"
         },
         {
           "slot": "RC2",
@@ -226,7 +240,8 @@
           "name": "Murasaki Shion - Mage of Violet [Magic Stream]",
           "difficulty": 0,
           "beatmapId": 4307312,
-          "beatmapsetId": 2060556
+          "beatmapsetId": 2060556,
+          "creator": "Koyori Chan"
         },
         {
           "slot": "RC3",
@@ -235,7 +250,8 @@
           "name": "Hiina - Aishite [I Love You (edit) (115bpm)]",
           "difficulty": 0,
           "beatmapId": 4387561,
-          "beatmapsetId": 2092845
+          "beatmapsetId": 2092845,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "RC4",
@@ -244,7 +260,8 @@
           "name": "Mili - Paper Bouquet (TV Size) [Insane]",
           "difficulty": 0,
           "beatmapId": 3794138,
-          "beatmapsetId": 1841442
+          "beatmapsetId": 1841442,
+          "creator": "Polarin"
         },
         {
           "slot": "RC5",
@@ -253,7 +270,8 @@
           "name": "Gawr Gura - REFLECT (Assertive Hardcore Bootleg) [4K Minnow]",
           "difficulty": 0,
           "beatmapId": 3083188,
-          "beatmapsetId": 1505157
+          "beatmapsetId": 1505157,
+          "creator": "Fullest"
         },
         {
           "slot": "HB1",
@@ -262,7 +280,8 @@
           "name": "Nanahira - Monosugoi Ikioi de Keine ga Monosugoi Uta [Rhezie's Lunatic]",
           "difficulty": 0,
           "beatmapId": 3384433,
-          "beatmapsetId": 1656541
+          "beatmapsetId": 1656541,
+          "creator": "keksikosu"
         },
         {
           "slot": "HB2",
@@ -271,7 +290,8 @@
           "name": "Nachoneko - Cat Loving [Love me]",
           "difficulty": 0,
           "beatmapId": 4322636,
-          "beatmapsetId": 2066219
+          "beatmapsetId": 2066219,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "LN1",
@@ -280,7 +300,8 @@
           "name": "tezuka feat. Onishi Amimi - Bokura no Jikan [ln]",
           "difficulty": 0,
           "beatmapId": 4317433,
-          "beatmapsetId": 2064200
+          "beatmapsetId": 2064200,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "LN2",
@@ -289,7 +310,8 @@
           "name": "TUYU - Itsuka Otona ni Nareru to Ii ne. [Sparsity]",
           "difficulty": 0,
           "beatmapId": 4409732,
-          "beatmapsetId": 2102028
+          "beatmapsetId": 2102028,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "LN3",
@@ -298,7 +320,8 @@
           "name": "Tezuka feat. Amimi Oonishi - Suisou no kujira [LN]",
           "difficulty": 0,
           "beatmapId": 2434585,
-          "beatmapsetId": 1167144
+          "beatmapsetId": 1167144,
+          "creator": "ATing"
         },
         {
           "slot": "SV",
@@ -316,7 +339,8 @@
           "name": "Amamiya Kokoro, Eli Conifer, Ratna Petit - Hitorigoto [Soliloquium]",
           "difficulty": 0,
           "beatmapId": 4409733,
-          "beatmapsetId": 2102029
+          "beatmapsetId": 2102029,
+          "creator": "Hidden is fun"
         }
       ],
       "typeDifficulties": {
@@ -345,7 +369,8 @@
           "name": "Yunomi - Akenai yoru, samenai yume (feat. nicamoq) (Cut Ver.) [....Dream.]",
           "difficulty": 0,
           "beatmapId": 4417767,
-          "beatmapsetId": 2105457
+          "beatmapsetId": 2105457,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "RC2",
@@ -354,7 +379,8 @@
           "name": "yuikonnu & ayaponzu* - Super Nuko World [Nyao Nyao Nyao o~o]",
           "difficulty": 0,
           "beatmapId": 4417819,
-          "beatmapsetId": 2105480
+          "beatmapsetId": 2105480,
+          "creator": "Critical_Star"
         },
         {
           "slot": "RC3",
@@ -363,7 +389,8 @@
           "name": "Xomu, Hyurin & Mitsune - Gloxinia (Kumi-P Remix) [Move along with leaves [1.05x Rate]]",
           "difficulty": 0,
           "beatmapId": 4417780,
-          "beatmapsetId": 2105461
+          "beatmapsetId": 2105461,
+          "creator": "[GB]Mafufu"
         },
         {
           "slot": "RC4",
@@ -372,7 +399,8 @@
           "name": "Freezer feat. Kiichigo - Berry Go!! [Ichigo! Go!! Go!!!]",
           "difficulty": 0,
           "beatmapId": 3217683,
-          "beatmapsetId": 1576006
+          "beatmapsetId": 1576006,
+          "creator": "AutotelicBrown"
         },
         {
           "slot": "RC5",
@@ -381,7 +409,9 @@
           "name": "Rika Komatsu - My Sweet Heart [<3 -cut-]",
           "difficulty": 0,
           "beatmapId": 3923485,
-          "beatmapsetId": 1902980
+          "beatmapsetId": 1902980,
+          "creator": "Ska",
+          "artistUnicode": "小松里賀"
         },
         {
           "slot": "HB1",
@@ -390,7 +420,8 @@
           "name": "Ponchi feat. Haxchi - Love Chance!! [CUPID]",
           "difficulty": 0,
           "beatmapId": 3157012,
-          "beatmapsetId": 1544508
+          "beatmapsetId": 1544508,
+          "creator": "[Seo-a]"
         },
         {
           "slot": "HB2",
@@ -399,7 +430,8 @@
           "name": "Coconatsu - Himitsu Dial [Secret (x1.05)]",
           "difficulty": 0,
           "beatmapId": 4417788,
-          "beatmapsetId": 2057698
+          "beatmapsetId": 2057698,
+          "creator": "Hidden is fun"
         },
         {
           "slot": "LN1",
@@ -408,7 +440,10 @@
           "name": "Sayuri - Hana no Tou [edit]",
           "difficulty": 0,
           "beatmapId": 4417768,
-          "beatmapsetId": 2064201
+          "beatmapsetId": 2064201,
+          "creator": "YuEast 2018",
+          "artistUnicode": "さユり",
+          "titleUnicode": "花の塔"
         },
         {
           "slot": "LN2",
@@ -417,7 +452,10 @@
           "name": "Naomi Oozora, Nozomi Yamamoto, Ruriko Aoki - Angel Dream [Heaven ~ Cute Vocal '23 edit]",
           "difficulty": 0,
           "beatmapId": 4417766,
-          "beatmapsetId": 2105456
+          "beatmapsetId": 2105456,
+          "creator": "YuEast 2018",
+          "artistUnicode": "大空直美, 山本希望, 青木瑠璃子",
+          "titleUnicode": "エンジェル ドリーム"
         },
         {
           "slot": "LN3",
@@ -426,7 +464,8 @@
           "name": "Pastel*Palettes - Zettai Sengen ~Recital~ [LN or Escape!]",
           "difficulty": 0,
           "beatmapId": 2295130,
-          "beatmapsetId": 1098509
+          "beatmapsetId": 1098509,
+          "creator": "Raveille"
         },
         {
           "slot": "SV",
@@ -444,7 +483,8 @@
           "name": "you feat. nayuta - Diamond Smile [Shiny Smile!]",
           "difficulty": 0,
           "beatmapId": 4417746,
-          "beatmapsetId": 2105444
+          "beatmapsetId": 2105444,
+          "creator": "Blue_Potion"
         }
       ],
       "typeDifficulties": {
@@ -473,7 +513,8 @@
           "name": "MOMOIRO CLOVER Z - SANTA SAN (Cut Ver.) [KOKOKO]",
           "difficulty": 0,
           "beatmapId": 4426824,
-          "beatmapsetId": 2085220
+          "beatmapsetId": 2085220,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "RC2",
@@ -482,7 +523,8 @@
           "name": "Neko Hacker - People People feat. Nanahira [Pipo Pipo Popipo]",
           "difficulty": 0,
           "beatmapId": 4426828,
-          "beatmapsetId": 2109072
+          "beatmapsetId": 2109072,
+          "creator": "Blue_Potion"
         },
         {
           "slot": "RC3",
@@ -491,7 +533,8 @@
           "name": "Camellia feat. Nanahira - Bikkurisasetara Okoru yo! [Jumpstream not scaring]",
           "difficulty": 0,
           "beatmapId": 4426761,
-          "beatmapsetId": 2109050
+          "beatmapsetId": 2109050,
+          "creator": "Alptraum"
         },
         {
           "slot": "RC4",
@@ -500,7 +543,8 @@
           "name": "Momone Chinoi - Okusuri Nonde Neyou [laziness / 1.05x]",
           "difficulty": 0,
           "beatmapId": 4426817,
-          "beatmapsetId": 2109067
+          "beatmapsetId": 2109067,
+          "creator": "ExNeko"
         },
         {
           "slot": "RC5",
@@ -509,7 +553,8 @@
           "name": "MikitoP feat.Matsushita - Kunoichi demo Koi ga Shitai [x1.00]",
           "difficulty": 0,
           "beatmapId": 4426831,
-          "beatmapsetId": 2109074
+          "beatmapsetId": 2109074,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "RC6",
@@ -518,7 +563,8 @@
           "name": "Kyary Pamyu Pamyu - Ninja Re Bang Bang [Dump Fashion 1.05x (136bpm) OD8]",
           "difficulty": 0,
           "beatmapId": 4127010,
-          "beatmapsetId": 1986775
+          "beatmapsetId": 1986775,
+          "creator": "[GB]V1do"
         },
         {
           "slot": "HB1",
@@ -527,7 +573,8 @@
           "name": "Camellia feat. Nanahira - POLKAMANIA [Sya's BLACK ANOTHER]",
           "difficulty": 0,
           "beatmapId": 3234094,
-          "beatmapsetId": 1580868
+          "beatmapsetId": 1580868,
+          "creator": "Rhezie"
         },
         {
           "slot": "HB2",
@@ -536,7 +583,8 @@
           "name": "Rish feat. Choko - Waaa [x1.05]",
           "difficulty": 0,
           "beatmapId": 4426833,
-          "beatmapsetId": 2109075
+          "beatmapsetId": 2109075,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "HB3",
@@ -545,7 +593,8 @@
           "name": "Camellia feat. Nanahira - Valanga!!!! [MAXIMUM!!!!]",
           "difficulty": 0,
           "beatmapId": 3048852,
-          "beatmapsetId": 1487045
+          "beatmapsetId": 1487045,
+          "creator": "Murumoo"
         },
         {
           "slot": "LN1",
@@ -554,7 +603,8 @@
           "name": "Ju Mao Shao Diao Yu[Nightcore] - Shan Cha Hua Du Bu Dong Bai Mei Gui [4k Release]",
           "difficulty": 0,
           "beatmapId": 4117774,
-          "beatmapsetId": 1982803
+          "beatmapsetId": 1982803,
+          "creator": "Milk bear"
         },
         {
           "slot": "LN2",
@@ -563,7 +613,8 @@
           "name": "t+pazolite&Nanahira - Party in the HOLLOWood [Happy!]",
           "difficulty": 0,
           "beatmapId": 4421051,
-          "beatmapsetId": 1774706
+          "beatmapsetId": 1774706,
+          "creator": "-[Ulazis]-"
         },
         {
           "slot": "LN3",
@@ -572,7 +623,8 @@
           "name": "AI Glodenglow - Shukufuku [CFV4K Edit]",
           "difficulty": 0,
           "beatmapId": 4426810,
-          "beatmapsetId": 2109063
+          "beatmapsetId": 2109063,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "SV",
@@ -590,7 +642,8 @@
           "name": "Massive New Krew & RoughSketch - Extreme Ongaku School feat. Nanahira [HARD STYLE PUNCH!!]",
           "difficulty": 0,
           "beatmapId": 4424787,
-          "beatmapsetId": 2108331
+          "beatmapsetId": 2108331,
+          "creator": "[GB]V1do"
         }
       ],
       "typeDifficulties": {
@@ -619,7 +672,10 @@
           "name": "Momobako & Aihara Kaori - Senbonzakura [(edit)]",
           "difficulty": 0,
           "beatmapId": 4437108,
-          "beatmapsetId": 2113303
+          "beatmapsetId": 2113303,
+          "creator": "YuEast 2018",
+          "artistUnicode": "桃箱 & 愛原圭織",
+          "titleUnicode": "千本桜"
         },
         {
           "slot": "RC2",
@@ -628,7 +684,8 @@
           "name": "Camellia feat. Nanahira - Ningen vs Kyuunage Robot Tama-chan no Catch Ball Taiketsu [Cut Duel 1.05x (247bpm) OD8]",
           "difficulty": 0,
           "beatmapId": 4433058,
-          "beatmapsetId": 2111707
+          "beatmapsetId": 2111707,
+          "creator": "[GB]V1do"
         },
         {
           "slot": "RC3",
@@ -637,7 +694,8 @@
           "name": "Nanamori-chu * Goraku-bu - Happy Time wa Owaranai (Cut Ver.) [happy x1.2]",
           "difficulty": 0,
           "beatmapId": 3222491,
-          "beatmapsetId": 1578142
+          "beatmapsetId": 1578142,
+          "creator": "11Bit"
         },
         {
           "slot": "RC4",
@@ -646,7 +704,10 @@
           "name": "Shan Bao - Ji Ming Yue [Extra]",
           "difficulty": 0,
           "beatmapId": 4436121,
-          "beatmapsetId": 2112871
+          "beatmapsetId": 2112871,
+          "creator": "[GB]Sanae",
+          "artistUnicode": "扇宝",
+          "titleUnicode": "寄明月"
         },
         {
           "slot": "RC5",
@@ -655,7 +716,8 @@
           "name": "Watahana Ame - Yurushite Nyan!! [Kawaii DIVE!!]",
           "difficulty": 0,
           "beatmapId": 4436204,
-          "beatmapsetId": 2112888
+          "beatmapsetId": 2112888,
+          "creator": "ExNeko"
         },
         {
           "slot": "RC6",
@@ -664,7 +726,8 @@
           "name": "Camellia feat. Nanahira - Amor De Vero [Summer Love]",
           "difficulty": 0,
           "beatmapId": 4373668,
-          "beatmapsetId": 2087224
+          "beatmapsetId": 2087224,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "HB1",
@@ -673,7 +736,8 @@
           "name": "HHHxMMxST - Follow Tomorrow (STARLiGHT Mix) [Eternity 1.05x (147bpm) OD7.5]",
           "difficulty": 0,
           "beatmapId": 4432969,
-          "beatmapsetId": 2111675
+          "beatmapsetId": 2111675,
+          "creator": "[GB]V1do"
         },
         {
           "slot": "HB2",
@@ -682,7 +746,8 @@
           "name": "Shigure Ui (9-sai) - Shukusei!! Loli-kami Requiem* [cut]",
           "difficulty": 0,
           "beatmapId": 4437109,
-          "beatmapsetId": 2113304
+          "beatmapsetId": 2113304,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "HB3",
@@ -699,7 +764,8 @@
           "name": "Nanawo Akari - One Room Sugar Life [Sweet Dream]",
           "difficulty": 0,
           "beatmapId": 4301636,
-          "beatmapsetId": 2058193
+          "beatmapsetId": 2058193,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "LN2",
@@ -708,7 +774,8 @@
           "name": "rejection - Signal (feat. Such) (Mameyudoufu Remix) [Interference [1.1x Rate]]",
           "difficulty": 0,
           "beatmapId": 4436155,
-          "beatmapsetId": 2112875
+          "beatmapsetId": 2112875,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "LN3",
@@ -717,7 +784,8 @@
           "name": "Momone Chinoi - Kissin' nenryo de chiyu shitai [Chiyu 2 U!!!]",
           "difficulty": 0,
           "beatmapId": 4435941,
-          "beatmapsetId": 2112830
+          "beatmapsetId": 2112830,
+          "creator": "Xinhong1003"
         },
         {
           "slot": "SV",
@@ -735,7 +803,8 @@
           "name": "Camellia feat. Nanahira - Bassdrop Freaks (2018 \"Redrop\" ver.) [2023 \"ReEast\" ver.]",
           "difficulty": 0,
           "beatmapId": 4437106,
-          "beatmapsetId": 1235659
+          "beatmapsetId": 1235659,
+          "creator": "YuEast 2018"
         }
       ],
       "typeDifficulties": {
@@ -764,7 +833,8 @@
           "name": "Petit Rabbit's - Hitosaji no Ohimesama Monogatari (Cut Ver.) [Cappuccino (151bpm)]",
           "difficulty": 0,
           "beatmapId": 4444509,
-          "beatmapsetId": 2116397
+          "beatmapsetId": 2116397,
+          "creator": "[GB]Sanae"
         },
         {
           "slot": "RC2",
@@ -773,7 +843,8 @@
           "name": "sasakure.UK feat. Shirakami Fubuki - KINGWORLD [x1.00]",
           "difficulty": 0,
           "beatmapId": 4444549,
-          "beatmapsetId": 2116417
+          "beatmapsetId": 2116417,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "RC3",
@@ -782,7 +853,8 @@
           "name": "DJ Sharpnel - URAPARA CORE [Jumpstreams save the world! 1.1x (220bpm)]",
           "difficulty": 0,
           "beatmapId": 4444606,
-          "beatmapsetId": 2116442
+          "beatmapsetId": 2116442,
+          "creator": "Alptraum"
         },
         {
           "slot": "RC4",
@@ -791,7 +863,8 @@
           "name": "fhana - Hello!My World!! [Hello World]",
           "difficulty": 0,
           "beatmapId": 4444516,
-          "beatmapsetId": 2116400
+          "beatmapsetId": 2116400,
+          "creator": "MidRed"
         },
         {
           "slot": "RC5",
@@ -800,7 +873,8 @@
           "name": "YUC'e - intro-duck-tion!! [Quack!!]",
           "difficulty": 0,
           "beatmapId": 4125646,
-          "beatmapsetId": 1945583
+          "beatmapsetId": 1945583,
+          "creator": "-Deepdive-"
         },
         {
           "slot": "RC6",
@@ -809,7 +883,8 @@
           "name": "Aiobahn feat. KOTOKO - INTERNET OVERDOSE (short ver.) [Expert]",
           "difficulty": 0,
           "beatmapId": 4444512,
-          "beatmapsetId": 2050122
+          "beatmapsetId": 2050122,
+          "creator": "Blue_Potion"
         },
         {
           "slot": "HB1",
@@ -818,7 +893,8 @@
           "name": "ARM x Komso feat. Nanahira - Onegai! Kon Kon Oinarisama [Matsuri of Furfill (short) [1.05x Rate]]",
           "difficulty": 0,
           "beatmapId": 3874146,
-          "beatmapsetId": 1546157
+          "beatmapsetId": 1546157,
+          "creator": "YuEast 2018"
         },
         {
           "slot": "HB2",
@@ -827,7 +903,8 @@
           "name": "rejection - Aimai Attitude (feat. Nakamura Sanso) (Cut Ver.) [AlleySan's Attitude]",
           "difficulty": 0,
           "beatmapId": 4444539,
-          "beatmapsetId": 2116410
+          "beatmapsetId": 2116410,
+          "creator": "[Crz]Alleyne"
         },
         {
           "slot": "HB3",
@@ -836,7 +913,8 @@
           "name": "Aiobahn feat. KOTOKO - INTERNET YAMERO [hyahya's Extra]",
           "difficulty": 0,
           "beatmapId": 4135596,
-          "beatmapsetId": 1962727
+          "beatmapsetId": 1962727,
+          "creator": "FLeVI"
         },
         {
           "slot": "LN1",
@@ -845,7 +923,9 @@
           "name": "Aiobahn - Towa no Utage (w/ YUC'e) [Timing Feast]",
           "difficulty": 0,
           "beatmapId": 3976497,
-          "beatmapsetId": 1925805
+          "beatmapsetId": 1925805,
+          "creator": "YuEast 2018",
+          "titleUnicode": "永久の宴 (w/ YUC'e)"
         },
         {
           "slot": "LN2",
@@ -854,7 +934,8 @@
           "name": "t+pazolite feat. Shama (CV: Tanezaki Atsumi) & Milk (CV: Ito Asuka) - TOBIDASE! TO THE COSMIC!! [TO THE NOODLES!! 1.05x (194bpm) OD7]",
           "difficulty": 0,
           "beatmapId": 4440566,
-          "beatmapsetId": 2114701
+          "beatmapsetId": 2114701,
+          "creator": "[GB]V1do"
         },
         {
           "slot": "LN3",
@@ -863,7 +944,8 @@
           "name": "Ayase - Last Resort [My Utopia]",
           "difficulty": 0,
           "beatmapId": 4133288,
-          "beatmapsetId": 1102316
+          "beatmapsetId": 1102316,
+          "creator": "MyZterioN-"
         },
         {
           "slot": "SV",
@@ -881,7 +963,8 @@
           "name": "Camellia feat. Nanahira - FULLFLAVOR ONDO [Matsuri]",
           "difficulty": 0,
           "beatmapId": 4444553,
-          "beatmapsetId": 2116420
+          "beatmapsetId": 2116420,
+          "creator": "YuEast 2018"
         }
       ],
       "typeDifficulties": {

@@ -1,8 +1,16 @@
 import type { BeatmapMeta, Round, Tournament } from './types.ts'
+import {
+  EMPTY_MAPPER_CREDITS,
+  parseMapNameParts,
+  resolveMapperCredit,
+  type MapperCreditsConfig,
+} from './mapperCredits.ts'
 
 export interface MapSearchMatch {
   round: Round
   map: BeatmapMeta
+  /** 经过实际谱师提取与改名表归一化后的展示署名（为空表示尚无谱师元数据）。 */
+  mapper?: string
 }
 
 /**
@@ -50,6 +58,46 @@ function searchKey(text: string): string {
   return text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 
+type SearchField = 'any' | 'artist' | 'mapper'
+
+interface SearchToken {
+  field: SearchField
+  term: string
+}
+
+// 识别可选字段前缀：artist: / 曲师: / mapper: / creator: / 谱师:（支持英文冒号与全角冒号，支持引号包空格）。
+const FIELD_PREFIX_RE = /(?:^|[\s\u3000]+)(artist|曲师|mapper|creator|谱师)[:：](?:"([^"]+)"|'([^']+)'|(\S+))/gi
+
+function parseSearchTokens(query: string): SearchToken[] {
+  const tokens: SearchToken[] = []
+  const normalizedRaw = query.normalize('NFKC')
+
+  const remainder = normalizedRaw.replace(FIELD_PREFIX_RE, (_full, key: string, dq?: string, sq?: string, bare?: string) => {
+    const rawValue = dq ?? sq ?? bare ?? ''
+    const folded = searchKey(rawValue)
+    const field: SearchField = key.toLowerCase() === 'artist' || key === '曲师' ? 'artist' : 'mapper'
+    if (folded) {
+      // 带引号短语（如 mapper:"Salty Mermaid"）作为一个完整子串词；无引号则按折叠后的词拆分。
+      if (dq !== undefined || sq !== undefined) {
+        tokens.push({ field, term: folded })
+      } else {
+        for (const t of folded.split(' ').filter(Boolean)) {
+          tokens.push({ field, term: t })
+        }
+      }
+    }
+    return ' '
+  })
+
+  // 去掉悬空无值的前缀（如单独输入 `artist:` 或 `mapper:`），避免把关键字本身当普通词去搜。
+  const cleanedRemainder = remainder.replace(/(?:^|[\s\u3000]+)(?:artist|曲师|mapper|creator|谱师)[:：](?=$|[\s\u3000])/gi, ' ')
+  const plain = searchKey(cleanedRemainder)
+  for (const term of plain.split(' ').filter(Boolean)) {
+    tokens.push({ field: 'any', term })
+  }
+  return tokens
+}
+
 /**
  * 词首匹配:term 出现在 text 里,且出现位置是"一个词的开头"(串首,或前一字符不是 a-z0-9)。
  *
@@ -74,7 +122,10 @@ function matchesWordStart(text: string, term: string): boolean {
   }
 }
 
-export function createTournamentSearchIndex(tournaments: readonly Tournament[]) {
+export function createTournamentSearchIndex(
+  tournaments: readonly Tournament[],
+  credits: MapperCreditsConfig = EMPTY_MAPPER_CREDITS,
+) {
   return tournaments.map((tournament) => ({
     tournament,
     // 整场文本(2026-09-19 扩充):名字、缩写、内部 id、年份、键数、tags 全部进检索。
@@ -93,18 +144,41 @@ export function createTournamentSearchIndex(tournaments: readonly Tournament[]) 
       round,
       text: searchKey([round.name, round.abbreviation, round.id].filter(Boolean).join(' ')),
     })),
-    // 谱面文本(2026-09-19 扩充):歌名之外,槽位(RC1/SV1)、大类(RC/LN/HB)、
-    // 具体键型(SS/RE/HB1/PDRC)都进检索 —— 站长要的是「一张谱面的任何信息都能被搜到」。
+    // 谱面文本(2026-09-19 / 2026-12-29 扩充):歌名之外,曲师(含 Unicode)、谱师(实际谱师+新旧别名+原上传者)、
+    // 槽位(RC1/SV1)、大类(RC/LN/HB)、具体键型(SS/RE/HB1/PDRC)全部进检索。
     // 两类文本分开存,因为匹配规则不同(见 searchTournaments 里的谱面过滤)。
-    maps: tournament.rounds.flatMap((round) => round.maps.map((map) => ({
-      round,
-      map,
-      // 歌名:自由文本,任意子串都算命中("Metaroom" 要能在长标题中间命中)。
-      text: searchKey(map.name || ''),
-      // 槽位 / 大类 / 键型:是**代号**(RC1、RC、CJ),按词首匹配。
-      // 任意子串会把 FCJ 的图也当成 "CJ"(Chordjack)的命中(fcj 里含 cj),那就不叫按键型找了。
-      code: searchKey([map.slot, map.type, map.realType].filter(Boolean).join(' ')),
-    }))),
+    maps: tournament.rounds.flatMap((round) => round.maps.map((map) => {
+      const parsed = parseMapNameParts(map.name)
+      const credit = resolveMapperCredit(
+        {
+          creator: map.creator,
+          version: parsed.version,
+          mapperOverride: map.mapper,
+          beatmapId: map.beatmapId,
+          slotKey: `${tournament.id}/${round.id}/${map.slot}`,
+        },
+        credits,
+      )
+      const artistText = searchKey([parsed.artist, map.artistUnicode].filter(Boolean).join(' '))
+      const mapperText = searchKey(credit.searchNames.join(' '))
+      return {
+        round,
+        map,
+        resolvedMapper: credit.mapper || undefined,
+        artistText,
+        mapperText,
+        // 自由文本:歌名 + Unicode 曲师/曲名 + 谱师新旧名,任意子串都算命中。
+        text: searchKey([
+          map.name || '',
+          map.artistUnicode || '',
+          map.titleUnicode || '',
+          ...credit.searchNames,
+        ].filter(Boolean).join(' ')),
+        // 槽位 / 大类 / 键型:是**代号**(RC1、RC、CJ),按词首匹配。
+        // 任意子串会把 FCJ 的图也当成 "CJ"(Chordjack)的命中(fcj 里含 cj),那就不叫按键型找了。
+        code: searchKey([map.slot, map.type, map.realType].filter(Boolean).join(' ')),
+      }
+    })),
   }))
 }
 
@@ -131,52 +205,60 @@ function parseOsuLink(query: string): { field: 'beatmapId' | 'beatmapsetId'; id:
 
 export function searchTournaments(index: SearchIndex, query: string): TournamentSearchResult[] {
   const link = parseOsuLink(query.normalize('NFKC').trim())
-  const normalized = searchKey(query)
   // 空白查询 = 「没在搜」,把整张天梯原样还给调用方(列行为依赖这一点;面板此时不显示)。
   if (!link && !query.trim()) {
     return index.map(({ tournament }) => ({ tournament, tournamentMatch: false, rounds: [], maps: [] }))
   }
-  // 有内容但被折成了空(纯标点,如 `!` / `&`)—— 与上面那条**必须分开**。
-  // 混为一谈的话,一句 `!` 会走"空白查询"分支把全库当成无行结果列出来:
-  // 面板显示「找到 55 场比赛 · 0 个轮次命中 · 0 个谱面命中」下面空空如也,
-  // 天梯列还从"筛出 52 场"变成"显示全库 55 场"——看起来就像搜索框没反应。
+  const tokens = link ? [] : parseSearchTokens(query)
+  // 有内容但被折成了空(纯标点,如 `!` / `&`,或悬空前缀 `artist:`)—— 与上面那条**必须分开**。
   // 没有任何可匹配的词 → 空结果,诚实地说"这个输入匹配不到东西"。
-  if (!link && !normalized) return []
+  if (!link && tokens.length === 0) return []
 
-  const terms = normalized.split(' ').filter(Boolean)
+  const hasFieldScope = tokens.some((t) => t.field !== 'any')
+  const plainTerms = tokens.map((t) => t.term)
+
+  const matchesMapToken = (
+    item: { text: string; artistText: string; mapperText: string; code: string; map: BeatmapMeta },
+    token: SearchToken,
+    tournamentText?: string,
+  ): boolean => {
+    if (token.field === 'artist') return item.artistText.includes(token.term)
+    if (token.field === 'mapper') return item.mapperText.includes(token.term)
+    return (tournamentText !== undefined && tournamentText.includes(token.term))
+      || item.text.includes(token.term)
+      || matchesWordStart(item.code, token.term)
+      || (item.map.beatmapId !== undefined && String(item.map.beatmapId) === token.term)
+      || (item.map.beatmapsetId !== undefined && String(item.map.beatmapsetId) === token.term)
+  }
+
   return index.flatMap((entry) => {
-    const tournamentMatch = !link && terms.every((term) => entry.text.includes(term))
-    // 谱面/轮次**自身**是否每条词都命中(歌名 / 槽位 / 键型 / BID;轮次是 name/abbr/id),
+    const tournamentMatch = !link && !hasFieldScope && plainTerms.every((term) => entry.text.includes(term))
+    // 谱面/轮次**自身**是否每条词都命中(歌名 / 曲师 / 谱师 / 槽位 / 键型 / BID;轮次是 name/abbr/id),
     // 不算"靠比赛文本凑出来"的那半边。这是「这场里真有一张图 / 一轮是你搜的东西」的判据。
-    const ownMaps = entry.maps.filter(({ text, code, map }) => {
-      if (link) return map[link.field] === link.id
-      // 歌名用任意子串(词首匹配是它的子集,不必再判);槽位/键型代号用词首匹配。
-      // BID / BSID 仍要**整串相等** —— 放宽成包含的话,搜 "1234" 会把 12345、123456 一起拖出来。
-      return terms.every((term) => text.includes(term) || matchesWordStart(code, term)
-        || (map.beatmapId !== undefined && String(map.beatmapId) === term)
-        || (map.beatmapsetId !== undefined && String(map.beatmapsetId) === term))
+    const ownMaps = entry.maps.filter((item) => {
+      if (link) return item.map[link.field] === link.id
+      return tokens.every((token) => matchesMapToken(item, token))
     })
-    const ownRounds = link ? [] : entry.rounds.filter(({ text }) =>
-      terms.every((term) => matchesWordStart(text, term)))
+    const ownRounds = link || hasFieldScope ? [] : entry.rounds.filter(({ text }) =>
+      plainTerms.every((term) => matchesWordStart(text, term)))
     // 整场命中时只留"自身命中"的轮次/谱面:否则搜一个比赛缩写会把这场几十轮几百张图全倒出来。
     // 但不能顺手把真命中丢掉 —— 比赛 id 里恰好含 `ln`(osumania-ln-tournament-4)时,
     // 搜「LN」既要出这场比赛的入口,也要照出它那些 LN 的图。
-    const rounds = tournamentMatch ? ownRounds : link ? [] : entry.rounds.filter(({ text }) =>
-      terms.every((term) => entry.text.includes(term) || matchesWordStart(text, term)))
-    const maps = tournamentMatch ? ownMaps : entry.maps.filter(({ text, code, map }) => {
-      if (link) return map[link.field] === link.id
+    const rounds = tournamentMatch ? ownRounds : (link || hasFieldScope) ? [] : entry.rounds.filter(({ text }) =>
+      plainTerms.every((term) => entry.text.includes(term) || matchesWordStart(text, term)))
+    const maps = tournamentMatch ? ownMaps : entry.maps.filter((item) => {
+      if (link) return item.map[link.field] === link.id
       // All terms must describe the same map (plus its tournament), never separate maps.
-      return terms.every((term) => entry.text.includes(term) || text.includes(term)
-        || matchesWordStart(code, term)
-        || (map.beatmapId !== undefined && String(map.beatmapId) === term)
-        || (map.beatmapsetId !== undefined && String(map.beatmapsetId) === term))
+      return tokens.every((token) => matchesMapToken(item, token, entry.text))
     })
     if (!tournamentMatch && rounds.length === 0 && maps.length === 0) return []
     return [{
       tournament: entry.tournament,
       tournamentMatch,
       rounds: rounds.map(({ round }) => ({ round })),
-      maps: maps.map(({ round, map }) => ({ round, map })),
+      maps: maps.map(({ round, map, resolvedMapper }) => (
+        resolvedMapper ? { round, map, mapper: resolvedMapper } : { round, map }
+      )),
     }]
   })
 }

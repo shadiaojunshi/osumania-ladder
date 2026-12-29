@@ -14,7 +14,16 @@ function u64(b: Uint8Array, p: number) {
 }
 
 export function parseOsuMetadata(content: string) {
-  const meta: { artist?: string; title?: string; version?: string; beatmapId?: number; beatmapsetId?: number } = {}
+  const meta: {
+    artist?: string
+    artistUnicode?: string
+    title?: string
+    titleUnicode?: string
+    creator?: string
+    version?: string
+    beatmapId?: number
+    beatmapsetId?: number
+  } = {}
   let section = ''
   for (const raw of content.split('\n')) {
     const line = raw.trim()
@@ -25,7 +34,10 @@ export function parseOsuMetadata(content: string) {
     const key = line.slice(0, colon).trim()
     const value = line.slice(colon + 1).trim()
     if (key === 'Artist') meta.artist ??= value
+    if (key === 'ArtistUnicode') meta.artistUnicode ??= value
     if (key === 'Title') meta.title ??= value
+    if (key === 'TitleUnicode') meta.titleUnicode ??= value
+    if (key === 'Creator') meta.creator ??= value
     if (key === 'Version') meta.version ??= value
     // 占位 ID（0/1/负数）一律当"没有 ID" —— 见 _lib/beatmapIds.ts。
     // 这里必须挡，否则 `/api/maps/meta` 会把占位值回给前端，而「一键补全」拿它

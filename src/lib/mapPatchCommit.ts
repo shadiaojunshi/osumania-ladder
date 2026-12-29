@@ -29,6 +29,9 @@ export interface MapPatch {
   name?: string | null
   beatmapId?: number | null
   beatmapsetId?: number | null
+  creator?: string | null
+  artistUnicode?: string | null
+  titleUnicode?: string | null
 }
 
 // key = `${roundId}/${slot}`
@@ -48,7 +51,8 @@ export interface PatchRound {
   maps: Record<string, unknown>[]
 }
 
-const FIELDS = ['name', 'beatmapId', 'beatmapsetId'] as const
+const FIELDS = ['name', 'beatmapId', 'beatmapsetId', 'creator', 'artistUnicode', 'titleUnicode'] as const
+const STRING_FIELDS = new Set<PatchField>(['name', 'creator', 'artistUnicode', 'titleUnicode'])
 export type PatchField = (typeof FIELDS)[number]
 
 function writeField(map: Record<string, unknown>, field: PatchField, value: unknown): void {
@@ -89,7 +93,7 @@ function isPresent(map: Record<string, unknown>, field: PatchField): boolean {
 function hasRemoteValue(map: Record<string, unknown>, field: PatchField): boolean {
   if (!isPresent(map, field)) return false
   if (field === 'name' && isPlaceholderName(map[field], map.slot)) return false
-  if (field !== 'name' && !isUsableBeatmapId(map[field])) return false
+  if (!STRING_FIELDS.has(field) && !isUsableBeatmapId(map[field])) return false
   return true
 }
 
@@ -218,11 +222,15 @@ function readSlotInfo(map: Record<string, unknown>): MapPatch {
   const name = map.name
   const beatmapId = map.beatmapId
   const beatmapsetId = map.beatmapsetId
-  return {
+  const out: MapPatch = {
     name: typeof name === 'string' && name !== '' ? name : null,
     beatmapId: typeof beatmapId === 'number' ? beatmapId : null,
     beatmapsetId: typeof beatmapsetId === 'number' ? beatmapsetId : null,
   }
+  if (typeof map.creator === 'string' && map.creator !== '') out.creator = map.creator
+  if (typeof map.artistUnicode === 'string' && map.artistUnicode !== '') out.artistUnicode = map.artistUnicode
+  if (typeof map.titleUnicode === 'string' && map.titleUnicode !== '') out.titleUnicode = map.titleUnicode
+  return out
 }
 
 /**
@@ -265,13 +273,19 @@ export function planFileDelete(
 ): FileDeletePlan {
   if (entry?.origin === 'explicit') return { dropStaged: false, rollback: null }
   const info = baseline ?? {}
+  const rollback: MapPatch = {
+    name: typeof info.name === 'string' && info.name !== '' && !isPlaceholderName(info.name, slot) ? info.name : null,
+    beatmapId: isUsableBeatmapId(info.beatmapId) ? info.beatmapId : null,
+    beatmapsetId: isUsableBeatmapId(info.beatmapsetId) ? info.beatmapsetId : null,
+  }
+  for (const field of ['creator', 'artistUnicode', 'titleUnicode'] as const) {
+    if (field in info || (entry?.patch && field in entry.patch)) {
+      rollback[field] = typeof info[field] === 'string' && info[field] !== '' ? info[field] : null
+    }
+  }
   return {
     dropStaged: entry !== undefined,
-    rollback: {
-      name: typeof info.name === 'string' && info.name !== '' && !isPlaceholderName(info.name, slot) ? info.name : null,
-      beatmapId: isUsableBeatmapId(info.beatmapId) ? info.beatmapId : null,
-      beatmapsetId: isUsableBeatmapId(info.beatmapsetId) ? info.beatmapsetId : null,
-    },
+    rollback,
   }
 }
 
@@ -451,14 +465,14 @@ function readPatch(value: unknown): MapPatch | null {
       seen = true
       continue
     }
-    if (field === 'name') {
+    if (STRING_FIELDS.has(field)) {
       if (typeof v !== 'string') return null
-      patch.name = v
+      patch[field as 'name' | 'creator' | 'artistUnicode' | 'titleUnicode'] = v
       seen = true
       continue
     }
     if (typeof v !== 'number' || !Number.isFinite(v)) return null
-    patch[field] = v
+    patch[field as 'beatmapId' | 'beatmapsetId'] = v
     seen = true
   }
   return seen ? patch : null

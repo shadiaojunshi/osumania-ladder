@@ -8,10 +8,12 @@ import { memo, useState, useRef, useCallback, useEffect, useLayoutEffect, useMem
 import type { WheelEvent } from 'react'
 import { HoverCard } from './HoverCard'
 import { RoundDetailModal } from './RoundDetailModal'
-import { countableMaps } from '@/lib/difficultyCount'
+import { countableMaps, isExMap } from '@/lib/difficultyCount'
 // 键型判读与筛选收敛的唯一实现在 lib（集合从键型目录推导，不再硬编码）
-import { isLnBased, getLnDiff, projectedDifficulties, resolveTitleAvg } from '@/lib/ladderScope'
+import { computeExBoxAverage, isLnBased, getLnDiff, matchesFilter, projectedDifficulties, resolveTitleAvg } from '@/lib/ladderScope'
 import { createTournamentSearchIndex, searchTournaments } from '@/lib/tournamentSearch'
+import type { MapperCreditsConfig } from '@/lib/mapperCredits'
+import mapperCreditsData from '@data/mapper-credits.json'
 import { LadderSearchResults } from './LadderSearchResults'
 import { useT } from '@/lib/i18n'
 import type { RoundLayout } from '@/lib/roundLabelLayout'
@@ -19,13 +21,13 @@ import { COLUMN_HEADER_HEIGHT, ORIGIN_Y, plotSpan, yForDifficulty, computeRangeG
 import { createLadderAxis, LN_TOP_DAN, LN_TOP_BADGE_DAN, RF_EPSILON_DAN, RF_TOP_DAN, type LadderAxis } from '@/lib/ladderAxis'
 import { sortTournamentsForLadder } from '@/lib/ladderSort'
 import { computeRoundStacking, pickRoundAtColumnY } from '@/lib/roundStacking'
-import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '@/lib/referencePointLayout'
+import { layoutReferencePoints } from '@/lib/referencePointLayout'
 import { roundAtBoxHeight, updateLadderHover, type LadderHover } from '@/lib/ladderHover'
 import { ladderRangeGradient, RangeDecoration, rangeSurface } from './RangeSurface'
 import { TournamentIdentity } from './TournamentIdentity'
 import { tournamentIcons } from '@/generated/tournamentIcons'
 
-const searchIndex = createTournamentSearchIndex(tournaments)
+const searchIndex = createTournamentSearchIndex(tournaments, mapperCreditsData as MapperCreditsConfig)
 
 const BOX_HEIGHT_TYPE = 28
 type RegisterRangeHover = (element: HTMLButtonElement, update: (x: number, y: number) => void) => () => void
@@ -542,14 +544,23 @@ const RightRefInner = memo(forwardRef<HTMLDivElement, LadderSidebarProps>(
     return (
       <div className="w-[88px] md:w-[160px] border-l border-gray-200 dark:border-neutral-800 overflow-hidden shrink-0" ref={ref} onWheel={onWheel}>
         <div data-ladder-references className="relative" style={{ height: contentHeight }}>
-          {positioned.map(({ point, y }, i) => (
+          {positioned.map(({ point, y, height, wrapped }, i) => (
             <div
               key={`${point.label}-${i}`}
-              className="absolute left-0 right-0 flex items-center"
-              style={{ top: ORIGIN_Y + y - REFERENCE_LABEL_HEIGHT / 2, height: REFERENCE_LABEL_HEIGHT }}
+              className="absolute left-0 right-0 flex items-center pr-1"
+              style={{ top: ORIGIN_Y + y - height / 2, height }}
             >
               <div className={`w-2 md:w-3 h-px mr-1 shrink-0 ${point.type === 'ln' ? 'bg-indigo-400' : 'bg-purple-300 dark:bg-purple-400'}`} />
-              <span title={point.label} className={`text-[10px] md:text-xs truncate ${point.type === 'ln' ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>
+              <span
+                title={point.label}
+                className={`text-[10px] md:text-xs ${
+                  wrapped
+                    ? 'leading-[13px] whitespace-normal break-words line-clamp-3'
+                    : 'truncate'
+                } ${point.type === 'ln' ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}
+              >
+                {point.label}
+              </span>
             </div>
           ))}
         </div>
@@ -739,14 +750,15 @@ const TournamentColumn = memo(function TournamentColumn({
     const layouts: RoundLayout[] = []
     visibleRounds.forEach((round, idx) => {
       // TB 不参与 round 框的高度/颜色/段位统计(仅红条另外画)。
-      // 勾了"不参与难度统计"的图不进框高/颜色(与后台平均值同一口径)。
-      // 键型筛选生效时再收窄到该大类 —— 切 RC/LN/HB/TB 时框高与标题高度都会跟着变。
+      // 勾了"不参与难度统计"的图仍参与框体上下界(保持主页框高不变),
+      // 但不参与本轮文字位置(titleAvg)的计算。
+      // 键型筛选生效时再收窄到该大类 —— 切 RC/LN/HB/TB/EX 时框高与标题高度都会跟着变。
       // 取值口径的唯一实现在 lib/ladderScope(判读集合从键型目录推导,不再硬编码)。
-      const roundMaps = countableMaps(round.maps)
-      const adjustedDiffs = projectedDifficulties(roundMaps, activeFilter, axis)
+      const countable = countableMaps(round.maps)
+      const adjustedDiffs = projectedDifficulties(round.maps, activeFilter, axis)
       const computedMin = adjustedDiffs.length > 0 ? Math.min(...adjustedDiffs) : Infinity
       const computedMax = adjustedDiffs.length > 0 ? Math.max(...adjustedDiffs) : -Infinity
-      const nonTb = roundMaps.filter((m) => m.type !== 'TB')
+      const nonTb = round.maps.filter((m) => m.type !== 'TB')
       const storedAxis = nonTb.length > 0 && nonTb.every(isLnBased) ? 'ln' : 'rf'
       const storedMin = round.difficulty.min > 0 ? project(round.difficulty.min, storedAxis) : Infinity
       const storedMax = round.difficulty.max > 0 ? project(round.difficulty.max, storedAxis) : -Infinity
@@ -763,9 +775,10 @@ const TournamentColumn = memo(function TournamentColumn({
       }
       if (!isFinite(minDiff) || !isFinite(maxDiff)) return
       // 只填平均 / 方差很小时框太窄不好看:跨度 <0.7 就以中心撑到 ±0.35。
-      // center 优先用 stored 平均,否则退到 (min+max)/2。纯视觉,不改数据。
+      // 启用筛选或存在排除图时以区间中点撑开,避免被整轮 storedAvg 拽偏。纯视觉,不改数据。
+      const hasExcluded = countable.length !== round.maps.length
       if (maxDiff - minDiff < 0.7) {
-        const center = storedAvg !== null ? storedAvg : (minDiff + maxDiff) / 2
+        const center = !activeFilter && !hasExcluded && storedAvg !== null ? storedAvg : (minDiff + maxDiff) / 2
         minDiff = Math.min(minDiff, center - 0.35)
         maxDiff = Math.max(maxDiff, center + 0.35)
       }
@@ -773,9 +786,11 @@ const TournamentColumn = memo(function TournamentColumn({
       const geometry = computeRangeGeometry(maxDiff, minDiff, plotHeight, bounds)
       if (!geometry) return
       // 标题高度口径见 lib/ladderScope.resolveTitleAvg(先存量平均、再逐图平均，
-      // 两个来源都收窄到当前键型 → 切 RC/LN/HB/TB 时标题位置会跟着变)。
+      // 两个来源都收窄到当前键型 → 切 RC/LN/HB/TB/EX 时标题位置会跟着变)。
+      // 勾了 excludeFromDifficulty 的图不进 titleMaps(EX 筛选时则只看本轮 EX 图)。
       // 注意这对混合键型轮次是"整轮平均"，若落在框外会被下面的 minY/maxY 夹住。
-      const titleAvg = resolveTitleAvg(round, roundMaps, activeFilter, axis)
+      const titleMaps = activeFilter === 'EX' ? round.maps : countable
+      const titleAvg = resolveTitleAvg(round, titleMaps, activeFilter, axis)
       layouts.push({
         key: `${round.id}-${idx}`,
         round,
@@ -786,7 +801,7 @@ const TournamentColumn = memo(function TournamentColumn({
         minDifficulty: minDiff,
         maxDifficulty: maxDiff,
         avgDifficulty: titleAvg ?? (minDiff + maxDiff) / 2,
-        dimmed: !!(activeFilter && !round.maps.some((m) => m.type === activeFilter)),
+        dimmed: !!(activeFilter && !round.maps.some((m) => matchesFilter(m, activeFilter))),
       })
     })
     return layouts
@@ -814,19 +829,22 @@ const TournamentColumn = memo(function TournamentColumn({
 
   if (mode === 'tournament') {
     const matchingRounds = activeFilter
-      ? visibleRounds.filter((r) => r.maps.some((m) => m.type === activeFilter))
+      ? visibleRounds.filter((r) => r.maps.some((m) => matchesFilter(m, activeFilter)))
       : visibleRounds
     const hasMatchingFilter = !activeFilter || matchingRounds.length > 0
     const roundsForBox = hasMatchingFilter ? matchingRounds : visibleRounds
     const byRound = roundsForBox.map((round) => {
-      const maps = countableMaps(round.maps)
-      const diffs = projectedDifficulties(maps, activeFilter, axis)
-      const nonTb = maps.filter((map) => map.type !== 'TB')
+      // 整场框上下界保留勾了「不参与难度统计」的图（主页框高不变）；
+      // 框内各轮排序仍按可统计谱面均值（EX 筛选时按 EX 谱面均值）决定。
+      const diffs = projectedDifficulties(round.maps, activeFilter, axis)
+      const avgMaps = activeFilter === 'EX' ? round.maps : countableMaps(round.maps)
+      const avgDiffs = projectedDifficulties(avgMaps, activeFilter, axis)
+      const nonTb = avgMaps.filter((map) => map.type !== 'TB')
       const storedAxis = nonTb.length > 0 && nonTb.every(isLnBased) ? 'ln' : 'rf'
       const storedAverage = round.difficulty.average > 0 ? project(round.difficulty.average, storedAxis) : null
-      const average = diffs.length > 0
-        ? diffs.reduce((sum, difficulty) => sum + difficulty, 0) / diffs.length
-        : storedAverage
+      const average = avgDiffs.length > 0
+        ? avgDiffs.reduce((sum, difficulty) => sum + difficulty, 0) / avgDiffs.length
+        : (activeFilter === 'EX' ? null : storedAverage)
       return { round, diffs, average, storedAverage }
     })
     const allDiffs = byRound.flatMap(({ diffs }) => diffs)
@@ -1035,7 +1053,9 @@ const TournamentColumn = memo(function TournamentColumn({
     const roundKey = `${round.id}-${roundIdx}`
     const types = getUniqueTypes(round)
     for (const type of types) {
-      const typeMaps = countableMaps(round.maps).filter((m) => m.type === type)
+      if (type === 'EX') continue
+      const typeMaps = countableMaps(round.maps).filter((m) => m.type === type && !isExMap(m))
+      if (typeMaps.length === 0) continue
       // TB 的 RF 和 LN 投影后按 1:2 加权。
       // 缺 LN 值时退化到 RF only;站长填 typeDifficulties 时同理两侧平均。
       // 一轮多张 TB 型图(如 TB + SHOWTB)时按 slot 各自成框,沿用同一加权(用户要求);
@@ -1114,6 +1134,16 @@ const TournamentColumn = memo(function TournamentColumn({
       if (typeAvg === null) continue
       const adjustedAvg = project(typeAvg, typeIsLn ? 'ln' : 'rf')
       allTypeBoxes.push({ round, type, label: type, adjustedAvg, roundKey, displayValue: typeAvg })
+    }
+
+    // EX 独立成框：本轮所有 EX 槽位（底层为 RC/LN/HB）按各自键型投影后合并取平均，
+    // 与常规键型框分开计算并独立渲染为 "{tournament} {round} EX"。
+    const exMaps = round.maps.filter(isExMap)
+    if (exMaps.length > 0) {
+      const exAvg = computeExBoxAverage(exMaps, axis)
+      if (exAvg !== null) {
+        allTypeBoxes.push({ round, type: 'EX', label: 'EX', adjustedAvg: exAvg, roundKey })
+      }
     }
   }
 
@@ -1220,6 +1250,7 @@ const TournamentColumn = memo(function TournamentColumn({
 function getUniqueTypes(round: Round): string[] {
   const seen = new Set<string>()
   return round.maps
+    .filter((m) => !isExMap(m))
     .map((m) => m.type)
     .filter((t) => {
       if (seen.has(t)) return false

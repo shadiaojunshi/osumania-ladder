@@ -79,6 +79,10 @@ const MAP_FIELDS = [
   'packAs',
   'beatmapId',
   'beatmapsetId',
+  'creator',
+  'mapper',
+  'artistUnicode',
+  'titleUnicode',
   'oszUrl',
 ] as const
 

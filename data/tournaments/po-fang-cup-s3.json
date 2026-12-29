@@ -32,7 +32,9 @@
           "name": "xi - d e a t h  p i a n o ~for four pianos~ [i n s a n e]",
           "difficulty": 0,
           "beatmapId": 5063207,
-          "beatmapsetId": 2349815
+          "beatmapsetId": 2349815,
+          "creator": "Carpihat",
+          "titleUnicode": "d e a t h p i a n o ～for four pianos～"
         },
         {
           "slot": "RC2",
@@ -41,7 +43,8 @@
           "name": "mindvacy - always in one place [stationary]",
           "difficulty": 0,
           "beatmapId": 4256287,
-          "beatmapsetId": 2040323
+          "beatmapsetId": 2040323,
+          "creator": "YunoMaya"
         },
         {
           "slot": "RC3",
@@ -50,7 +53,8 @@
           "name": "Reza Artamevia - Berharap Tak Berpisah - Feel Koplo version [Senoparty]",
           "difficulty": 0,
           "beatmapId": 3198039,
-          "beatmapsetId": 1558784
+          "beatmapsetId": 1558784,
+          "creator": "KamasutraElite"
         },
         {
           "slot": "LN1",
@@ -59,7 +63,10 @@
           "name": "Mikeneko - Omajinai [The Forgotten Word]",
           "difficulty": 0,
           "beatmapId": 4712350,
-          "beatmapsetId": 2222380
+          "beatmapsetId": 2222380,
+          "creator": "nanonbandusty",
+          "artistUnicode": "みけねこ",
+          "titleUnicode": "おまじない"
         },
         {
           "slot": "LN2",
@@ -68,7 +75,10 @@
           "name": "inabakumori - I'm the Rain [Departed]",
           "difficulty": 0,
           "beatmapId": 4698155,
-          "beatmapsetId": 2216909
+          "beatmapsetId": 2216909,
+          "creator": "Ballistic",
+          "artistUnicode": "稲葉曇",
+          "titleUnicode": "私は雨"
         },
         {
           "slot": "HB1",
@@ -77,7 +87,8 @@
           "name": "splitter - NERF THIS! [<<OVER//POWER>>]",
           "difficulty": 0,
           "beatmapId": 4924528,
-          "beatmapsetId": 2303845
+          "beatmapsetId": 2303845,
+          "creator": "Ainer"
         }
       ],
       "typeDifficulties": {
@@ -105,7 +116,8 @@
           "name": "BACO - Love & Justice [Hard]",
           "difficulty": 0,
           "beatmapId": 2196986,
-          "beatmapsetId": 1051250
+          "beatmapsetId": 1051250,
+          "creator": "Punnies"
         },
         {
           "slot": "RC2",
@@ -114,7 +126,8 @@
           "name": "-45 - EXILE [far away...(edit.ver]",
           "difficulty": 0,
           "beatmapId": 5198154,
-          "beatmapsetId": 2381703
+          "beatmapsetId": 2381703,
+          "creator": "[GB]Lazy_ChenXi"
         },
         {
           "slot": "RC3",
@@ -123,7 +136,8 @@
           "name": "Nor - Rabbit of Caerbannog [anajoyo x1.1 (edit)]",
           "difficulty": 0,
           "beatmapId": 5198157,
-          "beatmapsetId": 2398587
+          "beatmapsetId": 2398587,
+          "creator": "heipizhu"
         },
         {
           "slot": "RC4",
@@ -132,7 +146,8 @@
           "name": "The Flashbulb - EZ God Library [Light Insane]",
           "difficulty": 0,
           "beatmapId": 4229570,
-          "beatmapsetId": 2029742
+          "beatmapsetId": 2029742,
+          "creator": "Biosphere"
         },
         {
           "slot": "RC5",
@@ -141,7 +156,9 @@
           "name": "Risk Junk - quaver [guise's insane]",
           "difficulty": 0,
           "beatmapId": 4315527,
-          "beatmapsetId": 2061602
+          "beatmapsetId": 2061602,
+          "creator": "Carpihat",
+          "titleUnicode": "quaver ♪"
         },
         {
           "slot": "HB1",
@@ -150,7 +167,9 @@
           "name": "Camellia - LORELEI [Lost Memories]",
           "difficulty": 0,
           "beatmapId": 4278741,
-          "beatmapsetId": 1944604
+          "beatmapsetId": 1944604,
+          "creator": "Gndsklgb",
+          "artistUnicode": "かめりあ"
         },
         {
           "slot": "HB2",
@@ -159,7 +178,10 @@
           "name": "Ni-Sokkususu - Blade Dance (TV Size) [Future]",
           "difficulty": 0,
           "beatmapId": 4706840,
-          "beatmapsetId": 2220445
+          "beatmapsetId": 2220445,
+          "creator": "Chrisse",
+          "artistUnicode": "にーそっくすす",
+          "titleUnicode": "精霊剣舞祭 (TV Size)"
         },
         {
           "slot": "LN1",
@@ -168,7 +190,10 @@
           "name": "Sakamata Chloe - Kagayakashi [3 Years of memories]",
           "difficulty": 0,
           "beatmapId": 4912391,
-          "beatmapsetId": 2297534
+          "beatmapsetId": 2297534,
+          "creator": "nanonbandusty",
+          "artistUnicode": "沙花叉クロヱ",
+          "titleUnicode": "耀かし"
         },
         {
           "slot": "LN2",
@@ -178,7 +203,9 @@
           "difficulty": 0,
           "beatmapId": 5198152,
           "beatmapsetId": 2398586,
-          "packAs": "DE"
+          "packAs": "DE",
+          "creator": "heipizhu",
+          "titleUnicode": "旧时约"
         },
         {
           "slot": "LN3",
@@ -187,7 +214,9 @@
           "name": "Morimori Atsushi - Paradigm Shift [Revolution]",
           "difficulty": 0,
           "beatmapId": 3689359,
-          "beatmapsetId": 1799639
+          "beatmapsetId": 1799639,
+          "creator": "[Crz]FolAH1217",
+          "artistUnicode": "モリモリあつし"
         },
         {
           "slot": "SV1",
@@ -196,7 +225,8 @@
           "name": "TheFatRat - Unity (Cut Ver.) [Stage 1: Diversity]",
           "difficulty": 0,
           "beatmapId": 4821478,
-          "beatmapsetId": 2264745
+          "beatmapsetId": 2264745,
+          "creator": "Revv-"
         },
         {
           "slot": "TB",
@@ -205,7 +235,9 @@
           "name": "Morimori Atsushi Remixed by ARForest - Alter Ego (ARForest Remix) [A Dearest Farewell]",
           "difficulty": 0,
           "beatmapId": 2791771,
-          "beatmapsetId": 1348181
+          "beatmapsetId": 1348181,
+          "creator": "Rivals_7",
+          "artistUnicode": "モリモリあつし Remixed by ARForest"
         }
       ],
       "typeDifficulties": {
@@ -233,7 +265,8 @@
           "name": "Creo - Dimension [3D [106bpm]]",
           "difficulty": 0,
           "beatmapId": 5224073,
-          "beatmapsetId": 2407061
+          "beatmapsetId": 2407061,
+          "creator": "[GB]LumiereLP"
         },
         {
           "slot": "RC2",
@@ -242,7 +275,8 @@
           "name": "Piko - Kotonoha (Nightcore Mix) [togame x1.05]",
           "difficulty": 0,
           "beatmapId": 5224078,
-          "beatmapsetId": 2407063
+          "beatmapsetId": 2407063,
+          "creator": "heipizhu"
         },
         {
           "slot": "RC3",
@@ -251,7 +285,9 @@
           "name": "DJGenji - HajiMidnight City [PlatinumSplash's pang bao bao]",
           "difficulty": 0,
           "beatmapId": 5224128,
-          "beatmapsetId": 2407092
+          "beatmapsetId": 2407092,
+          "creator": "heipizhu",
+          "titleUnicode": "哈基Midnight City"
         },
         {
           "slot": "RC4",
@@ -260,7 +296,8 @@
           "name": "The Flashbulb - That Missing Week (Alternate) [Elegy]",
           "difficulty": 0,
           "beatmapId": 3883366,
-          "beatmapsetId": 1886022
+          "beatmapsetId": 1886022,
+          "creator": "Ballistic"
         },
         {
           "slot": "RC5",
@@ -269,7 +306,8 @@
           "name": "Sewerslvt - Kawaii Razor Blades (feat. yandere) (Cut Ver.) [insane.]",
           "difficulty": 0,
           "beatmapId": 3415974,
-          "beatmapsetId": 1520686
+          "beatmapsetId": 1520686,
+          "creator": "midgy"
         },
         {
           "slot": "HB1",
@@ -278,7 +316,9 @@
           "name": "Juggernaut. - OUTERHEAVEN [EXHAUST]",
           "difficulty": 0,
           "beatmapId": 3040530,
-          "beatmapsetId": 1482354
+          "beatmapsetId": 1482354,
+          "creator": "Murumoo",
+          "titleUnicode": "OUTERHEΛVEN"
         },
         {
           "slot": "HB2",
@@ -287,7 +327,9 @@
           "name": "ClariS - Colorful -movie MIX- [Shadows of Fate]",
           "difficulty": 0,
           "beatmapId": 4496057,
-          "beatmapsetId": 2136548
+          "beatmapsetId": 2136548,
+          "creator": "Savageeeee",
+          "titleUnicode": "カラフル -movie MIX-"
         },
         {
           "slot": "HB3",
@@ -296,7 +338,8 @@
           "name": "PIKASONIC & Tatsunoshin - Lockdown (feat. NEONA) [Journey]",
           "difficulty": 0,
           "beatmapId": 4313298,
-          "beatmapsetId": 2062505
+          "beatmapsetId": 2062505,
+          "creator": "Muse Dash"
         },
         {
           "slot": "LN1",
@@ -305,7 +348,8 @@
           "name": "Wizkhalifa ft.Chalie Puth - See you again [For Paul(edit)]",
           "difficulty": 0,
           "beatmapId": 4998703,
-          "beatmapsetId": 2232531
+          "beatmapsetId": 2232531,
+          "creator": "[GB]Fomurz"
         },
         {
           "slot": "LN2",
@@ -314,7 +358,8 @@
           "name": "seatrus - Raindrop [anatha's Insane]",
           "difficulty": 0,
           "beatmapId": 5158679,
-          "beatmapsetId": 2374747
+          "beatmapsetId": 2374747,
+          "creator": "[HR]RalseiMania"
         },
         {
           "slot": "LN3",
@@ -323,7 +368,9 @@
           "name": "ILLIT - Cherish (My Love) [Cherry On Top]",
           "difficulty": 0,
           "beatmapId": 4839165,
-          "beatmapsetId": 2268395
+          "beatmapsetId": 2268395,
+          "creator": "Ilham",
+          "artistUnicode": "아일릿"
         },
         {
           "slot": "SV1",
@@ -332,7 +379,8 @@
           "name": "MK - Irresistible [Temptation]",
           "difficulty": 0,
           "beatmapId": 4226594,
-          "beatmapsetId": 2028297
+          "beatmapsetId": 2028297,
+          "creator": "HolySteven"
         },
         {
           "slot": "TB",
@@ -341,7 +389,9 @@
           "name": "Camellia - Heart of Android : Even If It's Only By Mechanism [4K Code]",
           "difficulty": 0,
           "beatmapId": 2177954,
-          "beatmapsetId": 1042122
+          "beatmapsetId": 1042122,
+          "creator": "Antalf",
+          "artistUnicode": "かめりあ"
         }
       ],
       "typeDifficulties": {
@@ -369,7 +419,8 @@
           "name": "DJ Nanasaki - Unorthodox Red (Cut Ver.) [Unorthodox Streams]",
           "difficulty": 0,
           "beatmapId": 4735204,
-          "beatmapsetId": 2231078
+          "beatmapsetId": 2231078,
+          "creator": "AstalFanBoy"
         },
         {
           "slot": "RC2",
@@ -378,7 +429,8 @@
           "name": "Feint - Tower Of Heaven (You Are Slaves) [-Enma-'s Insane // Heaven's Gate x1.1]",
           "difficulty": 0,
           "beatmapId": 5243063,
-          "beatmapsetId": 2413857
+          "beatmapsetId": 2413857,
+          "creator": "heipizhu"
         },
         {
           "slot": "RC3",
@@ -387,7 +439,10 @@
           "name": "LamazeP, Hatsune Miku - Ai No Uta [5885885858588(cut&edit)]",
           "difficulty": 0,
           "beatmapId": 5243052,
-          "beatmapsetId": 2367722
+          "beatmapsetId": 2367722,
+          "creator": "[GB]Lazy_ChenXi",
+          "artistUnicode": "ラマーズP/初音ミク",
+          "titleUnicode": "愛の詩"
         },
         {
           "slot": "RC4",
@@ -396,7 +451,8 @@
           "name": "Creo - Crystallize [PlatinumSplash's Macabre]",
           "difficulty": 0,
           "beatmapId": 5243073,
-          "beatmapsetId": 2413860
+          "beatmapsetId": 2413860,
+          "creator": "heipizhu"
         },
         {
           "slot": "RC5",
@@ -405,7 +461,9 @@
           "name": "Teinu - Chromafill [Ayu]",
           "difficulty": 0,
           "beatmapId": 4692807,
-          "beatmapsetId": 2214796
+          "beatmapsetId": 2214796,
+          "creator": "Xinhong1003",
+          "artistUnicode": "ていぬ"
         },
         {
           "slot": "RC6",
@@ -414,7 +472,8 @@
           "name": "Nanashi Mumei - A New Start (Eurobeat Remix Ver.) [Mumei Forever!]",
           "difficulty": 0,
           "beatmapId": 5242514,
-          "beatmapsetId": 2410520
+          "beatmapsetId": 2410520,
+          "creator": "[GB]sharkful"
         },
         {
           "slot": "HB1",
@@ -423,7 +482,8 @@
           "name": "litmus* - Rush-Hour [Insane]",
           "difficulty": 0,
           "beatmapId": 4761246,
-          "beatmapsetId": 2130605
+          "beatmapsetId": 2130605,
+          "creator": "Claren"
         },
         {
           "slot": "HB2",
@@ -432,7 +492,8 @@
           "name": "linear ring - enchanted love [Linear Notes(Nerfed Again...)]",
           "difficulty": 0,
           "beatmapId": 5243067,
-          "beatmapsetId": 2413859
+          "beatmapsetId": 2413859,
+          "creator": "OCLalpha"
         },
         {
           "slot": "HB3",
@@ -441,7 +502,8 @@
           "name": "tv room - Something in the Water [Stage 2: Punchdrunk]",
           "difficulty": 0,
           "beatmapId": 4632572,
-          "beatmapsetId": 2190304
+          "beatmapsetId": 2190304,
+          "creator": "epic man 2"
         },
         {
           "slot": "LN1",
@@ -450,7 +512,10 @@
           "name": "Sha Wen_Rhodonite - Hong Zhao Yuan [Phoenix]",
           "difficulty": 0,
           "beatmapId": 4791162,
-          "beatmapsetId": 2222680
+          "beatmapsetId": 2222680,
+          "creator": "Drum-Hitnormal",
+          "artistUnicode": "纱纹_Rhodonite",
+          "titleUnicode": "红昭愿"
         },
         {
           "slot": "LN2",
@@ -459,7 +524,8 @@
           "name": "Zekk - Fallen [uwu (OD7 edit)]",
           "difficulty": 0,
           "beatmapId": 5002034,
-          "beatmapsetId": 2331601
+          "beatmapsetId": 2331601,
+          "creator": "ICECAKE"
         },
         {
           "slot": "LN3",
@@ -468,7 +534,9 @@
           "name": "Sobrem & NIWASHI - A fight in Tunisia [Insane]",
           "difficulty": 0,
           "beatmapId": 4746389,
-          "beatmapsetId": 2234592
+          "beatmapsetId": 2234592,
+          "creator": "elexire",
+          "artistUnicode": "Sobrem & 庭師"
         },
         {
           "slot": "SV1",
@@ -477,7 +545,8 @@
           "name": "Eliminate - ON MY MIND (Waste My Time) [Fading Hours]",
           "difficulty": 0,
           "beatmapId": 4996382,
-          "beatmapsetId": 2329600
+          "beatmapsetId": 2329600,
+          "creator": "Usagi_"
         },
         {
           "slot": "SV2",
@@ -486,7 +555,8 @@
           "name": "Skybreak - Waterfall (Cut Ver.) [Steam Vapor]",
           "difficulty": 0,
           "beatmapId": 5243090,
-          "beatmapsetId": 2413865
+          "beatmapsetId": 2413865,
+          "creator": "[AR]lv3plane"
         },
         {
           "slot": "TB",
@@ -495,7 +565,8 @@
           "name": "ReeK - A Flower In The Snow [A journey from the beginning to the end.]",
           "difficulty": 0,
           "beatmapId": 5243065,
-          "beatmapsetId": 2413858
+          "beatmapsetId": 2413858,
+          "creator": "G1NYA"
         }
       ],
       "typeDifficulties": {

@@ -2,7 +2,7 @@
 //
 // 为什么单独一个文件:这段逻辑以前内联在 `HoverCard.tsx` 里,而那是个含 JSX + `@data` 别名导入的
 // 组件文件 —— node --test 加载不了,于是"段位必须来自实际难度"这条规则一直没法被测试锁住。
-// 这里不 import 任何运行时依赖(只 import type),等级表由调用方注入(组件注入 @data 的 JSON,
+// 这里只依赖零副作用的纯 TS 工具(difficultyCount.ts),等级表由调用方注入(组件注入 @data 的 JSON,
 // 测试注入 fs 读出来的同一份 JSON),因此两侧用的是同一套规则。
 //
 // 取值口径(2026-09-16 站长反馈后确定):
@@ -11,6 +11,7 @@
 //   ③ **绝不**用 `round.difficulty.average`(整轮所有图的平均)去冒充某个键型的段位 ——
 //      TB 尤其明显(一轮里 TB 型图可能不止一张),这就是"悬浮 TB 看到的是平均难度"的成因。
 
+import { isExMap } from './difficultyCount.ts'
 import type { Round } from './types'
 
 export interface DanLevel {
@@ -57,6 +58,39 @@ export function labelForSingleMap(map: Round['maps'][number], type: string, leve
   return rf !== null ? `~${rfDanName(rf, levels.rf)}` : ''
 }
 
+/** 按 rf/ln 分桶聚合一批混合键型谱面（供 EX 独立框与整轮默认口径共用）。 */
+function bucketedDanLabel(
+  maps: readonly Round['maps'][number][],
+  levels: DanLevels,
+  { includeTb = false }: { includeTb?: boolean } = {},
+): string {
+  const rfBucket: number[] = []
+  const lnBucket: number[] = []
+  for (const m of maps) {
+    if (m.type === 'TB' && !includeTb) continue
+    if (m.type === 'LN') {
+      const val = (m.difficultyLn ?? 0) > 0 ? m.difficultyLn! : m.difficulty
+      if (val > 0) lnBucket.push(val)
+    } else if (m.type === 'HB' || m.type === 'TB') {
+      if (m.difficulty > 0) rfBucket.push(m.difficulty)
+      if (m.difficultyLn && m.difficultyLn > 0) lnBucket.push(m.difficultyLn)
+    } else {
+      // RC / SV / SPECIAL — 存 rf 值
+      if (m.difficulty > 0) rfBucket.push(m.difficulty)
+    }
+  }
+  const parts: string[] = []
+  if (rfBucket.length > 0) {
+    const avg = rfBucket.reduce((s, d) => s + d, 0) / rfBucket.length
+    parts.push(rfDanName(avg, levels.rf))
+  }
+  if (lnBucket.length > 0) {
+    const avg = lnBucket.reduce((s, d) => s + d, 0) / lnBucket.length
+    parts.push(lnDanName(avg, levels.ln))
+  }
+  return parts.length > 0 ? `~${parts.join(' / ')}` : ''
+}
+
 export function buildDifficultyLabel(
   round: Round,
   scope: { activeFilter?: string | null; type?: string; slot?: string },
@@ -65,13 +99,19 @@ export function buildDifficultyLabel(
   const type = scope.type || scope.activeFilter
   const td = round.typeDifficulties
 
+  // EX 独立框 / EX 筛选：EX 图默认带 excludeFromDifficulty，因此不走 countable，
+  // 直接取本轮所有 EX 谱面按各自实际键型（RC/LN/HB）分桶算段位。
+  if (type === 'EX') {
+    return bucketedDanLabel(round.maps.filter(isExMap), levels, { includeTb: true })
+  }
+
   // 悬浮到**具体某个框**时,段位只来自那张图的实际值(TB 尤其重要:以前只能整型聚合,
   // 于是"悬浮 TB 看到的是平均难度")。
   // 2026-09-17 站长补充规则:一轮里只有**一张** TB 时才用它的实际难度;**两张及以上回到平均**
   // (拆框只是显示分开,段位仍按该键型的平均给)。
   // 找不到对应槽位(或槽位名其实是键型名)时退回下面的聚合口径,不要显示成空。
   if (type && scope.slot) {
-    const sameType = countable(round.maps).filter((m) => m.type === type)
+    const sameType = countable(round.maps).filter((m) => m.type === type && !isExMap(m))
     if (sameType.length === 1) {
       const single = labelForSingleMap(sameType[0], type, levels)
       if (single) return single
@@ -115,17 +155,17 @@ export function buildDifficultyLabel(
   }
 
   if (type === 'LN') {
-    const diffs = countable(round.maps).filter((m) => m.type === 'LN').map((m) => m.difficulty).filter((d) => d > 0)
+    const diffs = countable(round.maps).filter((m) => m.type === 'LN' && !isExMap(m)).map((m) => m.difficulty).filter((d) => d > 0)
     if (diffs.length === 0) return ''
     return `~${lnDanName(diffs.reduce((s, d) => s + d, 0) / diffs.length, levels.ln)}`
   }
   if (type === 'RC' || type === 'SV') {
-    const diffs = countable(round.maps).filter((m) => m.type === type).map((m) => m.difficulty).filter((d) => d > 0)
+    const diffs = countable(round.maps).filter((m) => m.type === type && !isExMap(m)).map((m) => m.difficulty).filter((d) => d > 0)
     if (diffs.length === 0) return ''
     return `~${rfDanName(diffs.reduce((s, d) => s + d, 0) / diffs.length, levels.rf)}`
   }
   if (type === 'HB') {
-    const typeMaps = countable(round.maps).filter((m) => m.type === 'HB')
+    const typeMaps = countable(round.maps).filter((m) => m.type === 'HB' && !isExMap(m))
     const rfs = typeMaps.map((m) => m.difficulty).filter((d) => d > 0)
     const lns = typeMaps.map((m) => m.difficultyLn ?? 0).filter((d) => d > 0)
     const parts: string[] = []
@@ -136,7 +176,7 @@ export function buildDifficultyLabel(
   if (type === 'TB') {
     // 一轮两张及以上 TB(或悬浮的不是具体框)走这里:按该键型的**平均**给段位(站长 2026-09-17)。
     // 只统计有值的图(0 不参与平均);全都没值时退到整轮平均,再没有就不显示。
-    const typeMaps = countable(round.maps).filter((m) => m.type === 'TB')
+    const typeMaps = countable(round.maps).filter((m) => m.type === 'TB' && !isExMap(m))
     const rfs = typeMaps.map((m) => m.difficulty).filter((d) => d > 0)
     const lns = typeMaps.map((m) => m.difficultyLn ?? 0).filter((d) => d > 0)
     const parts: string[] = []
@@ -150,30 +190,7 @@ export function buildDifficultyLabel(
   //   按 type 分成 rf 桶(RC/SV + HB.difficulty) 和 ln 桶(LN.difficulty + HB.difficultyLn)。
   //   TB 完全排除。桶为空就不显示对应段位;两边都空就什么都不显示。
   //   避免 o!mln4 那种只有 LN+TB 的比赛显示 rf 段位。
-  const rfBucket: number[] = []
-  const lnBucket: number[] = []
-  for (const m of countable(round.maps)) {
-    if (m.type === 'TB') continue
-    if (m.type === 'LN') {
-      if (m.difficulty > 0) lnBucket.push(m.difficulty)
-    } else if (m.type === 'HB') {
-      if (m.difficulty > 0) rfBucket.push(m.difficulty)
-      if (m.difficultyLn && m.difficultyLn > 0) lnBucket.push(m.difficultyLn)
-    } else {
-      // RC / SV / SPECIAL — 存 rf 值
-      if (m.difficulty > 0) rfBucket.push(m.difficulty)
-    }
-  }
-  const parts: string[] = []
-  if (rfBucket.length > 0) {
-    const avg = rfBucket.reduce((s, d) => s + d, 0) / rfBucket.length
-    parts.push(rfDanName(avg, levels.rf))
-  }
-  if (lnBucket.length > 0) {
-    const avg = lnBucket.reduce((s, d) => s + d, 0) / lnBucket.length
-    parts.push(lnDanName(avg, levels.ln))
-  }
-  return parts.length > 0 ? `~${parts.join(' / ')}` : ''
+  return bucketedDanLabel(countable(round.maps), levels)
 }
 
 // 主档 = numericValue 落在整数上(α=11、β=12、rf10=10...)。副档 = ±0.3 偏移档(α+/α-)。
@@ -221,7 +238,10 @@ export function danBand(
 // 取值口径与 LadderView 的框高一致:RC/SV 用 difficulty;LN 用 difficulty(存的就是 ln 值);
 // HB/TB 两侧各有:rf 用 difficulty、ln 用 difficultyLn。
 export function liveLabelForType(round: Round, type: string, levels: DanLevels): string | null {
-  const maps = countable(round.maps).filter((m) => m.type === type)
+  if (type === 'EX') {
+    return bucketedDanLabel(round.maps.filter(isExMap), levels, { includeTb: true }) || null
+  }
+  const maps = countable(round.maps).filter((m) => m.type === type && !isExMap(m))
   if (maps.length === 0) return null
   const avgOf = (values: number[]) =>
     values.length > 0 ? values.reduce((sum, value) => sum + value, 0) / values.length : null

@@ -2,15 +2,30 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import referencesData from '@data/references.json'
+import reformDanData from '@data/scales/reform-dan.json'
 import { getDifficultyColor } from '@/lib/difficulty'
 import { useT } from '@/lib/i18n'
 import { createLadderAxis } from '@/lib/ladderAxis'
-import { layoutReferencePoints, REFERENCE_LABEL_HEIGHT } from '@/lib/referencePointLayout'
+import { plotOffsetY } from '@/lib/ladderGeometry'
+import {
+  createReferencePreviewBounds,
+  layoutReferencePreviewPoints,
+  REFERENCE_PREVIEW_MAX_DAN,
+  REFERENCE_PREVIEW_MIN_DAN,
+} from '@/lib/referencePointLayout'
 import type { ReferencePoint } from '@/lib/types'
 import { useViewStore } from '@/stores/viewStore'
 
-const PREVIEW_HEIGHT = 500
+const PREVIEW_PLOT_HEIGHT = 640
+const PREVIEW_PAD_Y = 16
 const isLocalPreview = process.env.NODE_ENV === 'development'
+
+const PREVIEW_MAJOR_TICKS = (reformDanData.levels as { id: string; name: string; numericValue: number }[])
+  .filter((level) =>
+    Number.isInteger(level.numericValue)
+    && level.numericValue >= REFERENCE_PREVIEW_MIN_DAN
+    && level.numericValue <= REFERENCE_PREVIEW_MAX_DAN,
+  )
 
 export function ReferencesEditor() {
   const t = useT()
@@ -19,7 +34,6 @@ export function ReferencesEditor() {
   const spacing = useViewStore(state => state.spacing)
   const rfAnchor = useViewStore(state => state.rfAnchor)
   const lnAnchor = useViewStore(state => state.lnAnchor)
-  const showHighRanks = useViewStore(state => state.showHighRanks)
   const [points, setPoints] = useState<ReferencePoint[]>(isLocalPreview ? referencesData.points as ReferencePoint[] : [])
   const [sha, setSha] = useState<string | null>(null)
   const [loading, setLoading] = useState(!isLocalPreview)
@@ -93,8 +107,16 @@ export function ReferencesEditor() {
     return <div className="p-8 text-center text-gray-400 dark:text-neutral-500 text-sm">{t('refs.loading')}</div>
   }
 
-  const axis = createLadderAxis(spacing, rfAnchor, lnAnchor, showHighRanks)
-  const previewPoints = layoutReferencePoints(points, axis, PREVIEW_HEIGHT)
+  const axis = createLadderAxis(spacing, rfAnchor, lnAnchor, true)
+  const previewBounds = createReferencePreviewBounds(axis)
+  const previewPoints = layoutReferencePreviewPoints(points, axis, PREVIEW_PLOT_HEIGHT)
+  const previewTicks = PREVIEW_MAJOR_TICKS.map((level) => ({
+    ...level,
+    y: PREVIEW_PAD_Y + plotOffsetY(axis.project(level.numericValue, 'rf'), PREVIEW_PLOT_HEIGHT, previewBounds),
+  }))
+  const rfPreviewPoints = previewPoints.filter((item) => item.point.type !== 'ln')
+  const lnPreviewPoints = previewPoints.filter((item) => item.point.type === 'ln')
+  const previewTotalHeight = PREVIEW_PLOT_HEIGHT + PREVIEW_PAD_Y * 2
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -174,25 +196,81 @@ export function ReferencesEditor() {
       </div>
 
       <div className="bg-white dark:bg-neutral-900 rounded-lg border border-gray-200 dark:border-neutral-800 shadow-sm p-4">
-        <h3 className="text-sm font-medium text-gray-900 dark:text-neutral-100 mb-3">{t('refs.preview.title')}</h3>
+        <h3 className="text-sm font-medium text-gray-900 dark:text-neutral-100 mb-1.5">{t('refs.preview.title')}</h3>
         <p className="text-xs text-gray-400 dark:text-neutral-500 mb-2">{t('refs.preview.hint')}</p>
-        <div className="border border-gray-100 dark:border-neutral-800 rounded overflow-hidden">
-          <div data-reference-preview className="relative" style={{ height: PREVIEW_HEIGHT }}>
-            {previewPoints.map(({ point, y }, i) => {
-              const isLn = point.type === 'ln'
-              return (
+        <div className="border border-gray-100 dark:border-neutral-800 rounded overflow-hidden bg-gray-50/40 dark:bg-neutral-950/40">
+          <div className="grid grid-cols-[36px_1fr_1fr] border-b border-gray-100 dark:border-neutral-800 text-[11px] font-medium text-gray-400 dark:text-neutral-500">
+            <div className="py-1 text-center border-r border-gray-100 dark:border-neutral-800">1–η</div>
+            <div className="py-1 px-2 text-purple-600 dark:text-purple-300 border-r border-gray-100 dark:border-neutral-800">RF</div>
+            <div className="py-1 px-2 text-indigo-600 dark:text-indigo-300">LN</div>
+          </div>
+          <div data-reference-preview className="relative" style={{ height: previewTotalHeight }}>
+            {/* 1–η 刻度与水平参考线 */}
+            {previewTicks.map((tick) => (
+              <div
+                key={tick.id}
+                className="pointer-events-none absolute inset-x-0 flex items-center"
+                style={{ top: tick.y, transform: 'translateY(-50%)' }}
+              >
+                <span className="w-9 shrink-0 pr-1.5 text-right font-mono text-[10px] text-gray-400 dark:text-neutral-500">
+                  {tick.name}
+                </span>
+                <div className="flex-1 border-t border-dashed border-gray-200/80 dark:border-neutral-800/80" />
+              </div>
+            ))}
+
+            {/* 垂直分隔线：刻度轴 | RF | LN */}
+            <div className="pointer-events-none absolute inset-y-0 left-9 w-px bg-gray-200 dark:bg-neutral-800" />
+            <div
+              className="pointer-events-none absolute inset-y-0 w-px bg-gray-200/70 dark:bg-neutral-800/70"
+              style={{ left: 'calc(36px + (100% - 36px) / 2)' }}
+            />
+
+            {/* RF 列（真实 Y 位置，允许重叠，悬停置顶） */}
+            <div
+              className="absolute inset-y-0"
+              style={{ left: 36, width: 'calc((100% - 36px) / 2)' }}
+            >
+              {rfPreviewPoints.map(({ point, y, height, wrapped, outOfRange }, i) => (
                 <div
-                  key={i}
-                  className="absolute left-0 right-0 flex items-center px-2"
-                  style={{ top: y - REFERENCE_LABEL_HEIGHT / 2, height: REFERENCE_LABEL_HEIGHT }}
+                  key={`rf-${point.label}-${i}`}
+                  title={`${point.label} (${point.difficulty})`}
+                  className="group absolute left-0 right-0 flex items-center px-1.5 rounded transition-colors hover:z-20 hover:bg-white/95 dark:hover:bg-neutral-900/95"
+                  style={{ top: PREVIEW_PAD_Y + y - height / 2, height }}
                 >
-                  <div className={`w-4 h-px mr-2 ${isLn ? 'bg-indigo-400' : 'bg-purple-400'}`} />
-                  <span className={`text-xs truncate ${isLn ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-neutral-300'}`}>{point.label}</span>
-                  <span className="text-xs text-gray-400 dark:text-neutral-500 ml-auto pl-2 shrink-0 font-mono">{point.difficulty}</span>
+                  <div className="w-2.5 h-px mr-1.5 shrink-0 bg-purple-400" />
+                  <span className={`text-[11px] text-gray-700 dark:text-neutral-200 ${wrapped ? 'leading-[13px] whitespace-normal break-words line-clamp-3' : 'truncate'}`}>
+                    {outOfRange === 'above' ? '↑ ' : outOfRange === 'below' ? '↓ ' : ''}{point.label}
+                  </span>
+                  <span className="ml-auto pl-1.5 shrink-0 font-mono text-[10px] text-gray-400 dark:text-neutral-500">
+                    {point.difficulty}
+                  </span>
                 </div>
-              )
-            })}
-            <div className="absolute inset-y-0 left-0 w-px bg-gray-200 dark:bg-neutral-700" style={{ marginLeft: '4px' }} />
+              ))}
+            </div>
+
+            {/* LN 列（真实 Y 位置，允许重叠，悬停置顶） */}
+            <div
+              className="absolute inset-y-0 right-0"
+              style={{ width: 'calc((100% - 36px) / 2)' }}
+            >
+              {lnPreviewPoints.map(({ point, y, height, wrapped, outOfRange }, i) => (
+                <div
+                  key={`ln-${point.label}-${i}`}
+                  title={`${point.label} (LN ${point.difficulty})`}
+                  className="group absolute left-0 right-0 flex items-center px-1.5 rounded transition-colors hover:z-20 hover:bg-white/95 dark:hover:bg-neutral-900/95"
+                  style={{ top: PREVIEW_PAD_Y + y - height / 2, height }}
+                >
+                  <div className="w-2.5 h-px mr-1.5 shrink-0 bg-indigo-400" />
+                  <span className={`text-[11px] text-indigo-600 dark:text-indigo-300 ${wrapped ? 'leading-[13px] whitespace-normal break-words line-clamp-3' : 'truncate'}`}>
+                    {outOfRange === 'above' ? '↑ ' : outOfRange === 'below' ? '↓ ' : ''}{point.label}
+                  </span>
+                  <span className="ml-auto pl-1.5 shrink-0 font-mono text-[10px] text-gray-400 dark:text-neutral-500">
+                    {point.difficulty}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

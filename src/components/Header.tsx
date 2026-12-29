@@ -14,6 +14,7 @@ import { useViewStore } from '@/stores/viewStore'
 import { usePrefsStore } from '@/stores/prefsStore'
 import { tournaments } from '@/generated/tournaments'
 import { useT, type MessageKey } from '@/lib/i18n'
+import { isExMap } from '@/lib/difficultyCount'
 import { getPatternFamilyTheme } from '@/lib/patternTheme'
 
 const VIEW_MODES = [
@@ -22,7 +23,7 @@ const VIEW_MODES = [
   { key: 'type' as const, labelKey: 'header.viewMode.type' as MessageKey },
 ]
 
-const STANDARD_TYPES = ['RC', 'HB', 'LN', 'SV', 'TB']
+const STANDARD_TYPES = ['RC', 'HB', 'LN', 'SV', 'TB', 'EX']
 
 function getAllTypes(): string[] {
   const seen = new Set<string>()
@@ -30,6 +31,7 @@ function getAllTypes(): string[] {
     for (const r of t.rounds) {
       for (const m of r.maps) {
         seen.add(m.type)
+        if (isExMap(m)) seen.add('EX')
       }
     }
   }

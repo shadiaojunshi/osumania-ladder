@@ -138,6 +138,51 @@ test('sort respects activeFilter, hideQualifiers, and max-desc ceiling sorting',
   assert.deepEqual(tbSorted.map((t) => t.id), ['TB_HIGH', 'TB_LOW'])
 })
 
+test('sort keeps excluded EX/AC in min/max bounds while excluding them from avg, and supports EX filter', () => {
+  const axis = createLadderAxis('linear', 10, 10, false)
+  const withEx = makeTournament('WITH_EX', [{
+    id: 'gf', name: 'GF', abbreviation: 'GF', order: 1,
+    difficulty: { min: 10, max: 12, average: 11 },
+    maps: [
+      { slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 10 },
+      { slot: 'RC2', type: 'RC', realType: 'JS', difficulty: 12 },
+      { slot: 'AC1', type: 'RC', realType: 'SS', difficulty: 8, excludeFromDifficulty: true },
+      { slot: 'EX1', type: 'RC', realType: 'JS', difficulty: 16, excludeFromDifficulty: true },
+    ],
+  }])
+  const higherEx = makeTournament('HIGHER_EX', [{
+    id: 'gf', name: 'GF', abbreviation: 'GF', order: 1,
+    difficulty: { min: 9, max: 9, average: 9 },
+    maps: [
+      { slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 9 },
+      { slot: 'LNX', type: 'LN', realType: 'RE', difficulty: 18, excludeFromDifficulty: true },
+    ],
+  }])
+  const noEx = makeTournament('NO_EX', [{
+    id: 'gf', name: 'GF', abbreviation: 'GF', order: 1,
+    difficulty: { min: 13, max: 13, average: 13 },
+    maps: [{ slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 13 }],
+  }])
+
+  // 默认口径：min/max 含 AC/EX（与框高一致），avg 只算可统计谱面（10/12 → 11）
+  const metric = computeTournamentSortMetric(withEx, { activeFilter: null, hideQualifiers: false, roundFilter: null, axis })
+  assert.deepEqual(metric, { min: 8, max: 16, mid: 12, avg: 11 })
+
+  // EX 筛选：仅按 EX 谱面排序，无 EX 比赛沉底
+  assert.equal(
+    computeTournamentSortMetric(noEx, { activeFilter: 'EX', hideQualifiers: false, roundFilter: null, axis }),
+    null,
+  )
+  const exSorted = sortTournamentsForLadder([noEx, withEx, higherEx], {
+    sortMode: 'difficulty-desc',
+    activeFilter: 'EX',
+    hideQualifiers: false,
+    roundFilter: null,
+    axis,
+  })
+  assert.deepEqual(exSorted.map((t) => t.id), ['HIGHER_EX', 'WITH_EX', 'NO_EX'])
+})
+
 test('round stacking separates close labels symmetrically and nearest-label hit splits midpoint evenly', () => {
   const placed = computeRoundStacking(
     [

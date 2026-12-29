@@ -3,7 +3,7 @@
 import type { Round, Tournament } from '@/lib/types'
 import { useViewStore } from '@/stores/viewStore'
 import { useT } from '@/lib/i18n'
-import { countableMaps } from '@/lib/difficultyCount'
+import { countableMaps, isExMap } from '@/lib/difficultyCount'
 import { getDifficultyColor } from '@/lib/difficulty'
 import { buildDifficultyLabel, type DanLevel, type DanLevels } from '@/lib/danLabels'
 import reformDanData from '@data/scales/reform-dan.json'
@@ -45,16 +45,19 @@ export function HoverCard({
   const cardX = typeof window !== 'undefined' ? Math.max(8, Math.min(x + 12, window.innerWidth - 304)) : x + 12
   const cardY = typeof window !== 'undefined' ? Math.max(8, Math.min(y + 12, window.innerHeight - 260)) : y + 12
 
-  const typeMaps = countableMaps(round.maps).filter((m) => {
-    if (hoveredType) {
-      if (m.type !== hoveredType) return false
-      return hoveredSlot ? (m.slot || m.type) === hoveredSlot : true
-    }
-    if (activeFilter) {
-      return m.type === activeFilter || m.realType === activeFilter
-    }
-    return m.type !== 'TB'
-  })
+  const isExScope = hoveredType === 'EX' || (!hoveredType && activeFilter === 'EX')
+  const typeMaps = isExScope
+    ? round.maps.filter(isExMap)
+    : countableMaps(round.maps).filter((m) => {
+        if (hoveredType) {
+          if (isExMap(m) || m.type !== hoveredType) return false
+          return hoveredSlot ? (m.slot || m.type) === hoveredSlot : true
+        }
+        if (activeFilter) {
+          return !isExMap(m) && (m.type === activeFilter || m.realType === activeFilter)
+        }
+        return m.type !== 'TB'
+      })
   let minDiff: number, maxDiff: number
   const ratedVals = typeMaps.map((m) => m.difficultyLn || m.difficulty).filter((d) => d > 0)
   if (ratedVals.length > 0) {

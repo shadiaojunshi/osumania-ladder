@@ -20,7 +20,7 @@ process.env.R2_ACCESS_KEY = 'test-key'
 process.env.R2_SECRET_KEY = 'test-secret'
 
 const require = createRequire(import.meta.url)
-const { rewriteOsu, packCountFor, packSizeFor, compareTournamentsForSources, writeIdentityReport, countIdentityIssues, resolveDownloadConcurrency, DEFAULT_DOWNLOAD_CONCURRENCY, MAX_DOWNLOAD_CONCURRENCY, splitIntoPacks, resolveSplitMode, DEFAULT_SPLIT_MODE } = require('./generate-pack.js')
+const { rewriteOsu, buildPackEntryMetadata, buildPackHeaderOsu, PACK_HEADER_OSU_NAME, PACK_ARTIST_LABEL, PACK_CREATOR_LABEL, packCountFor, packSizeFor, compareTournamentsForSources, writeIdentityReport, countIdentityIssues, resolveDownloadConcurrency, DEFAULT_DOWNLOAD_CONCURRENCY, MAX_DOWNLOAD_CONCURRENCY, splitIntoPacks, resolveSplitMode, DEFAULT_SPLIT_MODE } = require('./generate-pack.js')
 const generatePackSource = fs.readFileSync(new URL('./generate-pack.js', import.meta.url), 'utf8')
 
 test('TB alone uses the strict 50-chart cap and evenly splits all counts', () => {
@@ -143,9 +143,15 @@ test('其余改写照旧:标题/艺术家/作者/版本/ID/来源/标签/音频/
   assert.match(out, /^0,0,"bg\.jpg"/m)
 })
 
-test('发布包作者使用标题大小写', () => {
-  assert.match(generatePackSource, /newCreator:\s*'Various Mappers, Compiled by the osu!mania Ladder Team'/)
-  assert.match(generatePackSource, /Creator:Various Mappers, Compiled by the osu!mania Ladder Team/)
+test('发布包首图占位与默认作者使用标题大小写，且提示勿删', () => {
+  assert.equal(PACK_ARTIST_LABEL, 'Various Artists')
+  assert.equal(PACK_CREATOR_LABEL, 'Various Mappers, Compiled by the osu!mania Ladder Team')
+  assert.equal(PACK_HEADER_OSU_NAME, '000 - Pack Info (DO NOT DELETE).osu')
+  const header = buildPackHeaderOsu('4K Tournament Release Pack 1')
+  assert.match(header, /\nTitle:4K Tournament Release Pack 1\n/)
+  assert.match(header, /\nArtist:Various Artists\n/)
+  assert.match(header, /\nCreator:Various Mappers, Compiled by the osu!mania Ladder Team\n/)
+  assert.match(header, /\nVersion:000 - Pack Info \(DO NOT DELETE\)\n/)
   assert.doesNotMatch(generatePackSource, /various mappers,compiled by the osu!mania Ladder Team/)
 })
 
@@ -542,4 +548,53 @@ test('包内来源顺序：缺 priority 当 0 排最后；第三级是缩写、�
   const dupB = { id: 'bbb', abbreviation: 'SAME', year: 2024, priority: 2 }
   assert.ok(compareTournamentsForSources(dupA, dupB) < 0)
   assert.equal(compareTournamentsForSources(dupA, dupB) === 0, false, '重名比赛也必须能分出先后')
+})
+
+test('合包元数据解析：重传提取最新实际谱师、去掉难度名开头重复的 xxx\'s 并写入 Tags', () => {
+  const credits = {
+    renames: { myst: 'NewMyst' },
+    keepCreator: [],
+    mapOverrides: {},
+  }
+  const { newArtist, newArtistUnicode, newCreator, newVersion, newTags } = buildPackEntryMetadata({
+    meta: {
+      artist: 'RoughSketch',
+      artistUnicode: 'ラフスケッチ',
+      title: 'Booths of Fighters',
+      titleUnicode: 'Booths of Fighters',
+      creator: 'Lott',
+      version: 'myst\'s "Barrage of LN" (edit)',
+    },
+    map: {
+      realType: 'LN',
+      isNsv: false,
+      sources: [{ tournamentAbbr: 'MWC 2025', roundAbbr: 'GF', slot: 'LN1', packAsOverridden: false }],
+    },
+    contentKey: '0123456789abcdef',
+    credits,
+  })
+  assert.equal(
+    newVersion,
+    '(MWC 2025 GF LN1) RoughSketch - Booths of Fighters [NewMyst] ("Barrage of LN" (edit))',
+  )
+  assert.equal(newArtist, 'RoughSketch')
+  assert.equal(newArtistUnicode, 'ラフスケッチ')
+  assert.equal(newCreator, 'NewMyst')
+  assert.equal(newTags, 'RoughSketch ラフスケッチ Booths of Fighters NewMyst Lott myst')
+
+  const out = rewriteOsu(sampleOsu('8'), {
+    newTitle: '4K Tournament Release Pack 1',
+    newArtist,
+    newArtistUnicode,
+    newCreator,
+    newVersion,
+    newAudioFilename: 'audio.mp3',
+    newBgFilename: 'bg.jpg',
+    newTags,
+  })
+  assert.match(out, /\nArtist:RoughSketch\n/)
+  assert.match(out, /\nArtistUnicode:ラフスケッチ\n/)
+  assert.match(out, /\nCreator:NewMyst\n/)
+  assert.match(out, /\nTags:RoughSketch ラフスケッチ Booths of Fighters NewMyst Lott myst\n/)
+  assert.equal(out.split('\n').length, sampleOsu('8').split('\n').length)
 })

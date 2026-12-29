@@ -25,7 +25,8 @@
           "name": "yax03 - stresstest (Cut Ver.) [Stage 1: Undefined]",
           "difficulty": 0,
           "beatmapId": 4821296,
-          "beatmapsetId": 2264648
+          "beatmapsetId": 2264648,
+          "creator": "AlexDunk"
         },
         {
           "slot": "ST2",
@@ -34,7 +35,8 @@
           "name": "Mili - Painful Death for the Lactose Intolerant [Stage 2: Conformity]",
           "difficulty": 7.72,
           "beatmapId": 4821294,
-          "beatmapsetId": 2264647
+          "beatmapsetId": 2264647,
+          "creator": "KimMui"
         },
         {
           "slot": "ST3",
@@ -72,7 +74,9 @@
           "difficulty": 10.81,
           "beatmapId": 4821304,
           "beatmapsetId": 2264655,
-          "difficultyLn": 10.8
+          "difficultyLn": 10.8,
+          "creator": "Saemitsu",
+          "artistUnicode": "MisoilePunch♪"
         },
         {
           "slot": "ST7",
@@ -126,7 +130,9 @@
           "name": "w_tre - FIONA [Carefree 1.05x (157bpm)]",
           "difficulty": 9.62,
           "beatmapId": 3760958,
-          "beatmapsetId": 1832244
+          "beatmapsetId": 1832244,
+          "creator": "Mipha-",
+          "titleUnicode": "피어나"
         },
         {
           "slot": "RC2",
@@ -144,7 +150,8 @@
           "name": "DJ SHARPNEL - SHIND BAD [Nagisa 1.2x (237bpm)]",
           "difficulty": 9.84,
           "beatmapId": 3266283,
-          "beatmapsetId": 1386270
+          "beatmapsetId": 1386270,
+          "creator": "Shoegazer"
         },
         {
           "slot": "RC4",
@@ -171,7 +178,9 @@
           "name": "NewJeans - ETA [Caught Red-handed]",
           "difficulty": 8.57,
           "beatmapId": 4748118,
-          "beatmapsetId": 2235207
+          "beatmapsetId": 2235207,
+          "creator": "Micleak",
+          "artistUnicode": "뉴진스"
         },
         {
           "slot": "RC7",
@@ -189,7 +198,9 @@
           "difficulty": 9.87,
           "beatmapId": 4713757,
           "beatmapsetId": 2222976,
-          "difficultyLn": 9.2
+          "difficultyLn": 9.2,
+          "creator": "Micleak",
+          "artistUnicode": "翡乃イスカ"
         },
         {
           "slot": "HB2",
@@ -218,7 +229,9 @@
           "name": "Dreamcatcher - Chase Me [Paralysis]",
           "difficulty": 7,
           "beatmapId": 4715015,
-          "beatmapsetId": 2223502
+          "beatmapsetId": 2223502,
+          "creator": "fvrex",
+          "artistUnicode": "드림캐쳐"
         },
         {
           "slot": "LN2",
@@ -236,7 +249,8 @@
           "name": "nitro - qualia -ideaesthesia- [interperception]",
           "difficulty": 8.6,
           "beatmapId": 3842429,
-          "beatmapsetId": 1867902
+          "beatmapsetId": 1867902,
+          "creator": "doctormango"
         },
         {
           "slot": "LN4",
@@ -245,7 +259,10 @@
           "name": "Kairiki Bear feat. Hatsune Miku - MELLOMELLOID [I LOVE]",
           "difficulty": 8.4,
           "beatmapId": 4664763,
-          "beatmapsetId": 2203770
+          "beatmapsetId": 2203770,
+          "creator": "Micleak",
+          "artistUnicode": "かいりきベア feat. 初音ミク",
+          "titleUnicode": "メロメロイド"
         },
         {
           "slot": "SV1",
@@ -376,7 +393,8 @@
           "difficulty": 9.8,
           "beatmapId": 4615367,
           "beatmapsetId": 2183977,
-          "difficultyLn": 10.2
+          "difficultyLn": 10.2,
+          "creator": "Saemitsu"
         },
         {
           "slot": "HB2",
@@ -396,7 +414,8 @@
           "difficulty": 9.9,
           "beatmapId": 4541570,
           "beatmapsetId": 2154823,
-          "difficultyLn": 8.6
+          "difficultyLn": 8.6,
+          "creator": "TheFunk"
         },
         {
           "slot": "LN1",
@@ -432,7 +451,8 @@
           "name": "Feryquitous - Ordirehv [Spellbinding 1.05x]",
           "difficulty": 9.8,
           "beatmapId": 4723727,
-          "beatmapsetId": 2226727
+          "beatmapsetId": 2226727,
+          "creator": "Micleak"
         },
         {
           "slot": "SV1",
@@ -441,7 +461,8 @@
           "name": "Akira Complex - MANTIS (Arcaea Ultra-Bloodrush VIP) feat. kiraku [tomorrow comes from the ashes of yesterday]",
           "difficulty": 0,
           "beatmapId": 4250275,
-          "beatmapsetId": 2037828
+          "beatmapsetId": 2037828,
+          "creator": "Orca-"
         },
         {
           "slot": "SV2",
@@ -499,7 +520,8 @@
           "name": "Yooh - Decoy [speed]",
           "difficulty": 12.45,
           "beatmapId": 4844640,
-          "beatmapsetId": 2273982
+          "beatmapsetId": 2273982,
+          "creator": "Eclipse-"
         },
         {
           "slot": "RC2",
@@ -526,7 +548,8 @@
           "name": "lapix - Submerge Serenade [Inundate]",
           "difficulty": 11.62,
           "beatmapId": 4554587,
-          "beatmapsetId": 2159989
+          "beatmapsetId": 2159989,
+          "creator": "elexire"
         },
         {
           "slot": "RC5",
@@ -582,7 +605,8 @@
           "difficulty": 10.11,
           "beatmapId": 4018544,
           "beatmapsetId": 1942708,
-          "difficultyLn": 10.4
+          "difficultyLn": 10.4,
+          "creator": "TheFunk"
         },
         {
           "slot": "HB3",
@@ -602,7 +626,8 @@
           "difficulty": 10.43,
           "beatmapId": 4653957,
           "beatmapsetId": 2199115,
-          "difficultyLn": 10
+          "difficultyLn": 10,
+          "creator": "CrewK"
         },
         {
           "slot": "LN1",

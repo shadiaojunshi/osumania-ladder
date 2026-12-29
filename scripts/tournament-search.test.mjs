@@ -230,3 +230,95 @@ test('标点只是被折掉,夹在词中间时两边照样能各自命中', () =
   assert.equal(searchTournaments(fieldIndex, '!!!osu!mania!!!')[0]?.tournamentMatch, true)
   assert.equal(searchTournaments(fieldIndex, '4-digit')[0]?.tournamentMatch, true, '连字符折成空格后仍是词首命中')
 })
+
+// ---------- 曲师 / 谱师搜索 + 改名别名 + 重传实际谱师（2026-12-29）----------
+
+const creditFixture = {
+  renames: { myst: 'MystRenamed', OldSolo: 'NewSolo' },
+  keepCreator: [],
+  mapOverrides: { 'cup/gf/HB1': 'guise' },
+}
+
+const artistMapperIndex = createTournamentSearchIndex(
+  [
+    {
+      id: 'cup',
+      name: 'Test Cup',
+      abbreviation: 'TCUP',
+      year: 2026,
+      keyCount: 4,
+      rounds: [
+        {
+          id: 'gf',
+          name: 'Grand Finals',
+          abbreviation: 'GF',
+          order: 1,
+          difficulty: { min: 10, max: 12, average: 11 },
+          maps: [
+            {
+              slot: 'RC1',
+              type: 'RC',
+              realType: 'SS',
+              difficulty: 11,
+              name: 'Camellia - Myst Song [myst\'s "Barrage of LN" (edit)]',
+              artistUnicode: 'かめりあ',
+              titleUnicode: 'ミスト曲',
+              creator: 'Lott',
+              beatmapId: 1001,
+            },
+            {
+              slot: 'LN1',
+              type: 'LN',
+              realType: 'RE',
+              difficulty: 11,
+              name: 'Frums - Camellia Tribute [Salty Mermaid\'s Insane]',
+              creator: 'OldSolo',
+              beatmapId: 1002,
+            },
+            {
+              slot: 'HB1',
+              type: 'HB',
+              realType: 'HB1',
+              difficulty: 12,
+              name: 'Frums - Mu [g--uis..-e\'s ..-.in..-s-a..-ne.-. (ed.it)]',
+              creator: 'Poity',
+              beatmapId: 1003,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  creditFixture,
+)
+
+test('自由搜索命中 Unicode 曲师/曲名、重传提取的实际谱师、覆盖谱师以及改名前后昵称', () => {
+  const slotsOf = (q) => searchTournaments(artistMapperIndex, q).flatMap((r) => r.maps.map((m) => m.map.slot))
+  assert.deepEqual(slotsOf('かめりあ'), ['RC1'], '日文 Unicode 曲师')
+  assert.deepEqual(slotsOf('ミスト曲'), ['RC1'], '日文 Unicode 曲名')
+  assert.deepEqual(slotsOf('MystRenamed'), ['RC1'], '改名后的最新谱师名')
+  assert.deepEqual(slotsOf('myst'), ['RC1'], '改名前的旧谱师名仍可搜到')
+  assert.deepEqual(slotsOf('Lott'), ['RC1'], '原上传者仍可搜到')
+  assert.deepEqual(slotsOf('guise'), ['HB1'], '显式覆盖的实际谱师')
+
+  // 搜索命中结果附带归一化后的最新实际谱师
+  const rc1Match = searchTournaments(artistMapperIndex, 'MystRenamed')[0].maps[0]
+  assert.equal(rc1Match.mapper, 'MystRenamed')
+})
+
+test('支持 artist:/曲师: 与 mapper:/creator:/谱师: 精确字段前缀（不误命中歌名）', () => {
+  const slotsOf = (q) => searchTournaments(artistMapperIndex, q).flatMap((r) => r.maps.map((m) => m.map.slot))
+  // LN1 的歌名里有 "Camellia Tribute"，但曲师是 Frums → artist:Camellia 只能命中 RC1
+  assert.deepEqual(slotsOf('artist:Camellia'), ['RC1'])
+  assert.deepEqual(slotsOf('曲师：かめりあ'), ['RC1'])
+  // RC1 的歌名里有 "Myst Song"，但测试 mapper: 前缀只查谱师
+  assert.deepEqual(slotsOf('mapper:MystRenamed'), ['RC1'])
+  assert.deepEqual(slotsOf('谱师:myst'), ['RC1'])
+  assert.deepEqual(slotsOf('mapper:"Salty Mermaid"'), ['LN1'])
+  assert.deepEqual(slotsOf('creator:Poity'), ['HB1'])
+  assert.deepEqual(slotsOf('TCUP mapper:guise'), ['HB1'])
+  // 带字段前缀的查询不产生整场/轮次命中，悬空前缀返回空
+  assert.equal(searchTournaments(artistMapperIndex, 'artist:Camellia')[0].tournamentMatch, false)
+  assert.deepEqual(searchTournaments(artistMapperIndex, 'artist:'), [])
+  assert.deepEqual(searchTournaments(artistMapperIndex, '谱师：'), [])
+})

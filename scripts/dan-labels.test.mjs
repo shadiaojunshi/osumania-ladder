@@ -122,6 +122,38 @@ test('勾了"不参与难度统计"的图不参与聚合', () => {
   assert.equal(buildDifficultyLabel(target, { type: 'RC' }, levels), `~${rfDanName(10, levels.rf)}`)
 })
 
+test('EX 独立框与 EX 筛选：只按本轮 EX 谱面分桶算段位，且 EX 不污染常规键型', () => {
+  const target = round([
+    map({ slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 10 }),
+    map({ slot: 'LN1', type: 'LN', realType: 'RE', difficulty: 11 }),
+    map({ slot: 'EX1', type: 'RC', realType: 'JS', difficulty: 14, excludeFromDifficulty: true }),
+    map({ slot: 'LNX', type: 'LN', realType: 'RE', difficulty: 15, excludeFromDifficulty: true }),
+    map({ slot: 'HB-EX', type: 'HB', realType: 'HB1', difficulty: 12, difficultyLn: 13, excludeFromDifficulty: true }),
+  ])
+
+  const expectedEx = `~${rfDanName(13, levels.rf)} / ${lnDanName(14, levels.ln)}`
+  assert.equal(buildDifficultyLabel(target, { type: 'EX' }, levels), expectedEx)
+  assert.equal(buildDifficultyLabel(target, { activeFilter: 'EX' }, levels), expectedEx)
+
+  // 常规键型段位不混入 EX，即使某张 EX 没勾 excludeFromDifficulty 也不混入
+  const unflaggedEx = round([
+    map({ slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 10 }),
+    map({ slot: 'EX1', type: 'RC', realType: 'JS', difficulty: 16 }),
+  ])
+  assert.equal(buildDifficultyLabel(unflaggedEx, { type: 'RC' }, levels), `~${rfDanName(10, levels.rf)}`)
+  assert.equal(buildDifficultyLabel(unflaggedEx, { type: 'EX' }, levels), `~${rfDanName(16, levels.rf)}`)
+
+  // 纯 LN EX 只出 LN 段位；无 EX 轮次返回空串不退回整轮
+  const lnOnlyEx = round([
+    map({ slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 10 }),
+    map({ slot: 'LN-EX', type: 'LN', realType: 'RE', difficulty: 15, excludeFromDifficulty: true }),
+  ])
+  assert.equal(buildDifficultyLabel(lnOnlyEx, { type: 'EX' }, levels), `~${lnDanName(15, levels.ln)}`)
+
+  const noEx = round([map({ slot: 'RC1', type: 'RC', realType: 'SS', difficulty: 10 })])
+  assert.equal(buildDifficultyLabel(noEx, { type: 'EX' }, levels), '')
+})
+
 test('labelForSingleMap:HB/TB 双段、RC 单段、缺值返回空串', () => {
   assert.equal(
     labelForSingleMap(map({ difficulty: 10, difficultyLn: 11 }), 'TB', levels),

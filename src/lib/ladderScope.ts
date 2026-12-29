@@ -16,12 +16,14 @@
  */
 
 // 扩展名必须写全：本文件会被 node --test 静态导入（见 MEMORY 里的约定）。
+import { isExMap } from './difficultyCount.ts'
 import { REAL_TYPES, PENDING_REAL_TYPE_BY_CATEGORY } from './realTypeCatalog.ts'
 import { normalizeRealType } from './realType.ts'
 import type { LadderAxis } from './ladderAxis.ts'
 
 export interface TypedMap {
   type: string
+  slot?: string
 }
 
 /**
@@ -53,13 +55,20 @@ export function getLnDiff(m: { type: string; realType: string; difficulty: numbe
   return m.difficulty
 }
 
+/** 判断谱面是否命中顶部筛选（EX 筛选按槽位家族判定，其余按大类 type 判定）。 */
+export function matchesFilter(map: TypedMap, activeFilter: string | null): boolean {
+  if (!activeFilter) return true
+  if (activeFilter === 'EX') return isExMap(map)
+  return map.type === activeFilter
+}
+
 /**
- * @param maps 待收敛的图（通常是 `countableMaps(round.maps)` 的结果）
- * @param activeFilter 当前选中的大类，null = 不筛选
+ * @param maps 待收敛的图（算框高时传全轮 `round.maps`，算均值/标题时传 `countableMaps` 或 EX 场景传全轮）
+ * @param activeFilter 当前选中的大类（含虚拟大类 `EX`），null = 不筛选
  */
 export function scopeToFilter<T extends TypedMap>(maps: T[], activeFilter: string | null): T[] {
   if (!activeFilter) return maps
-  const hit = maps.filter((m) => m.type === activeFilter)
+  const hit = maps.filter((m) => matchesFilter(m, activeFilter))
   return hit.length > 0 ? hit : maps
 }
 
@@ -68,17 +77,50 @@ export interface ProjectableMap {
   realType: string
   difficulty: number
   difficultyLn?: number
+  slot?: string
+  excludeFromDifficulty?: boolean
+}
+
+/**
+ * 单张 EX 谱面按自身真实键型投影到共用坐标：
+ *   · HB（含 HB 真实键型 / TB）：rf(difficulty) 与 ln(difficultyLn) 投影后按 1:2 偏 LN 加权，缺一侧用另一侧；
+ *   · LN 系：取 getLnDiff 按 ln 轴投影；
+ *   · 其余（RC / SV 等）：取 difficulty 按 rf 轴投影。
+ */
+export function projectExMap(map: ProjectableMap, axis: LadderAxis): number | null {
+  const realType = normalizeRealType(map.realType)
+  if (map.type === 'HB' || map.type === 'TB' || HB_REAL_TYPES.has(realType)) {
+    const rf = Number.isFinite(map.difficulty) && map.difficulty > 0 ? axis.project(map.difficulty, 'rf') : null
+    const ln = Number.isFinite(map.difficultyLn) && (map.difficultyLn ?? 0) > 0 ? axis.project(map.difficultyLn!, 'ln') : null
+    return rf !== null && ln !== null ? rf + (ln - rf) * (2 / 3) : (rf ?? ln)
+  }
+  if (isLnBased(map)) {
+    const raw = getLnDiff(map)
+    return Number.isFinite(raw) && raw > 0 ? axis.project(raw, 'ln') : null
+  }
+  return Number.isFinite(map.difficulty) && map.difficulty > 0 ? axis.project(map.difficulty, 'rf') : null
+}
+
+/** 将本轮 EX 谱面按各自键型投影后取平均，生成独立 EX 框的高度坐标；无有效难度时返回 null。 */
+export function computeExBoxAverage(maps: ProjectableMap[], axis: LadderAxis): number | null {
+  const vals: number[] = []
+  for (const m of maps) {
+    const projected = projectExMap(m, axis)
+    if (projected !== null) vals.push(projected)
+  }
+  return vals.length > 0 ? vals.reduce((sum, v) => sum + v, 0) / vals.length : null
 }
 
 /**
  * round 视图几何/统计**唯一**的取值口径：把一批图投影到 rf 轴并剔掉不该进的。
  *
  * 规则（与框高、颜色、段位共用，改这里等于三处一起改）：
- *   · TB 不进（TB 只画红条，不参与框高/颜色）；
+ *   · TB 不进（TB 只画红条，不参与框高/颜色），显式筛选 TB 时按 1:2 偏 LN 加权投影；
+ *   · 显式筛选 EX 且本轮含 EX 图时，按 projectExMap 对每张 EX 各自键型投影；
  *   · LN 系用 getLnDiff，RF 系用 difficulty，再投影到共用坐标；
  *   · 缺少有效难度的图不参与计算。
  *
- * 抽出来是为了"切 RC/LN/HB/TB 时框高与标题一起变"这件事能被测试锁住 ——
+ * 抽出来是为了"切 RC/LN/HB/TB/EX 时框高与标题一起变"这件事能被测试锁住 ——
  * 以前这段算在 React 组件里，node --test 完全碰不到。
  */
 export function projectedDifficulties(
@@ -86,8 +128,18 @@ export function projectedDifficulties(
   activeFilter: string | null,
   axis: LadderAxis,
 ): number[] {
+  const hit = activeFilter ? maps.filter((m) => matchesFilter(m, activeFilter)) : maps
+  const matchedFilter = !activeFilter || hit.length > 0
+  const scope = matchedFilter ? hit : maps
   const diffs: number[] = []
-  for (const m of scopeToFilter(maps, activeFilter)) {
+  if (activeFilter === 'EX' && matchedFilter) {
+    for (const m of scope) {
+      const projected = projectExMap(m, axis)
+      if (projected !== null) diffs.push(projected)
+    }
+    return diffs
+  }
+  for (const m of scope) {
     if (m.type === 'TB') {
       if (activeFilter !== 'TB') continue
       const rf = Number.isFinite(m.difficulty) && m.difficulty > 0 ? axis.project(m.difficulty, 'rf') : null

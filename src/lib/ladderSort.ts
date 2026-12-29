@@ -1,5 +1,5 @@
 import { countableMaps } from './difficultyCount.ts'
-import { isLnBased, projectedDifficulties } from './ladderScope.ts'
+import { isLnBased, matchesFilter, projectedDifficulties } from './ladderScope.ts'
 import type { LadderAxis } from './ladderAxis.ts'
 import type { Tournament } from './types.ts'
 
@@ -42,13 +42,33 @@ export function computeTournamentSortMetric(
 
   for (const round of rounds) {
     // 启用键型筛选且本轮完全不含该键型时跳过（避免 scopeToFilter 的视觉保高回退污染排序）。
-    if (activeFilter && !round.maps.some((m) => m.type === activeFilter)) continue
+    if (activeFilter && !round.maps.some((m) => matchesFilter(m, activeFilter))) continue
 
+    if (activeFilter === 'EX') {
+      const diffs = projectedDifficulties(round.maps, 'EX', axis)
+      if (diffs.length > 0) {
+        allValues.push(...diffs)
+        roundAverages.push(diffs.reduce((sum, v) => sum + v, 0) / diffs.length)
+      }
+      continue
+    }
+
+    // 极值(min/max)与主页框体上下界一致，保留勾了 excludeFromDifficulty 的谱面；
+    // 均分(avg)按可统计谱面计算，与每轮文字位置/平均口径一致。
+    const boxDiffs = projectedDifficulties(round.maps, activeFilter, axis)
     const maps = countableMaps(round.maps)
-    const diffs = projectedDifficulties(maps, activeFilter, axis)
-    if (diffs.length > 0) {
-      allValues.push(...diffs)
-      roundAverages.push(diffs.reduce((sum, v) => sum + v, 0) / diffs.length)
+    const avgDiffs = projectedDifficulties(maps, activeFilter, axis)
+    if (boxDiffs.length > 0 || avgDiffs.length > 0) {
+      allValues.push(...(boxDiffs.length > 0 ? boxDiffs : avgDiffs))
+      if (avgDiffs.length > 0) {
+        roundAverages.push(avgDiffs.reduce((sum, v) => sum + v, 0) / avgDiffs.length)
+      } else if (!activeFilter && round.difficulty.average > 0) {
+        const nonTb = round.maps.filter((m) => m.type !== 'TB')
+        const storedAxis = nonTb.length > 0 && nonTb.every(isLnBased) ? 'ln' : 'rf'
+        roundAverages.push(axis.project(round.difficulty.average, storedAxis))
+      } else if (boxDiffs.length > 0) {
+        roundAverages.push(boxDiffs.reduce((sum, v) => sum + v, 0) / boxDiffs.length)
+      }
       continue
     }
 

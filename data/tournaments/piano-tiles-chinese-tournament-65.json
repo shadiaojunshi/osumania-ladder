@@ -126,7 +126,8 @@
           "name": "rejection - Signal feat. Such (Mameyudoufu Remix) (osu! edit) [SignaLN]",
           "difficulty": 0,
           "beatmapId": 5427311,
-          "beatmapsetId": 2475627
+          "beatmapsetId": 2475627,
+          "creator": "ICECAKE"
         },
         {
           "slot": "LN3",
@@ -162,7 +163,8 @@
           "name": "Outsider - Acquaintance [Skwid's Challenge]",
           "difficulty": 0,
           "beatmapId": 2981901,
-          "beatmapsetId": 1450363
+          "beatmapsetId": 1450363,
+          "excludeFromDifficulty": true
         },
         {
           "slot": "EX2",
@@ -171,7 +173,8 @@
           "name": "DJ Myosuke - Winter Death [Agony]",
           "difficulty": 0,
           "beatmapId": 5894737,
-          "beatmapsetId": 2624290
+          "beatmapsetId": 2624290,
+          "excludeFromDifficulty": true
         },
         {
           "slot": "SV1",
@@ -180,7 +183,8 @@
           "name": "YUC'e - CHOCOLATE BOMB!!!! [SVVeetness]",
           "difficulty": 0,
           "beatmapId": 5234623,
-          "beatmapsetId": 2410725
+          "beatmapsetId": 2410725,
+          "creator": "HolySteven"
         },
         {
           "slot": "TB",
@@ -245,7 +249,8 @@
           "name": "Nhato - Nhato Serum Bass Essentials [4500JPY (Edit)]",
           "difficulty": 0,
           "beatmapId": 4723347,
-          "beatmapsetId": 2226576
+          "beatmapsetId": 2226576,
+          "creator": "Irone OSU"
         },
         {
           "slot": "LN1",
@@ -272,7 +277,8 @@
           "name": "Kairiki Bear  x Nou - Roller feat. Hatsune Miku [Dox 'em all!]",
           "difficulty": 0,
           "beatmapId": 4227327,
-          "beatmapsetId": 2028671
+          "beatmapsetId": 2028671,
+          "creator": "Micleak"
         },
         {
           "slot": "HB1",
@@ -308,7 +314,8 @@
           "name": "Iyowa - Momoiro no Kagi (Ajiro cover) [i'm by your side.]",
           "difficulty": 0,
           "beatmapId": 5815241,
-          "beatmapsetId": 2601064
+          "beatmapsetId": 2601064,
+          "excludeFromDifficulty": true
         },
         {
           "slot": "EX2",
@@ -317,7 +324,8 @@
           "name": "katagiri - L4.8TS [Leave for the sky. [1.05x Rate]]",
           "difficulty": 0,
           "beatmapId": 3357471,
-          "beatmapsetId": 1644848
+          "beatmapsetId": 1644848,
+          "excludeFromDifficulty": true
         },
         {
           "slot": "SV1",
@@ -335,7 +343,10 @@
           "name": "ikaruga_nex vs. Kagetora. - Grabinschrift der Goetter [Fallen Thrones]",
           "difficulty": 0,
           "beatmapId": 5246195,
-          "beatmapsetId": 2414431
+          "beatmapsetId": 2414431,
+          "creator": "-SoraIro-",
+          "artistUnicode": "ikaruga_nex vs. 影虎。",
+          "titleUnicode": "Grabinschrift der Götter"
         }
       ],
       "typeDifficulties": {
@@ -382,7 +393,8 @@
           "name": "sabi - Oktavia_Mauvaise_Fin [I will stay with you]",
           "difficulty": 0,
           "beatmapId": 4734117,
-          "beatmapsetId": 2230697
+          "beatmapsetId": 2230697,
+          "creator": "[ Kloc ]"
         },
         {
           "slot": "RC4",
@@ -427,7 +439,9 @@
           "name": "MiddleIsland - Phantom Dancer [Stage 4: Illusionist]",
           "difficulty": 0,
           "beatmapId": 5741109,
-          "beatmapsetId": 2577110
+          "beatmapsetId": 2577110,
+          "creator": "Ricizus",
+          "titleUnicode": "幻影舞踏師"
         },
         {
           "slot": "LN4",
@@ -472,7 +486,11 @@
           "name": "onumi - PERSONALITY [MIRAGE OD 8]",
           "difficulty": 0,
           "beatmapId": 3739939,
-          "beatmapsetId": 1234328
+          "beatmapsetId": 1234328,
+          "excludeFromDifficulty": true,
+          "creator": "Evening",
+          "artistUnicode": "オヌミ",
+          "titleUnicode": "人格"
         },
         {
           "slot": "EX2",
@@ -481,7 +499,8 @@
           "name": "DJ Raisei - SHIRO [The blooming azure meets the white, blending and dissolving]",
           "difficulty": 0,
           "beatmapId": 5921141,
-          "beatmapsetId": 2631867
+          "beatmapsetId": 2631867,
+          "excludeFromDifficulty": true
         },
         {
           "slot": "SV1",

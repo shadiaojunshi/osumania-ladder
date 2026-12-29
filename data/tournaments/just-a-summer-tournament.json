@@ -25,7 +25,8 @@
           "name": "Frost Children - Falling (Cut Ver.) [Stage 1: The Love We Forgot]",
           "difficulty": 6.26,
           "beatmapId": 5718549,
-          "beatmapsetId": 2569795
+          "beatmapsetId": 2569795,
+          "creator": "Livium"
         },
         {
           "slot": "ST2",
@@ -34,7 +35,8 @@
           "name": "r-906 - Manimani (2025 Edit) ft. Hatsune Miku [Stage 2: You're crazy? me too.]",
           "difficulty": 6.4,
           "beatmapId": 5718629,
-          "beatmapsetId": 2569822
+          "beatmapsetId": 2569822,
+          "creator": "chxu"
         },
         {
           "slot": "ST3",
@@ -44,7 +46,9 @@
           "difficulty": 7.6,
           "beatmapId": 5718624,
           "beatmapsetId": 2569818,
-          "difficultyLn": 8
+          "difficultyLn": 8,
+          "creator": "Kokistarr",
+          "artistUnicode": "かめりあ"
         },
         {
           "slot": "ST4",
@@ -53,7 +57,8 @@
           "name": "Yem - Damage [Stage 4: borked :3]",
           "difficulty": 8.52,
           "beatmapId": 5718651,
-          "beatmapsetId": 2569829
+          "beatmapsetId": 2569829,
+          "creator": "Znow"
         },
         {
           "slot": "ST5",
@@ -63,7 +68,8 @@
           "difficulty": 9.8,
           "beatmapId": 5718605,
           "beatmapsetId": 2569808,
-          "difficultyLn": 10
+          "difficultyLn": 10,
+          "creator": "Lott"
         },
         {
           "slot": "ST6",
@@ -72,7 +78,10 @@
           "name": "Sheena Ringo, Hiroji Miyamoto - The Narrow Way (Cut Ver.) [Stage 6: Amor Fati]",
           "difficulty": 9.8,
           "beatmapId": 5718611,
-          "beatmapsetId": 2569814
+          "beatmapsetId": 2569814,
+          "creator": "Micleak",
+          "artistUnicode": "椎名林檎, 宮本浩次",
+          "titleUnicode": "獣ゆく細道 (Cut Ver.)"
         },
         {
           "slot": "ST7",
@@ -81,7 +90,8 @@
           "name": "Sokoninaru - Self Connection [Stage 7: Oppobrium]",
           "difficulty": 11.4,
           "beatmapId": 5718626,
-          "beatmapsetId": 2569820
+          "beatmapsetId": 2569820,
+          "creator": "epic man 2"
         },
         {
           "slot": "ST8",
@@ -91,7 +101,8 @@
           "difficulty": 9.8,
           "beatmapId": 5718634,
           "beatmapsetId": 2569825,
-          "difficultyLn": 10.2
+          "difficultyLn": 10.2,
+          "creator": "Znow"
         }
       ],
       "typeDifficulties": {
@@ -130,7 +141,8 @@
           "name": "FM-84 - Running In The Night (feat. Ollie Wride) (Cut Ver.) [Chasing Sunset]",
           "difficulty": 0,
           "beatmapId": 4863942,
-          "beatmapsetId": 2281374
+          "beatmapsetId": 2281374,
+          "creator": "Hylotl"
         },
         {
           "slot": "RC2",
@@ -139,7 +151,9 @@
           "name": "DJ SHARPNEL - Utakata (Piece of Poetry) [Prayer 1.1x (218bpm)]",
           "difficulty": 0,
           "beatmapId": 2898345,
-          "beatmapsetId": 1405425
+          "beatmapsetId": 1405425,
+          "creator": "Shoegazer",
+          "titleUnicode": "詩片 (Piece of Poetry)"
         },
         {
           "slot": "RC3",
@@ -148,7 +162,8 @@
           "name": "Terminal 11 - Bullets Over Brainwaves (Cut Ver.) [Subconscious Shuffle]",
           "difficulty": 0,
           "beatmapId": 5730199,
-          "beatmapsetId": 2573661
+          "beatmapsetId": 2573661,
+          "creator": "Davix150"
         },
         {
           "slot": "RC4",
@@ -157,7 +172,8 @@
           "name": "leroy - DILF repellent [1.00x | S4 E4: EXTRA naiibe & znow synergy]",
           "difficulty": 0,
           "beatmapId": 5729963,
-          "beatmapsetId": 2571878
+          "beatmapsetId": 2571878,
+          "creator": "Naiibe"
         },
         {
           "slot": "RC5",
@@ -166,7 +182,8 @@
           "name": "leroy - Summer Fling [Just A Summer Fling]",
           "difficulty": 0,
           "beatmapId": 5730201,
-          "beatmapsetId": 2573663
+          "beatmapsetId": 2573663,
+          "creator": "Livium"
         },
         {
           "slot": "LN1",
@@ -175,7 +192,8 @@
           "name": "luvlxckdown - tbh i dont like being social [introverted [edit]]",
           "difficulty": 0,
           "beatmapId": 3978783,
-          "beatmapsetId": 1625473
+          "beatmapsetId": 1625473,
+          "creator": "Stability"
         },
         {
           "slot": "LN2",
@@ -184,7 +202,8 @@
           "name": "lapix - Fruity Town [Sweet Sweet 1.1x (165bpm)]",
           "difficulty": 0,
           "beatmapId": 4417551,
-          "beatmapsetId": 2105357
+          "beatmapsetId": 2105357,
+          "creator": "AelSan"
         },
         {
           "slot": "LN3",
@@ -193,7 +212,10 @@
           "name": "IVE - beats [feel my rhythm (cut)]",
           "difficulty": 0,
           "beatmapId": 5730206,
-          "beatmapsetId": 2573667
+          "beatmapsetId": 2573667,
+          "creator": "Micleak",
+          "artistUnicode": "아이브",
+          "titleUnicode": "삐빅"
         },
         {
           "slot": "HB1",
@@ -202,7 +224,8 @@
           "name": "Nor - Usagi Flap (EmoCosine Remix) [Slicing Noodle]",
           "difficulty": 0,
           "beatmapId": 4575871,
-          "beatmapsetId": 2168587
+          "beatmapsetId": 2168587,
+          "creator": "Furimuu-"
         },
         {
           "slot": "HB2",
@@ -211,7 +234,9 @@
           "name": "Toromaru - Curiosity [Inquisitiveness]",
           "difficulty": 0,
           "beatmapId": 5368995,
-          "beatmapsetId": 2456331
+          "beatmapsetId": 2456331,
+          "creator": "OxalicAcid",
+          "artistUnicode": "とろまる"
         },
         {
           "slot": "HB3",
@@ -220,7 +245,8 @@
           "name": "Blacklolita - CyberConnect [Expert]",
           "difficulty": 0,
           "beatmapId": 3417228,
-          "beatmapsetId": 1672894
+          "beatmapsetId": 1672894,
+          "creator": "Falcon"
         },
         {
           "slot": "TB",
@@ -229,7 +255,9 @@
           "name": "Camellia - B L A C K - R A Y [U N D I S R U P T E D - R A M P A G E]",
           "difficulty": 0,
           "beatmapId": 5601553,
-          "beatmapsetId": 2533473
+          "beatmapsetId": 2533473,
+          "creator": "Znow",
+          "artistUnicode": "かめりあ"
         }
       ],
       "typeDifficulties": {
@@ -258,7 +286,8 @@
           "name": "Arctic Monkeys - 505 [s]",
           "difficulty": 7.1,
           "beatmapId": 5192200,
-          "beatmapsetId": 2344388
+          "beatmapsetId": 2344388,
+          "creator": "kowareteru"
         },
         {
           "slot": "RC2",
@@ -267,7 +296,10 @@
           "name": "youman feat. GUMI - Worst Regret [1.15x]",
           "difficulty": 9,
           "beatmapId": 5742841,
-          "beatmapsetId": 2577388
+          "beatmapsetId": 2577388,
+          "creator": "H4chyk0",
+          "artistUnicode": "youまん feat. グミ",
+          "titleUnicode": "ワーストリグレット"
         },
         {
           "slot": "RC3",
@@ -276,7 +308,8 @@
           "name": "leroy - ...during pride month? [...znow's love?]",
           "difficulty": 7.42,
           "beatmapId": 5715538,
-          "beatmapsetId": 2568463
+          "beatmapsetId": 2568463,
+          "creator": "Naiibe"
         },
         {
           "slot": "RC4",
@@ -285,7 +318,8 @@
           "name": "leroy - CROWDKILLING 101 [ZNOWINSANE 601]",
           "difficulty": 7.49,
           "beatmapId": 5715421,
-          "beatmapsetId": 2562004
+          "beatmapsetId": 2562004,
+          "creator": "Naiibe"
         },
         {
           "slot": "RC5",
@@ -294,7 +328,8 @@
           "name": "Dizzee Rascal - Bonkers [Midgy's i just think i'm free (Edit) | 1.1x]",
           "difficulty": 8.64,
           "beatmapId": 5741812,
-          "beatmapsetId": 2577377
+          "beatmapsetId": 2577377,
+          "creator": "Znow"
         },
         {
           "slot": "LN1",
@@ -303,7 +338,8 @@
           "name": "Mili - world.execute(me); [logkristal.execute(LN);]",
           "difficulty": 8,
           "beatmapId": 4471815,
-          "beatmapsetId": 2127212
+          "beatmapsetId": 2127212,
+          "creator": "juankristal"
         },
         {
           "slot": "LN2",
@@ -312,7 +348,8 @@
           "name": "ALiCE'S EMOTiON - Dark Flight Dreamer [Stage 5: Soaring]",
           "difficulty": 8,
           "beatmapId": 4838412,
-          "beatmapsetId": 2271506
+          "beatmapsetId": 2271506,
+          "creator": "Lott"
         },
         {
           "slot": "LN3",
@@ -321,7 +358,10 @@
           "name": "MIMI feat. Kasane Teto SV - Trick Heart [Apprehension]",
           "difficulty": 8,
           "beatmapId": 5741706,
-          "beatmapsetId": 2577362
+          "beatmapsetId": 2577362,
+          "creator": "Stereotype",
+          "artistUnicode": "MIMI feat. 重音テトSV",
+          "titleUnicode": "トリックハート"
         },
         {
           "slot": "HB1",
@@ -331,7 +371,8 @@
           "difficulty": 6.9,
           "beatmapId": 5741710,
           "beatmapsetId": 2577366,
-          "difficultyLn": 8.2
+          "difficultyLn": 8.2,
+          "creator": "chxu"
         },
         {
           "slot": "HB2",
@@ -341,7 +382,8 @@
           "difficulty": 6.9,
           "beatmapId": 5739673,
           "beatmapsetId": 2433063,
-          "difficultyLn": 8.2
+          "difficultyLn": 8.2,
+          "creator": "AlexDunk"
         },
         {
           "slot": "HB3",
@@ -351,7 +393,8 @@
           "difficulty": 6.9,
           "beatmapId": 5741806,
           "beatmapsetId": 2577376,
-          "difficultyLn": 8.2
+          "difficultyLn": 8.2,
+          "creator": "Livium"
         },
         {
           "slot": "TB",
@@ -361,7 +404,8 @@
           "difficulty": 8.5,
           "beatmapId": 5741741,
           "beatmapsetId": 2577370,
-          "difficultyLn": 9.5
+          "difficultyLn": 9.5,
+          "creator": "Livium"
         }
       ],
       "typeDifficulties": {
@@ -400,7 +444,8 @@
           "name": "Mendum - Stay With Me [Alone (Cut + Edit)]",
           "difficulty": 9.6,
           "beatmapId": 5660877,
-          "beatmapsetId": 2261920
+          "beatmapsetId": 2261920,
+          "creator": "[REG]ApioRojizo"
         },
         {
           "slot": "RC2",
@@ -409,7 +454,8 @@
           "name": "Hellblinde - Aura [Explosive | 1.15x]",
           "difficulty": 10.65,
           "beatmapId": 5753504,
-          "beatmapsetId": 2581240
+          "beatmapsetId": 2581240,
+          "creator": "Znow"
         },
         {
           "slot": "RC3",
@@ -418,7 +464,8 @@
           "name": "tsubi club - re:laced.up [i.hate.it]",
           "difficulty": 5.78,
           "beatmapId": 4863452,
-          "beatmapsetId": 2281183
+          "beatmapsetId": 2281183,
+          "creator": "Livium"
         },
         {
           "slot": "RC4",
@@ -427,7 +474,8 @@
           "name": "eery - her [P3Prod1's Hard (Edit)]",
           "difficulty": 8.61,
           "beatmapId": 5712301,
-          "beatmapsetId": 2563249
+          "beatmapsetId": 2563249,
+          "creator": "Znow"
         },
         {
           "slot": "RC5",
@@ -436,7 +484,8 @@
           "name": "96-glass - I'm kidding (Cut Ver.) [Infinite Jest (Edit)]",
           "difficulty": 7.53,
           "beatmapId": 5746291,
-          "beatmapsetId": 2578866
+          "beatmapsetId": 2578866,
+          "creator": "ricetoasty"
         },
         {
           "slot": "LN1",
@@ -445,7 +494,8 @@
           "name": "Oklou - blade bird [caged to release]",
           "difficulty": 7,
           "beatmapId": 5753496,
-          "beatmapsetId": 2581234
+          "beatmapsetId": 2581234,
+          "creator": "Livium"
         },
         {
           "slot": "LN2",
@@ -454,7 +504,8 @@
           "name": "Sewerslvt - Psychosis [Schizophrenia Simulation | 1.05x]",
           "difficulty": 9.4,
           "beatmapId": 5653850,
-          "beatmapsetId": 2136329
+          "beatmapsetId": 2136329,
+          "creator": "Znow"
         },
         {
           "slot": "LN3",
@@ -463,7 +514,10 @@
           "name": "YENA - Spring Fever feat. DinDin & Jung Hyung Don [Somersault]",
           "difficulty": 8,
           "beatmapId": 5753502,
-          "beatmapsetId": 2581239
+          "beatmapsetId": 2581239,
+          "creator": "Micleak",
+          "artistUnicode": "최예나",
+          "titleUnicode": "봄이라서 feat. 딘딘 & 정형돈"
         },
         {
           "slot": "HB1",
@@ -473,7 +527,8 @@
           "difficulty": 8.4,
           "beatmapId": 5753537,
           "beatmapsetId": 2581247,
-          "difficultyLn": 9.3
+          "difficultyLn": 9.3,
+          "creator": "Znow"
         },
         {
           "slot": "HB2",
@@ -483,7 +538,8 @@
           "difficulty": 8.4,
           "beatmapId": 5741711,
           "beatmapsetId": 1967964,
-          "difficultyLn": 9.3
+          "difficultyLn": 9.3,
+          "creator": "chxu"
         },
         {
           "slot": "HB3",
@@ -493,7 +549,9 @@
           "difficulty": 8.4,
           "beatmapId": 5753486,
           "beatmapsetId": 2581227,
-          "difficultyLn": 9.3
+          "difficultyLn": 9.3,
+          "creator": "Kleiton",
+          "artistUnicode": "117★FC"
         },
         {
           "slot": "TB",
@@ -503,7 +561,8 @@
           "difficulty": 9.8,
           "beatmapId": 5755282,
           "beatmapsetId": 2581740,
-          "difficultyLn": 10
+          "difficultyLn": 10,
+          "creator": "Eclipse-"
         }
       ],
       "typeDifficulties": {
@@ -542,7 +601,10 @@
           "name": "Salmon Mikan - Juusangatsu Loop [CrewK's <edit?> 1.2x]",
           "difficulty": 10.2,
           "beatmapId": 4248208,
-          "beatmapsetId": 2036965
+          "beatmapsetId": 2036965,
+          "creator": "mightyxd",
+          "artistUnicode": "さーもんみかん",
+          "titleUnicode": "十三月ループ"
         },
         {
           "slot": "RC2",
@@ -551,7 +613,10 @@
           "name": "umu. - humanly [docdocdoc. [GBC Edit]]",
           "difficulty": 10.2,
           "beatmapId": 4614466,
-          "beatmapsetId": 2042721
+          "beatmapsetId": 2042721,
+          "creator": "[GB]Reisen",
+          "artistUnicode": "ゆーむ",
+          "titleUnicode": "人間らしい"
         },
         {
           "slot": "RC3",
@@ -560,7 +625,8 @@
           "name": "drug bug - secret admirer [like we used to]",
           "difficulty": 10.2,
           "beatmapId": 5765982,
-          "beatmapsetId": 2585307
+          "beatmapsetId": 2585307,
+          "creator": "Naiibe"
         },
         {
           "slot": "RC4",
@@ -569,7 +635,10 @@
           "name": "Camellia feat. Nana Takahashi - Mushi no Sumu Tokoro -Ugomeki wa nao fukamaru- (Cut Ver.) [Trapped Within the Spider's Web (Edit)]",
           "difficulty": 10.2,
           "beatmapId": 5768996,
-          "beatmapsetId": 2586364
+          "beatmapsetId": 2586364,
+          "creator": "0DZ0",
+          "artistUnicode": "かめりあ feat. Nana Takahashi",
+          "titleUnicode": "蟲の棲む処 -蠕きは猶潭まる- (Cut Ver.)"
         },
         {
           "slot": "RC5",
@@ -578,7 +647,8 @@
           "name": "Model/Actriz - Doves (Cut Ver.) [Apsinthos 1.05x]",
           "difficulty": 10.2,
           "beatmapId": 5766768,
-          "beatmapsetId": 2585565
+          "beatmapsetId": 2585565,
+          "creator": "koth"
         },
         {
           "slot": "RC6",
@@ -587,7 +657,9 @@
           "name": "Marina Saito - Crazy For You [1.1]",
           "difficulty": 10.2,
           "beatmapId": 3245966,
-          "beatmapsetId": 1589203
+          "beatmapsetId": 1589203,
+          "creator": "Ska",
+          "artistUnicode": "さいとうまりな"
         },
         {
           "slot": "LN1",
@@ -596,7 +668,8 @@
           "name": "Sewerslvt - Ruined Snowy Day [Cold Empty Morning]",
           "difficulty": 10.2,
           "beatmapId": 5766617,
-          "beatmapsetId": 2585512
+          "beatmapsetId": 2585512,
+          "creator": "Znow"
         },
         {
           "slot": "LN2",
@@ -605,7 +678,8 @@
           "name": "Helblinde - Heaven's Fall [LN Prodigy]",
           "difficulty": 10.2,
           "beatmapId": 4001163,
-          "beatmapsetId": 1935893
+          "beatmapsetId": 1935893,
+          "creator": "FelixSpade"
         },
         {
           "slot": "LN3",
@@ -614,7 +688,10 @@
           "name": "Tsukasa Ohmae - muen con eleganza [Sunken Dream]",
           "difficulty": 10.2,
           "beatmapId": 5766570,
-          "beatmapsetId": 2585492
+          "beatmapsetId": 2585492,
+          "creator": "JustAnYDudEykNw",
+          "artistUnicode": "大前司",
+          "titleUnicode": "夢厭 con eleganza"
         },
         {
           "slot": "LN4",
@@ -623,7 +700,8 @@
           "name": "Parannoul - Beautiful World [Delightful]",
           "difficulty": 10.2,
           "beatmapId": 4064005,
-          "beatmapsetId": 1960968
+          "beatmapsetId": 1960968,
+          "creator": "Onta_Bekasi"
         },
         {
           "slot": "HB1",
@@ -633,7 +711,8 @@
           "difficulty": 9.7,
           "beatmapId": 5437589,
           "beatmapsetId": 2478986,
-          "difficultyLn": 10.1
+          "difficultyLn": 10.1,
+          "creator": "V1do-"
         },
         {
           "slot": "HB2",
@@ -643,7 +722,8 @@
           "difficulty": 9.7,
           "beatmapId": 5766782,
           "beatmapsetId": 2585571,
-          "difficultyLn": 10.1
+          "difficultyLn": 10.1,
+          "creator": "Kokistarr"
         },
         {
           "slot": "HB3",
@@ -653,7 +733,8 @@
           "difficulty": 9.7,
           "beatmapId": 4941068,
           "beatmapsetId": 2309692,
-          "difficultyLn": 10.1
+          "difficultyLn": 10.1,
+          "creator": "Incivelry"
         },
         {
           "slot": "TB",
@@ -663,7 +744,8 @@
           "difficulty": 11,
           "beatmapId": 5766678,
           "beatmapsetId": 2585546,
-          "difficultyLn": 11.8
+          "difficultyLn": 11.8,
+          "creator": "Lott"
         }
       ],
       "typeDifficulties": {
@@ -702,7 +784,8 @@
           "name": "P4koo - 8th:Planet ~Re:search~ [Planet Speed 1.05x (163bpm) OD8]",
           "difficulty": 11.3,
           "beatmapId": 4635627,
-          "beatmapsetId": 2191527
+          "beatmapsetId": 2191527,
+          "creator": "omegaY_"
         },
         {
           "slot": "RC2",
@@ -711,7 +794,8 @@
           "name": "DJ K1RA - Acid Speed Demon [tininiw]",
           "difficulty": 11.3,
           "beatmapId": 4891721,
-          "beatmapsetId": 2291352
+          "beatmapsetId": 2291352,
+          "creator": "Silicosis 2"
         },
         {
           "slot": "RC3",
@@ -720,7 +804,8 @@
           "name": "Terminal 11 - Clex3 [ositzxz369's Hard | 105]",
           "difficulty": 11.3,
           "beatmapId": 5352498,
-          "beatmapsetId": 2450874
+          "beatmapsetId": 2450874,
+          "creator": "Znow"
         },
         {
           "slot": "RC4",
@@ -729,7 +814,8 @@
           "name": "Machine Girl - Batsu Forever (Cut) [till im dead]",
           "difficulty": 11.3,
           "beatmapId": 4587114,
-          "beatmapsetId": 2172934
+          "beatmapsetId": 2172934,
+          "creator": "[GS]Antunder"
         },
         {
           "slot": "RC5",
@@ -738,7 +824,8 @@
           "name": "trapman - minefield outlaw [inescapable misery | 1.05x]",
           "difficulty": 11.3,
           "beatmapId": 5776279,
-          "beatmapsetId": 2589116
+          "beatmapsetId": 2589116,
+          "creator": "Znow"
         },
         {
           "slot": "RC6",
@@ -747,7 +834,8 @@
           "name": "Porter Robinson - Look at the Sky [Skyseer]",
           "difficulty": 11.3,
           "beatmapId": 5742362,
-          "beatmapsetId": 2577575
+          "beatmapsetId": 2577575,
+          "creator": "flvxify"
         },
         {
           "slot": "LN1",
@@ -756,7 +844,10 @@
           "name": "Umetora - Ifuudoudou [[GB]Reisen's Timing Paradise]",
           "difficulty": 11,
           "beatmapId": 4409242,
-          "beatmapsetId": 2101775
+          "beatmapsetId": 2101775,
+          "creator": "chxu",
+          "artistUnicode": "梅とら",
+          "titleUnicode": "威風堂々"
         },
         {
           "slot": "LN2",
@@ -765,7 +856,8 @@
           "name": "xi - Event Hor!zon [LN Prodigy 1.1x (220bpm)]",
           "difficulty": 11,
           "beatmapId": 4444276,
-          "beatmapsetId": 2116305
+          "beatmapsetId": 2116305,
+          "creator": "FelixSpade"
         },
         {
           "slot": "LN3",
@@ -774,7 +866,10 @@
           "name": "Feryquitous feat. Aitsuki Nakuru - Tsukuyomi ni Naru [Lunar Renaissance]",
           "difficulty": 11,
           "beatmapId": 5776224,
-          "beatmapsetId": 2589086
+          "beatmapsetId": 2589086,
+          "creator": "Stereotype",
+          "artistUnicode": "Feryquitous feat. 藍月なくる",
+          "titleUnicode": "月詠に鳴る"
         },
         {
           "slot": "LN4",
@@ -783,7 +878,9 @@
           "name": "Demetori - Native Faith ~ Memory of a Free Festival [Phantasm]",
           "difficulty": 11,
           "beatmapId": 5028374,
-          "beatmapsetId": 2340470
+          "beatmapsetId": 2340470,
+          "creator": "Castella",
+          "titleUnicode": "ネイティブフェイス ～ Memory of"
         },
         {
           "slot": "HB1",
@@ -793,7 +890,8 @@
           "difficulty": 10.6,
           "beatmapId": 4747765,
           "beatmapsetId": 2235030,
-          "difficultyLn": 10.8
+          "difficultyLn": 10.8,
+          "creator": "Xinhong1003"
         },
         {
           "slot": "HB2",
@@ -803,7 +901,8 @@
           "difficulty": 10.6,
           "beatmapId": 5776258,
           "beatmapsetId": 2589102,
-          "difficultyLn": 10.8
+          "difficultyLn": 10.8,
+          "creator": "Stereotype"
         },
         {
           "slot": "HB3",
@@ -813,7 +912,10 @@
           "difficulty": 10.6,
           "beatmapId": 5777016,
           "beatmapsetId": 2589391,
-          "difficultyLn": 10.8
+          "difficultyLn": 10.8,
+          "creator": "Naiibe",
+          "artistUnicode": "TAKU INOUE & 星街すいせい",
+          "titleUnicode": "3時12分"
         },
         {
           "slot": "TB",
@@ -823,7 +925,8 @@
           "difficulty": 11.7,
           "beatmapId": 5738719,
           "beatmapsetId": 2576284,
-          "difficultyLn": 11.8
+          "difficultyLn": 11.8,
+          "creator": "Naiibe"
         }
       ],
       "typeDifficulties": {
@@ -862,7 +965,8 @@
           "name": "Dimrain47 - At the Speed of Light (Cut Ver.) [1.1x]",
           "difficulty": 12.3,
           "beatmapId": 4161672,
-          "beatmapsetId": 1802127
+          "beatmapsetId": 1802127,
+          "creator": "Polarin"
         },
         {
           "slot": "RC2",
@@ -871,7 +975,8 @@
           "name": "t+pazolite - World End's Yama Xanadu [Parousia 1.4x (266bpm)]",
           "difficulty": 12.3,
           "beatmapId": 2887057,
-          "beatmapsetId": 1397860
+          "beatmapsetId": 1397860,
+          "creator": "Shoegazer"
         },
         {
           "slot": "RC3",
@@ -880,7 +985,8 @@
           "name": "Camellia - In Black & White [Curve and Light (Cut + Edit)]",
           "difficulty": 12.3,
           "beatmapId": 5537492,
-          "beatmapsetId": 2149077
+          "beatmapsetId": 2149077,
+          "creator": "eospjm1"
         },
         {
           "slot": "RC4",
@@ -889,7 +995,9 @@
           "name": "kradness & Reol - Remote Control [Sit Down Please!]",
           "difficulty": 12.3,
           "beatmapId": 5790156,
-          "beatmapsetId": 2593238
+          "beatmapsetId": 2593238,
+          "creator": "0DZ0",
+          "artistUnicode": "kradness&れをる"
         },
         {
           "slot": "RC5",
@@ -898,7 +1006,8 @@
           "name": "Jessica Jay - Can't Take My Eyes Off You (F.T. And Company Edit) (Nightcore Mix) (Cut Ver.) [0.95x]",
           "difficulty": 12.3,
           "beatmapId": 5790692,
-          "beatmapsetId": 2593372
+          "beatmapsetId": 2593372,
+          "creator": "H4chyk0"
         },
         {
           "slot": "RC6",
@@ -907,7 +1016,8 @@
           "name": "Sewerslvt - self destruction worldwide broadcast [live psychotic manic episode (Cut)]",
           "difficulty": 12.3,
           "beatmapId": 5662465,
-          "beatmapsetId": 2528221
+          "beatmapsetId": 2528221,
+          "creator": "Znow"
         },
         {
           "slot": "LN1",
@@ -916,7 +1026,8 @@
           "name": "siinamota - Shoujo A [Cold Bitter Love]",
           "difficulty": 11.8,
           "beatmapId": 5789651,
-          "beatmapsetId": 2593049
+          "beatmapsetId": 2593049,
+          "creator": "Znow"
         },
         {
           "slot": "LN2",
@@ -925,7 +1036,8 @@
           "name": "DJ Sharpnel - WE LUV LAMA [WE LUV DENSITY | 1.1x]",
           "difficulty": 12,
           "beatmapId": 5789658,
-          "beatmapsetId": 2593053
+          "beatmapsetId": 2593053,
+          "creator": "Znow"
         },
         {
           "slot": "LN3",
@@ -934,7 +1046,10 @@
           "name": "Iyowa feat. Hatsune Miku, flower - Potpourri-san [Dulcet Whimpers]",
           "difficulty": 11.6,
           "beatmapId": 4736083,
-          "beatmapsetId": 2231412
+          "beatmapsetId": 2231412,
+          "creator": "Micleak",
+          "artistUnicode": "いよわ feat. 初音ミク, flower",
+          "titleUnicode": "ポプリさん"
         },
         {
           "slot": "LN4",
@@ -943,7 +1058,10 @@
           "name": "KikuoHana - Desert Theater [HTPLN x Felix's Fatamorgana 1.05x (252bpm)]",
           "difficulty": 12.2,
           "beatmapId": 5284525,
-          "beatmapsetId": 1893921
+          "beatmapsetId": 1893921,
+          "creator": "FelixSpade",
+          "artistUnicode": "きくおはな",
+          "titleUnicode": "デザート・シアター"
         },
         {
           "slot": "HB1",
@@ -953,7 +1071,10 @@
           "difficulty": 10,
           "beatmapId": 5789610,
           "beatmapsetId": 2593034,
-          "difficultyLn": 10.2
+          "difficultyLn": 10.2,
+          "creator": "Lott",
+          "artistUnicode": "ELFENSJóN",
+          "titleUnicode": "IИHERIT"
         },
         {
           "slot": "HB2",
@@ -963,7 +1084,9 @@
           "difficulty": 11.4,
           "beatmapId": 5793822,
           "beatmapsetId": 2594242,
-          "difficultyLn": 12
+          "difficultyLn": 12,
+          "creator": "JahsehOnMyWrist",
+          "artistUnicode": "かめりあ"
         },
         {
           "slot": "HB3",
@@ -973,7 +1096,9 @@
           "difficulty": 11.4,
           "beatmapId": 5582579,
           "beatmapsetId": 2526898,
-          "difficultyLn": 12
+          "difficultyLn": 12,
+          "creator": "chxu",
+          "titleUnicode": "メンタンピンドラドラ"
         },
         {
           "slot": "TB",
@@ -983,7 +1108,8 @@
           "difficulty": 12.5,
           "beatmapId": 5790693,
           "beatmapsetId": 2513687,
-          "difficultyLn": 12.8
+          "difficultyLn": 12.8,
+          "creator": "OokamiMio"
         }
       ],
       "typeDifficulties": {
@@ -1022,7 +1148,9 @@
           "name": "Azumi Takahashi feat. Lotus Juice - Full Moon Full Life [Carpe Diem (cut)]",
           "difficulty": 13.2,
           "beatmapId": 4793933,
-          "beatmapsetId": 2253746
+          "beatmapsetId": 2253746,
+          "creator": "Valedict",
+          "artistUnicode": "高橋あず美 feat. Lotus Juice"
         },
         {
           "slot": "RC2",
@@ -1031,7 +1159,9 @@
           "name": "Nanahoshi Kangengakudan feat. Hatsune Miku - No.39 [Madness!#$]",
           "difficulty": 13.2,
           "beatmapId": 5801956,
-          "beatmapsetId": 2596716
+          "beatmapsetId": 2596716,
+          "creator": "Oceanus",
+          "artistUnicode": "ナナホシ管弦楽団 feat. 初音ミク"
         },
         {
           "slot": "RC3",
@@ -1040,7 +1170,8 @@
           "name": "Frums - NEERWUISSALEARNTD [Znow & S1SW's MHIYAEBFETLTRS]",
           "difficulty": 13.2,
           "beatmapId": 5802307,
-          "beatmapsetId": 2596850
+          "beatmapsetId": 2596850,
+          "creator": "Znow"
         },
         {
           "slot": "RC4",
@@ -1049,7 +1180,8 @@
           "name": "Mon Laferte - Tu Falta De Querer [Quisiera poder compartirte este maldito pesar.]",
           "difficulty": 13.2,
           "beatmapId": 5444493,
-          "beatmapsetId": 2481465
+          "beatmapsetId": 2481465,
+          "creator": "Gera"
         },
         {
           "slot": "RC5",
@@ -1058,7 +1190,8 @@
           "name": "-45 - ADDicTiON4500000 [EVERlaSTING1633333]",
           "difficulty": 13.2,
           "beatmapId": 5500828,
-          "beatmapsetId": 2500584
+          "beatmapsetId": 2500584,
+          "creator": "Znow"
         },
         {
           "slot": "RC6",
@@ -1067,7 +1200,8 @@
           "name": "Laur - Diabolic Enemy [Tru's Hard | 108 | 1.05x]",
           "difficulty": 13.2,
           "beatmapId": 5358934,
-          "beatmapsetId": 2452862
+          "beatmapsetId": 2452862,
+          "creator": "Znow"
         },
         {
           "slot": "RC7",
@@ -1076,7 +1210,8 @@
           "name": "Frums - Restoration Lake [Undeleted 1.05x]",
           "difficulty": 13.2,
           "beatmapId": 5352629,
-          "beatmapsetId": 2450924
+          "beatmapsetId": 2450924,
+          "creator": "Matthia"
         },
         {
           "slot": "LN1",
@@ -1085,7 +1220,8 @@
           "name": "YOASOBI - UNDEAD [sherweifa's sdbl (edit)]",
           "difficulty": 13.2,
           "beatmapId": 4758817,
-          "beatmapsetId": 2239331
+          "beatmapsetId": 2239331,
+          "creator": "Lott"
         },
         {
           "slot": "LN2",
@@ -1094,7 +1230,9 @@
           "name": "katagiri - #WE_STILL_LOVE_PERFUME [#WE_STILL_LOVE_FISHHOLE / 1.10]",
           "difficulty": 13.2,
           "beatmapId": 5005935,
-          "beatmapsetId": 2332830
+          "beatmapsetId": 2332830,
+          "creator": "Yuiesta",
+          "artistUnicode": "かたぎり"
         },
         {
           "slot": "LN3",
@@ -1103,7 +1241,9 @@
           "name": "Sakuzyo - Metamorphosism [Transfigurationism 1.05x]",
           "difficulty": 13.2,
           "beatmapId": 5802068,
-          "beatmapsetId": 2596758
+          "beatmapsetId": 2596758,
+          "creator": "Lott",
+          "artistUnicode": "削除"
         },
         {
           "slot": "LN4",
@@ -1112,7 +1252,8 @@
           "name": "Laszlo - Sphere [Fullcircle]",
           "difficulty": 13.2,
           "beatmapId": 4104230,
-          "beatmapsetId": 1977078
+          "beatmapsetId": 1977078,
+          "creator": "chxu"
         },
         {
           "slot": "LN5",
@@ -1121,7 +1262,8 @@
           "name": "RoughSketch feat. DD \"Nakata\" Metal - Booths of Fighters (Camellia's \"Barrage of Flurries\" Remix) [myst's \"Barrage of LN\" (edit)]",
           "difficulty": 13.2,
           "beatmapId": 5200330,
-          "beatmapsetId": 2399360
+          "beatmapsetId": 2399360,
+          "creator": "Lott"
         },
         {
           "slot": "HB1",
@@ -1131,7 +1273,8 @@
           "difficulty": 12.7,
           "beatmapId": 5802333,
           "beatmapsetId": 2596858,
-          "difficultyLn": 13
+          "difficultyLn": 13,
+          "creator": "Znow"
         },
         {
           "slot": "HB2",
@@ -1141,7 +1284,8 @@
           "difficulty": 12.7,
           "beatmapId": 5245371,
           "beatmapsetId": 2414281,
-          "difficultyLn": 13
+          "difficultyLn": 13,
+          "creator": "Kokistarr"
         },
         {
           "slot": "HB3",
@@ -1151,7 +1295,9 @@
           "difficulty": 12.7,
           "beatmapId": 5802046,
           "beatmapsetId": 2596748,
-          "difficultyLn": 13
+          "difficultyLn": 13,
+          "creator": "Stereotype",
+          "titleUnicode": "マジカルドクター"
         },
         {
           "slot": "TB",
@@ -1161,7 +1307,8 @@
           "difficulty": 12.8,
           "beatmapId": 5802313,
           "beatmapsetId": 2596852,
-          "difficultyLn": 13.3
+          "difficultyLn": 13.3,
+          "creator": "Znow"
         }
       ],
       "typeDifficulties": {
@@ -1200,7 +1347,8 @@
           "name": "Senua ft. Flerian - Shark [Come at me like a shark, you're biting your streams out~]",
           "difficulty": 13.65,
           "beatmapId": 5813946,
-          "beatmapsetId": 2600727
+          "beatmapsetId": 2600727,
+          "creator": "H4chyk0"
         },
         {
           "slot": "RC2",
@@ -1209,7 +1357,8 @@
           "name": "Aethral - Lacrima Elegy [1.05x]",
           "difficulty": 13.65,
           "beatmapId": 5813963,
-          "beatmapsetId": 2600730
+          "beatmapsetId": 2600730,
+          "creator": "H4chyk0"
         },
         {
           "slot": "RC3",
@@ -1218,7 +1367,8 @@
           "name": "Terminal 11 - Undici [Davix & Znow's Mechanized Wrath (JAST Edit)]",
           "difficulty": 13.65,
           "beatmapId": 5813895,
-          "beatmapsetId": 2600713
+          "beatmapsetId": 2600713,
+          "creator": "Davix150"
         },
         {
           "slot": "RC4",
@@ -1227,7 +1377,8 @@
           "name": "Aqours - Aozora Jumping Heart [Sunshine Story]",
           "difficulty": 13.65,
           "beatmapId": 5813931,
-          "beatmapsetId": 2600721
+          "beatmapsetId": 2600721,
+          "creator": "0DZ0"
         },
         {
           "slot": "RC5",
@@ -1236,7 +1387,8 @@
           "name": "Persian Groovies - Phoenix (feat. Kobaryo) (Cut Ver.) [Kraftgeist]",
           "difficulty": 13.65,
           "beatmapId": 5147058,
-          "beatmapsetId": 2380954
+          "beatmapsetId": 2380954,
+          "creator": "Paturages"
         },
         {
           "slot": "RC6",
@@ -1245,7 +1397,9 @@
           "name": "katagiri - STRONG 280 [2 girls, 80 kisses.]",
           "difficulty": 13.65,
           "beatmapId": 5813967,
-          "beatmapsetId": 2600732
+          "beatmapsetId": 2600732,
+          "creator": "H4chyk0",
+          "artistUnicode": "かたぎり"
         },
         {
           "slot": "RC7",
@@ -1254,7 +1408,10 @@
           "name": "Camellia - Looking for Edge of Ground [Evening's System.NullReferenceExceptionExtend (Edit)]",
           "difficulty": 13.65,
           "beatmapId": 5813879,
-          "beatmapsetId": 2600704
+          "beatmapsetId": 2600704,
+          "creator": "[LS]Mari",
+          "artistUnicode": "かめりあ",
+          "titleUnicode": "大地の閾を探して"
         },
         {
           "slot": "LN1",
@@ -1263,7 +1420,9 @@
           "name": "YOASOBI - Idol [Timing Hell]",
           "difficulty": 13.92,
           "beatmapId": 4146050,
-          "beatmapsetId": 1995017
+          "beatmapsetId": 1995017,
+          "creator": "[GB]sherweifa",
+          "titleUnicode": "アイドル"
         },
         {
           "slot": "LN2",
@@ -1272,7 +1431,8 @@
           "name": "DM DOKURO - Reality Check Through The Skull (Cut Ver.) [* nice weather we're having]",
           "difficulty": 13.92,
           "beatmapId": 5814219,
-          "beatmapsetId": 2600798
+          "beatmapsetId": 2600798,
+          "creator": "epic man 2"
         },
         {
           "slot": "LN3",
@@ -1281,7 +1441,10 @@
           "name": "Camellia feat. Hatsune Miku - Kokoro no Shitsuryou [Hylotl's Reality 1.05x (147bpm) OD8]",
           "difficulty": 13.92,
           "beatmapId": 5813889,
-          "beatmapsetId": 2600708
+          "beatmapsetId": 2600708,
+          "creator": "[LS]Mari",
+          "artistUnicode": "かめりあ×初音ミク",
+          "titleUnicode": "ココロの質量"
         },
         {
           "slot": "LN4",
@@ -1290,7 +1453,8 @@
           "name": "Relect - Get Crunk [Chxu's SHA GUA 1.05x]",
           "difficulty": 13.92,
           "beatmapId": 5813871,
-          "beatmapsetId": 2600697
+          "beatmapsetId": 2600697,
+          "creator": "Znow"
         },
         {
           "slot": "LN5",
@@ -1299,7 +1463,8 @@
           "name": "YZYX - Powerflux [??]",
           "difficulty": 13.92,
           "beatmapId": 2256225,
-          "beatmapsetId": 1078253
+          "beatmapsetId": 1078253,
+          "creator": "[Crz]Crysarlene"
         },
         {
           "slot": "HB1",
@@ -1309,7 +1474,10 @@
           "difficulty": 13.33,
           "beatmapId": 5201197,
           "beatmapsetId": 2399554,
-          "difficultyLn": 13.63
+          "difficultyLn": 13.63,
+          "creator": "LivelyPeninsula",
+          "artistUnicode": "MisoilePunch♪ ~Take No Complete~",
+          "titleUnicode": "Levier'n NābYss"
         },
         {
           "slot": "HB2",
@@ -1319,7 +1487,8 @@
           "difficulty": 13.33,
           "beatmapId": 5813869,
           "beatmapsetId": 2600695,
-          "difficultyLn": 13.63
+          "difficultyLn": 13.63,
+          "creator": "Kokistarr"
         },
         {
           "slot": "HB3",
@@ -1329,7 +1498,8 @@
           "difficulty": 13.33,
           "beatmapId": 5813864,
           "beatmapsetId": 2600690,
-          "difficultyLn": 13.63
+          "difficultyLn": 13.63,
+          "creator": "Livium"
         },
         {
           "slot": "TB",
@@ -1339,7 +1509,8 @@
           "difficulty": 14,
           "beatmapId": 5813865,
           "beatmapsetId": 2600691,
-          "difficultyLn": 14.4
+          "difficultyLn": 14.4,
+          "creator": "Znow"
         }
       ],
       "typeDifficulties": {

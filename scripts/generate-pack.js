@@ -4,6 +4,7 @@ const { formatSources } = require('./source-label')
 // 「临时归类到别的键型包」(map.packAs) 的判读。镜像在 src/lib/packAs.ts，
 // 两份靠 scripts/pack-as.test.mjs 锁住一致。**改一边就得改另一边**。
 const { packRealTypeFor, isPackAsOverridden, realTypeDisplayName } = require('./pack-as')
+const { resolveMapperCredit, buildPackTags, loadMapperCredits } = require('./mapper-credits')
 const { planPackRun, assertSinglePublishSafe, assertPublishedContent } = require('./pack-plan')
 const { ZipArchive } = require('archiver')
 const fs = require('fs')
@@ -228,7 +229,7 @@ function parseOsu(content) {
   return meta
 }
 
-function rewriteOsu(content, { newTitle, newArtist, newCreator, newVersion, newAudioFilename, newBgFilename }) {
+function rewriteOsu(content, { newTitle, newArtist, newArtistUnicode, newCreator, newVersion, newAudioFilename, newBgFilename, newTags = '' }) {
   let result = content
   // 用**函数式** replacement:值里可能带 $'、$&、$$、$1 这类序列(来自曲名/作者/版本),
   // 字符串形式的 replacement 会把它们当特殊模式展开 —— $' 会把匹配点之后的整份文件内容
@@ -242,13 +243,13 @@ function rewriteOsu(content, { newTitle, newArtist, newCreator, newVersion, newA
   replaceLine('Metadata', 'Title', newTitle)
   replaceLine('Metadata', 'TitleUnicode', newTitle)
   replaceLine('Metadata', 'Artist', newArtist)
-  replaceLine('Metadata', 'ArtistUnicode', newArtist)
+  replaceLine('Metadata', 'ArtistUnicode', newArtistUnicode || newArtist)
   replaceLine('Metadata', 'Creator', newCreator)
   replaceLine('Metadata', 'Version', newVersion)
   replaceLine('Metadata', 'BeatmapID', '0')
   replaceLine('Metadata', 'BeatmapSetID', '-1')
   replaceLine('Metadata', 'Source', '')
-  replaceLine('Metadata', 'Tags', '')
+  replaceLine('Metadata', 'Tags', newTags)
 
   // [Difficulty] 段整体不碰:OD 与 HP 都跟随原谱(2026-09-13 两次确认)。
 
@@ -389,9 +390,62 @@ async function readIdentity(r2Key) {
  * 明明还有一份内容等价的副本可用。现在首选失败（下载/解压/没 .osu/内容不符）时
  * 逐个换备选，全部失败才算是这张图这次拿不到（于是 R10 的门控会拦住发布）。
  */
-async function prefetchMap(map, packName) {
+/**
+ * 根据原 `.osu` 元数据、簇来源和中心署名表，算出合包写入用的 `Version` 与 `Tags`（纯函数，便于单测）。
+ * - 优先使用显式覆盖（map.mapper / mapOverrides），再从难度名提取 `[xxxxxx's 实际难度名]` 并去掉开头重复前缀，
+ *   最后统一套用改名表 `renames`；
+ * - `Tags` 写入真实曲师（含 Unicode）、原曲名（含 Unicode）与谱师新旧名，方便玩家在 osu! 游戏内搜索。
+ */
+function buildPackEntryMetadata({ meta, map, contentKey, credits }) {
+  const sources = Array.isArray(map.sources) ? map.sources : []
+  const borrowed = map.sources.some((s) => s && s.packAsOverridden)
+  const sourcesLabel = formatSources(sources, map.isNsv)
+  const explicitOverride =
+    map.mapper ||
+    (sources.find((s) => s && s.mapper) || {}).mapper ||
+    ''
+  const slotKeys = [
+    ...(map.tournamentId && map.roundId && map.slot ? [`${map.tournamentId}/${map.roundId}/${map.slot}`] : []),
+    ...sources.map((s) => s && s.slotKey).filter(Boolean),
+  ]
+  const overrideSlotKey =
+    slotKeys.find((k) => credits && credits.mapOverrides && credits.mapOverrides[k]) ||
+    slotKeys.find((k) => credits && Array.isArray(credits.keepCreator) && credits.keepCreator.includes(k)) ||
+    slotKeys[0] ||
+    null
+
+  const numericBid = Number(map.beatmapId || meta.beatmapId)
+  const credit = resolveMapperCredit(
+    {
+      creator: meta.creator,
+      version: meta.version,
+      mapperOverride: explicitOverride,
+      beatmapId: Number.isInteger(numericBid) && numericBid > 1 ? numericBid : null,
+      contentKey: contentKey || map.contentKey || null,
+      slotKey: overrideSlotKey,
+    },
+    credits,
+  )
+  const mapperLabel = credit.mapper || meta.creator || 'Unknown'
+  const versionLabel = credit.cleanVersion || meta.version || 'Normal'
+  const newArtist = meta.artist || PACK_ARTIST_LABEL
+  const newArtistUnicode = meta.artistUnicode || meta.artist || PACK_ARTIST_LABEL
+  const newCreator = credit.mapper || meta.creator || PACK_CREATOR_LABEL
+  const newVersion = `${packAsPrefixFor(borrowed, map.realType)}(${sourcesLabel}) ${meta.artist || 'Unknown'} - ${meta.title || 'Unknown'} [${mapperLabel}] (${versionLabel})`
+  const newTags = buildPackTags({
+    artist: meta.artist,
+    artistUnicode: meta.artistUnicode,
+    title: meta.title,
+    titleUnicode: meta.titleUnicode,
+    mapper: mapperLabel,
+    searchNames: credit.searchNames,
+  })
+  return { newArtist, newArtistUnicode, newCreator, newVersion, newTags, credit }
+}
+
+async function prefetchMap(map, packName, credits) {
   const paths = (map.alternatePaths && map.alternatePaths.length) ? map.alternatePaths : [map.r2Key]
-  const outcome = await tryPathsInOrder(paths, (key) => prefetchOne({ ...map, r2Key: key }, packName))
+  const outcome = await tryPathsInOrder(paths, (key) => prefetchOne({ ...map, r2Key: key }, packName, credits))
   if (outcome.ok) {
     if (outcome.usedPath !== paths[0]) {
       console.warn(`  备选路径命中:${paths[0]} → ${outcome.usedPath}（共试 ${outcome.attempts} 个）`)
@@ -401,7 +455,7 @@ async function prefetchMap(map, packName) {
   return outcome.last || { ok: false, key: map.r2Key, reason: 'read-failed', error: 'unknown' }
 }
 
-async function prefetchOne(map, packName) {
+async function prefetchOne(map, packName, credits) {
   try {
     const oszBuffer = await downloadFromR2(map.r2Key)
     const zip = await JSZip.loadAsync(oszBuffer)
@@ -435,9 +489,12 @@ async function prefetchOne(map, packName) {
     // 簇里只要有一处承认了自己是借来的，就该告诉玩家 —— 一张图不会因为另一处
     // 恰好是本键型就变回本键型。取的 realType 用**簇代表值**（第一个成员），
     // 与 difficulty/slot 等其它字段的既有取法一致。
-    const borrowed = map.sources.some((s) => s && s.packAsOverridden)
-    const sourcesLabel = formatSources(map.sources, map.isNsv)
-    const newVersion = `${packAsPrefixFor(borrowed, map.realType)}(${sourcesLabel}) ${meta.artist || 'Unknown'} - ${meta.title || 'Unknown'} [${meta.creator || 'Unknown'}] (${meta.version || 'Normal'})`
+    const { newArtist, newArtistUnicode, newCreator, newVersion, newTags } = buildPackEntryMetadata({
+      meta,
+      map,
+      contentKey: sig,
+      credits: credits || loadMapperCredits(),
+    })
     const safeVersion = sanitizeFileName(newVersion)
 
     // 先定位真实文件(大小写不敏感),再用真实文件名的扩展名命名。
@@ -501,11 +558,13 @@ async function prefetchOne(map, packName) {
 
     const rewritten = rewriteOsu(osuContent, {
       newTitle: packName,
-      newArtist: 'Various Artists',
-      newCreator: 'Various Mappers, Compiled by the osu!mania Ladder Team',
+      newArtist,
+      newArtistUnicode,
+      newCreator,
       newVersion,
       newAudioFilename: newAudioName,
       newBgFilename: newBgName,
+      newTags,
     })
 
     let audioBuf = null
@@ -540,19 +599,30 @@ async function prefetchOne(map, packName) {
   }
 }
 
-const DELETE_PLACEHOLDER_OSU = `osu file format v14
+const PACK_ARTIST_LABEL = 'Various Artists'
+const PACK_CREATOR_LABEL = 'Various Mappers, Compiled by the osu!mania Ladder Team'
+const PACK_HEADER_OSU_NAME = '000 - Pack Info (DO NOT DELETE).osu'
+
+/**
+ * 固定放在合包压缩包首位的 0★ 封面占位难度（2026-12-29 实测稳定控制 stable / lazer 折叠卡片）：
+ *   · 折叠状态下两端都稳定显示 packName + Various Artists + Various Mappers, Compiled by the osu!mania Ladder Team；
+ *   · 展开后包内每张真实谱面各自显示自己的真实 Artist / ArtistUnicode 与最新实际 Creator；
+ *   · 玩家请勿删除该占位难度（删掉后折叠卡片会退化为包内某张单曲的曲师/谱师）。
+ */
+function buildPackHeaderOsu(packName) {
+  return `osu file format v14
 
 [General]
 AudioFilename: audio.mp3
 Mode: 3
 
 [Metadata]
-Title:DELETE THIS DIFFICULTY
-TitleUnicode:DELETE THIS DIFFICULTY
-Artist:placeholder
-ArtistUnicode:placeholder
-Creator:Various Mappers, Compiled by the osu!mania Ladder Team
-Version:delete this
+Title:${packName}
+TitleUnicode:${packName}
+Artist:${PACK_ARTIST_LABEL}
+ArtistUnicode:${PACK_ARTIST_LABEL}
+Creator:${PACK_CREATOR_LABEL}
+Version:000 - Pack Info (DO NOT DELETE)
 BeatmapID:0
 BeatmapSetID:-1
 Source:
@@ -572,6 +642,7 @@ SliderTickRate:1
 [HitObjects]
 256,192,0,128,0,500:0:0:0:0:
 `
+}
 
 // 分包规则(站长 2026-09-17,含当日修订):**≤120 → 1 包;≤200 → 2 包;≤270 → 3 包;≤360 → 4 包**;
 // 再往上按"超过 90×(n-1) 就分 n 包"继续(451→6…)。
@@ -887,6 +958,7 @@ async function generatePack(targetType, {
             slot: map.slot,
             difficulty: map.difficulty || 0,
             beatmapId: map.beatmapId || null,
+            mapper: map.mapper || null,
             r2Key,
             // 这张图是不是被临时塞进来的（包 ≠ 真实键型）——决定包内标签要不要加
             // `[真实键型全名]` 前缀，也用来统计"这个包里有几张不是本键型的"。
@@ -941,6 +1013,8 @@ async function generatePack(targetType, {
       tournamentAbbr: m.tournamentAbbr,
       roundAbbr: m.roundAbbr,
       slot: m.slot,
+      slotKey: `${m.tournamentId}/${m.roundId}/${m.slot}`,
+      mapper: m.mapper || null,
       packAsOverridden: m.packAsOverridden === true,
     }
     rawEntries.push({
@@ -1098,6 +1172,7 @@ async function generatePack(targetType, {
   // 「跨身份来源的同内容」报告用：预取阶段每个条目本来就下载+解析过了，这里只是把
   // 已经算好的内容摘要收集起来。**零额外下载**，也不影响任何打包/合并决策。
   const identitySeen = []
+  const mapperCredits = loadMapperCredits()
 
   for (let packIdx = 0; packIdx < totalPacks; packIdx++) {
     const chunk = packChunks[packIdx]
@@ -1116,7 +1191,7 @@ async function generatePack(targetType, {
     let prefetched
     let prefetchError = null
     try {
-      prefetched = await mapWithConcurrency(chunk, DOWNLOAD_CONCURRENCY, (m) => prefetchMap(m, packName))
+      prefetched = await mapWithConcurrency(chunk, DOWNLOAD_CONCURRENCY, (m) => prefetchMap(m, packName, mapperCredits))
     } catch (err) {
       // mapWithConcurrency 只在 fn 抛异常时才抛;prefetchMap 自己已把失败包成对象,
       // 所以走到这里属于意外错误 —— 整包作废(下面会判成 failed)。
@@ -1124,6 +1199,9 @@ async function generatePack(targetType, {
       prefetchError = err.message
       prefetched = chunk.map(() => null)
     }
+
+    // 首图占位难度必须最先写入压缩包（0★ 最低星 + 首条目），固定稳定控制 stable / lazer 折叠卡片。
+    archive.append(Buffer.from(buildPackHeaderOsu(packName), 'utf-8'), { name: PACK_HEADER_OSU_NAME })
 
     // append 顺序与 chunk 原顺序一致(按难度排过),保证 zip 里图也是按难度排
     let processed = 0
@@ -1169,7 +1247,6 @@ async function generatePack(targetType, {
       if (processed % 10 === 0) console.log(`  [Pack ${partNum}] Appended ${processed}/${chunk.length}`)
     }
 
-    archive.append(Buffer.from(DELETE_PLACEHOLDER_OSU, 'utf-8'), { name: 'delete this.osu' })
     await archive.finalize()
     await new Promise(resolve => output.on('close', resolve))
 
@@ -1772,6 +1849,11 @@ if (require.main === module) {
 
 module.exports = {
   rewriteOsu,
+  buildPackEntryMetadata,
+  buildPackHeaderOsu,
+  PACK_HEADER_OSU_NAME,
+  PACK_ARTIST_LABEL,
+  PACK_CREATOR_LABEL,
   normalizeRealType,
   // 包内 `[真实键型]` 前缀的拼法（纯函数，导出给单测）
   packAsPrefixFor,

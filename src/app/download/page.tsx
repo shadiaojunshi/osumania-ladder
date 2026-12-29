@@ -405,6 +405,18 @@ export default function DownloadPage() {
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 pb-16 sm:px-6">
         <TypeGuidePanel open={guideOpen} onClose={() => setGuideOpen(false)} />
 
+        {/* Pack metadata & client behavior notice */}
+        <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200/70 bg-indigo-50/55 px-4 py-3 text-xs leading-relaxed text-slate-600 dark:border-indigo-400/20 dark:bg-indigo-500/[0.08] dark:text-slate-300">
+          <InfoIcon size={15} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <div className="space-y-1">
+            <p className="font-semibold text-slate-800 dark:text-slate-100">
+              {t('download.packNotice.title')}
+            </p>
+            <p>{t('download.packNotice.keepHeader')}</p>
+            <p>{t('download.packNotice.clientDiff')}</p>
+          </div>
+        </div>
+
         {sections.map(({ category, groups }) => {
           const fam = getPatternFamilyTheme(category.family)
           return (

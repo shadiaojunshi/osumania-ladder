@@ -25,7 +25,8 @@
           "name": "ARM (IOSYS) - CHAOS Terror-Tech Mix [Distress]",
           "difficulty": 4.64,
           "beatmapId": 3392120,
-          "beatmapsetId": 1661338
+          "beatmapsetId": 1661338,
+          "creator": "Shoegazer"
         },
         {
           "slot": "RC2",
@@ -34,7 +35,10 @@
           "name": "BATPIIICORE - LAPPPOCHKA [Chii?]",
           "difficulty": 8.79,
           "beatmapId": 3877613,
-          "beatmapsetId": 1883359
+          "beatmapsetId": 1883359,
+          "creator": "VFB",
+          "artistUnicode": "B͏Á̕T̨P͘Í͡I͡͞Í̀͝C̛O͘͝Ŗ̕͞E",
+          "titleUnicode": "LA͏̵͠P͢͞͠P̕P̴̴O̧C͟͟͝H̡KA̧͜"
         },
         {
           "slot": "HB1",
@@ -44,7 +48,8 @@
           "difficulty": 3.6,
           "beatmapId": 3401529,
           "beatmapsetId": 1666062,
-          "difficultyLn": 4
+          "difficultyLn": 4,
+          "creator": "AmeliaFangirl"
         },
         {
           "slot": "LN1",
@@ -53,7 +58,8 @@
           "name": "Kobaryo - SUPER EMULATOR [feat. HiTNEX-X] [ENGINE DESTRUCTION]",
           "difficulty": 10,
           "beatmapId": 3880641,
-          "beatmapsetId": 1884776
+          "beatmapsetId": 1884776,
+          "creator": "HowToPlayLN"
         },
         {
           "slot": "SV1",
@@ -62,7 +68,8 @@
           "name": "HOYO-MiX feat. Reol - No Dazzle, No Break [No Limit VIP]",
           "difficulty": 0,
           "beatmapId": 5157407,
-          "beatmapsetId": 2384794
+          "beatmapsetId": 2384794,
+          "creator": "Ainer"
         }
       ],
       "typeDifficulties": {
@@ -98,7 +105,8 @@
           "name": "The Flashbulb - Mellann [Introspection 1.1x (116bpm)]",
           "difficulty": 3.5,
           "beatmapId": 3725685,
-          "beatmapsetId": 1816098
+          "beatmapsetId": 1816098,
+          "creator": "Ballistic"
         },
         {
           "slot": "RC2",
@@ -107,7 +115,9 @@
           "name": "OSTER project - Gaming Polar Bear [Zeta Bear]",
           "difficulty": 6,
           "beatmapId": 5776778,
-          "beatmapsetId": 2589280
+          "beatmapsetId": 2589280,
+          "creator": "AutotelicBrown",
+          "titleUnicode": "ゲーミングポーラーベア"
         },
         {
           "slot": "RC3",
@@ -116,7 +126,10 @@
           "name": "Akatsuki Records - Mizuiro Raindrop [Lunat1c (Cut ver.)]",
           "difficulty": 6.78,
           "beatmapId": 4148347,
-          "beatmapsetId": 1996041
+          "beatmapsetId": 1996041,
+          "creator": "[GB]V1do",
+          "artistUnicode": "暁Records",
+          "titleUnicode": "みずいろレインドロップ"
         },
         {
           "slot": "RC4",
@@ -125,7 +138,8 @@
           "name": "Yuyoyuppe feat. Hanatan - Palette [x1.2]",
           "difficulty": 9,
           "beatmapId": 2298689,
-          "beatmapsetId": 1100026
+          "beatmapsetId": 1100026,
+          "creator": "araragigun"
         },
         {
           "slot": "RC5",
@@ -134,7 +148,8 @@
           "name": "iromi, ijica - Aftertaste (Cut Ver.) [Divination]",
           "difficulty": 8.6,
           "beatmapId": 5775932,
-          "beatmapsetId": 2588972
+          "beatmapsetId": 2588972,
+          "creator": "-MysticEyes"
         },
         {
           "slot": "HB1",
@@ -144,7 +159,9 @@
           "difficulty": 0,
           "beatmapId": 4365918,
           "beatmapsetId": 1666577,
-          "difficultyLn": 8
+          "difficultyLn": 8,
+          "creator": "CrewK",
+          "artistUnicode": "花代 (HALLPBE.S)"
         },
         {
           "slot": "HB2",
@@ -154,7 +171,8 @@
           "difficulty": 0,
           "beatmapId": 4615369,
           "beatmapsetId": 2183977,
-          "difficultyLn": 8
+          "difficultyLn": 8,
+          "creator": "Saemitsu"
         },
         {
           "slot": "LN1",
@@ -163,7 +181,8 @@
           "name": "aran - Yoake Mae feat. shully (Cut Ver.) [Wake Up]",
           "difficulty": 9.45,
           "beatmapId": 5741439,
-          "beatmapsetId": 2577256
+          "beatmapsetId": 2577256,
+          "creator": "Paturages"
         },
         {
           "slot": "LN2",
@@ -172,7 +191,8 @@
           "name": "Feryquitous - Ai Nov [Crumbling]",
           "difficulty": 9.45,
           "beatmapId": 5776671,
-          "beatmapsetId": 2589240
+          "beatmapsetId": 2589240,
+          "creator": "Stereotype"
         },
         {
           "slot": "LN3",
@@ -181,7 +201,8 @@
           "name": "femtanyl - LOVESICK, CANNIBAL! (feat  takihasdied) [Stage 4: Yearning Torment]",
           "difficulty": 9.45,
           "beatmapId": 4623230,
-          "beatmapsetId": 2186666
+          "beatmapsetId": 2186666,
+          "creator": "[GS]Rose"
         },
         {
           "slot": "SV1",
@@ -190,7 +211,8 @@
           "name": "Schwank - HULLABALOO WRECKING CREW [GOBBLEDYGOOK GIMMICK GARBAGE]",
           "difficulty": 0,
           "beatmapId": 5775138,
-          "beatmapsetId": 2588649
+          "beatmapsetId": 2588649,
+          "creator": "Promachos"
         },
         {
           "slot": "TB",
@@ -200,7 +222,8 @@
           "difficulty": 7.8,
           "beatmapId": 3996092,
           "beatmapsetId": 1933887,
-          "difficultyLn": 8.4
+          "difficultyLn": 8.4,
+          "creator": "wolfyou"
         }
       ],
       "typeDifficulties": {
@@ -238,7 +261,8 @@
           "name": "Billain - Specialist [Theory]",
           "difficulty": 7.3,
           "beatmapId": 3439520,
-          "beatmapsetId": 1445730
+          "beatmapsetId": 1445730,
+          "creator": "hna"
         },
         {
           "slot": "RC2",
@@ -247,7 +271,8 @@
           "name": "3rd Coast - Bye Bye Love [1.2]",
           "difficulty": 8.15,
           "beatmapId": 4306784,
-          "beatmapsetId": 2060324
+          "beatmapsetId": 2060324,
+          "creator": "Ska"
         },
         {
           "slot": "RC3",
@@ -256,7 +281,9 @@
           "name": "xi feat. Risa Yuzuki - Kyoka Suigetsu [Eternal Flower]",
           "difficulty": 8.15,
           "beatmapId": 5693842,
-          "beatmapsetId": 2561396
+          "beatmapsetId": 2561396,
+          "creator": "hatena___",
+          "titleUnicode": "響花水月"
         },
         {
           "slot": "RC4",
@@ -265,7 +292,8 @@
           "name": "Yuyoyuppe feat. Hanatan - Palette [x1.2]",
           "difficulty": 9,
           "beatmapId": 2298689,
-          "beatmapsetId": 1100026
+          "beatmapsetId": 1100026,
+          "creator": "araragigun"
         },
         {
           "slot": "RC5",
@@ -274,7 +302,8 @@
           "name": "iromi, ijica - Aftertaste (Cut Ver.) [Divination]",
           "difficulty": 8.15,
           "beatmapId": 5775932,
-          "beatmapsetId": 2588972
+          "beatmapsetId": 2588972,
+          "creator": "-MysticEyes"
         },
         {
           "slot": "RC6",
@@ -283,7 +312,8 @@
           "name": "Relect - Get Crunk [LET'S GO STUPID]",
           "difficulty": 8.15,
           "beatmapId": 5778015,
-          "beatmapsetId": 2589727
+          "beatmapsetId": 2589727,
+          "creator": "Sakisagee"
         },
         {
           "slot": "HB1",
@@ -293,7 +323,9 @@
           "difficulty": 6,
           "beatmapId": 3353563,
           "beatmapsetId": 1642953,
-          "difficultyLn": 6.6
+          "difficultyLn": 6.6,
+          "creator": "-Deepdive-",
+          "artistUnicode": "椎木レク"
         },
         {
           "slot": "HB2",
@@ -303,7 +335,8 @@
           "difficulty": 9.4,
           "beatmapId": 4615369,
           "beatmapsetId": 2183977,
-          "difficultyLn": 9.6
+          "difficultyLn": 9.6,
+          "creator": "Saemitsu"
         },
         {
           "slot": "HB3",
@@ -313,7 +346,8 @@
           "difficulty": 7.7,
           "beatmapId": 4377569,
           "beatmapsetId": 2031155,
-          "difficultyLn": 8.1
+          "difficultyLn": 8.1,
+          "creator": "MyZterioN-"
         },
         {
           "slot": "LN1",
@@ -322,7 +356,8 @@
           "name": "Yooh - Decoy [Squawk]",
           "difficulty": 7,
           "beatmapId": 3588685,
-          "beatmapsetId": 1753612
+          "beatmapsetId": 1753612,
+          "creator": "CrewK"
         },
         {
           "slot": "LN2",
@@ -331,7 +366,8 @@
           "name": "Feryquitous - Ai Nov [Crumbling]",
           "difficulty": 9.45,
           "beatmapId": 5776671,
-          "beatmapsetId": 2589240
+          "beatmapsetId": 2589240,
+          "creator": "Stereotype"
         },
         {
           "slot": "LN3",
@@ -340,7 +376,8 @@
           "name": "femtanyl - LOVESICK, CANNIBAL! (feat  takihasdied) [Stage 4: Yearning Torment]",
           "difficulty": 8.6,
           "beatmapId": 4623230,
-          "beatmapsetId": 2186666
+          "beatmapsetId": 2186666,
+          "creator": "[GS]Rose"
         },
         {
           "slot": "LN4",
@@ -349,7 +386,10 @@
           "name": "Wolpis Carter - Batsubyou [LN Life]",
           "difficulty": 10,
           "beatmapId": 4635290,
-          "beatmapsetId": 2191381
+          "beatmapsetId": 2191381,
+          "creator": "Begin",
+          "artistUnicode": "ウォルピスカーター",
+          "titleUnicode": "抜錨"
         },
         {
           "slot": "SV1",
@@ -358,7 +398,8 @@
           "name": "Schwank - HULLABALOO WRECKING CREW [GOBBLEDYGOOK GIMMICK GARBAGE]",
           "difficulty": 0,
           "beatmapId": 5775138,
-          "beatmapsetId": 2588649
+          "beatmapsetId": 2588649,
+          "creator": "Promachos"
         },
         {
           "slot": "TB",
@@ -368,7 +409,8 @@
           "difficulty": 11.6,
           "beatmapId": 5777601,
           "beatmapsetId": 2589596,
-          "difficultyLn": 11.6
+          "difficultyLn": 11.6,
+          "creator": "rikan"
         }
       ],
       "typeDifficulties": {

@@ -33,6 +33,9 @@ interface MapInfo {
   name?: string
   beatmapId?: number
   beatmapsetId?: number
+  creator?: string
+  artistUnicode?: string
+  titleUnicode?: string
 }
 
 interface TournamentRounds {
@@ -55,7 +58,7 @@ const uploadQueue = createSerialQueue()
 // 池条目 = { patch, origin },origin 决定提交时能不能覆盖远端已有的值。
 
 // 从 .osu [Metadata] 解析出、可随上传一起回填的元数据子集。
-type UploadMeta = Pick<OsuDiffInfo, 'artist' | 'title' | 'version' | 'beatmapId' | 'beatmapsetId'>
+type UploadMeta = Pick<OsuDiffInfo, 'artist' | 'artistUnicode' | 'title' | 'titleUnicode' | 'creator' | 'version' | 'beatmapId' | 'beatmapsetId'>
 type UploadResult = { ok: true } | { ok: false; error: string }
 
 interface BackfillSummary {
@@ -249,7 +252,14 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
           id: r.id as unknown as string,
           abbreviation: (r as unknown as { abbreviation: string }).abbreviation,
           maps: (r.maps as unknown as MapInfo[]).map((m) => ({
-            slot: m.slot, type: m.type, name: m.name, beatmapId: m.beatmapId, beatmapsetId: m.beatmapsetId,
+            slot: m.slot,
+            type: m.type,
+            name: m.name,
+            beatmapId: m.beatmapId,
+            beatmapsetId: m.beatmapsetId,
+            creator: m.creator,
+            artistUnicode: m.artistUnicode,
+            titleUnicode: m.titleUnicode,
           })),
         })),
       }
@@ -398,7 +408,19 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
       try {
         const res = await fetch(`/api/maps/meta?tournamentId=${opTournament}&rounds=${encodeURIComponent(roundsParam)}`)
         const body = await res.json().catch(() => ({})) as {
-          results?: Record<string, { status: string; artist?: string; title?: string; version?: string; beatmapId?: number; beatmapsetId?: number; unsubmitted?: boolean; error?: string }>
+          results?: Record<string, {
+            status: string
+            artist?: string
+            artistUnicode?: string
+            title?: string
+            titleUnicode?: string
+            creator?: string
+            version?: string
+            beatmapId?: number
+            beatmapsetId?: number
+            unsubmitted?: boolean
+            error?: string
+          }>
           error?: string
         }
         if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`)
@@ -425,6 +447,9 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
           }
           if (!isUsableBeatmapId(cur?.beatmapId) && r.beatmapId) patch.beatmapId = r.beatmapId
           if (!isUsableBeatmapId(cur?.beatmapsetId) && r.beatmapsetId) patch.beatmapsetId = r.beatmapsetId
+          if (!cur?.creator && r.creator) patch.creator = r.creator
+          if (!cur?.artistUnicode && r.artistUnicode && r.artistUnicode !== r.artist) patch.artistUnicode = r.artistUnicode
+          if (!cur?.titleUnicode && r.titleUnicode && r.titleUnicode !== r.title) patch.titleUnicode = r.titleUnicode
           if (Object.keys(patch).length === 0) continue
           patches.set(`${c.roundId}/${c.slot}`, patch)
           if (patch.beatmapId) summary.staged++; else summary.nameOnly++
@@ -515,7 +540,7 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
       // 手动上传也回填元数据:从 .osu [Metadata] 解析出的 artist/title/version/BID。
       // 只补缺失字段,绝不覆盖 JSON 里已有的值;NSV 文件与主文件同曲,不重复暂存。
       // origin='fill':提交时也不会覆盖远端刚填进去的值。
-      if (!isNsv && meta && (meta.artist || meta.title || meta.beatmapId)) {
+      if (!isNsv && meta && (meta.artist || meta.title || meta.creator || meta.beatmapId)) {
         const patch: MapPatch = {}
         const cur = tournamentData?.rounds.find(r => r.id === roundId)?.maps.find(m => m.slot === slot)
         const builtName = meta.artist && meta.title
@@ -529,6 +554,9 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
         if (builtName && (!cur?.name || isPlaceholderName(cur.name, slot))) patch.name = builtName
         if (meta.beatmapId && !isUsableBeatmapId(cur?.beatmapId)) patch.beatmapId = meta.beatmapId
         if (meta.beatmapsetId && !isUsableBeatmapId(cur?.beatmapsetId)) patch.beatmapsetId = meta.beatmapsetId
+        if (meta.creator && !cur?.creator) patch.creator = meta.creator
+        if (meta.artistUnicode && meta.artistUnicode !== meta.artist && !cur?.artistUnicode) patch.artistUnicode = meta.artistUnicode
+        if (meta.titleUnicode && meta.titleUnicode !== meta.title && !cur?.titleUnicode) patch.titleUnicode = meta.titleUnicode
         if (Object.keys(patch).length > 0) {
           stagePatches(new Map([[`${roundId}/${slot}`, patch]]), 'fill')
         }
@@ -647,6 +675,9 @@ export function MapUploader({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
               name: map.name as string | undefined,
               beatmapId: map.beatmapId as number | undefined,
               beatmapsetId: map.beatmapsetId as number | undefined,
+              creator: map.creator as string | undefined,
+              artistUnicode: map.artistUnicode as string | undefined,
+              titleUnicode: map.titleUnicode as string | undefined,
             })),
           })),
         })
@@ -1104,7 +1135,7 @@ function PasteBidPanel({
     // osu API 拿到的新 meta。只要 osu 拿到就记录,无论后续下载/上传是否成功。
     // 用户点"暂存本轮"时收进跨轮待提交池,最后统一写回 tournament JSON。
     // ID 允许为 null：osu! 返回占位值（<=1）时按"没有"处理，别把占位值写进 JSON。
-    newMeta?: { name: string; beatmapId: number | null; beatmapsetId: number | null }
+    newMeta?: { name: string; beatmapId: number | null; beatmapsetId: number | null; creator?: string }
     // osu API 失败标记:用于"暂存本轮"时弹 confirm 询问是否清空这些 slot 的旧 BID。
     metaFailed?: boolean
   }
@@ -1239,7 +1270,7 @@ function PasteBidPanel({
           next[i] = { ...next[i], metaFailed: conclusive }
           throw new Error((body as { error?: string }).error || `HTTP ${metaRes.status}`)
         }
-        const meta = (await metaRes.json()) as { beatmapId: string; beatmapsetId: string; version: string; artist: string; title: string }
+        const meta = (await metaRes.json()) as { beatmapId: string; beatmapsetId: string; version: string; artist: string; title: string; creator?: string }
         // 只要 osu 拿到 meta 就先落到 row 上——即便后面下载/上传失败,
         // 完成阶段也会用它更新 tournament JSON,覆盖掉旧的错 BID。
         next[i] = {
@@ -1249,6 +1280,7 @@ function PasteBidPanel({
             // osu! 的响应字段是字符串；占位值（<=1）一律当没有。
             beatmapId: usableBeatmapId(Number(meta.beatmapId)),
             beatmapsetId: usableBeatmapsetId(Number(meta.beatmapsetId)),
+            ...(meta.creator?.trim() ? { creator: meta.creator.trim() } : {}),
           },
           state: 'downloading',
         }
@@ -1312,6 +1344,7 @@ function PasteBidPanel({
           name: r.newMeta.name,
           beatmapId: r.newMeta.beatmapId,
           beatmapsetId: r.newMeta.beatmapsetId,
+          ...(r.newMeta.creator ? { creator: r.newMeta.creator } : {}),
         })
       }
     }
@@ -1535,7 +1568,10 @@ interface OsuDiffInfo {
   fileName: string
   version: string
   artist: string
+  artistUnicode?: string
   title: string
+  titleUnicode?: string
+  creator?: string
   audioFilename: string
   bgFile: string
   // .osu [Metadata] 里自带的 BID/SetID。手动上传时只有拿到正数才有意义
@@ -1545,7 +1581,7 @@ interface OsuDiffInfo {
 }
 
 function parseOsuMeta(content: string): OsuDiffInfo {
-  let version = '', audioFilename = '', bgFile = '', artist = '', title = ''
+  let version = '', audioFilename = '', bgFile = '', artist = '', artistUnicode = '', title = '', titleUnicode = '', creator = ''
   let beatmapId: number | undefined, beatmapsetId: number | undefined
   let section = ''
   for (const line of content.split('\n')) {
@@ -1556,7 +1592,10 @@ function parseOsuMeta(content: string): OsuDiffInfo {
       const val = colon >= 0 ? t.slice(colon + 1).trim() : ''
       if (t.startsWith('Version:')) version = val
       if (t.startsWith('Artist:')) artist = val
+      if (t.startsWith('ArtistUnicode:')) artistUnicode = val
       if (t.startsWith('Title:')) title = val
+      if (t.startsWith('TitleUnicode:')) titleUnicode = val
+      if (t.startsWith('Creator:')) creator = val
       // 占位 ID（0/1/负数）不算有 ID —— `.mcz`→`.osz` 的转换器会写 `BeatmapSetID:1`，
       // 以前只滤 `> 0`，于是 1 被当成真 set id 存进 JSON（见 beatmapIds.ts）。
       if (t.startsWith('BeatmapID:')) beatmapId = usableBeatmapId(parseInt(val, 10)) ?? undefined
@@ -1571,7 +1610,19 @@ function parseOsuMeta(content: string): OsuDiffInfo {
       if (m) bgFile = m[1]
     }
   }
-  return { fileName: '', version, audioFilename, bgFile, artist, title, beatmapId, beatmapsetId }
+  return {
+    fileName: '',
+    version,
+    audioFilename,
+    bgFile,
+    artist,
+    artistUnicode: artistUnicode || undefined,
+    title,
+    titleUnicode: titleUnicode || undefined,
+    creator: creator || undefined,
+    beatmapId,
+    beatmapsetId,
+  }
 }
 
 // 我们只保留 .osu + 音频 + 曲绘，丢掉 .osb 和所有 storyboard 精灵图。

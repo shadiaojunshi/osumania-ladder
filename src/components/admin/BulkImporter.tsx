@@ -397,6 +397,7 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, existingRo
         const fallbackBid = !m ? usableBeatmapId(/^\d+$/.test(r.mapId) ? Number(r.mapId) : undefined) : null
         const importedBid = m ? usableBeatmapId(Number(m.beatmapId)) : null
         const importedSetId = m ? usableBeatmapsetId(Number(m.beatmapsetId)) : null
+        const importedCreator = m?.creator?.trim() || undefined
         return {
           slot,
           type,
@@ -405,6 +406,7 @@ export function BulkImporter({ onImport, onClose, existingRoundCount, existingRo
           difficulty: 0,
           ...(importedBid ? { beatmapId: importedBid } : fallbackBid ? { beatmapId: fallbackBid } : {}),
           ...(importedSetId ? { beatmapsetId: importedSetId } : {}),
+          ...(importedCreator ? { creator: importedCreator } : {}),
           category,
         }
       })

@@ -580,6 +580,18 @@ export function MapSlotEditor({ map, onChange, onRemove, getMapHistory, enableEs
             heading={`${map.slot}${map.name ? ` · ${map.name}` : ''}`}
             className="px-1.5 py-1 text-[10px] border border-purple-200 dark:border-purple-900 rounded text-purple-600 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30"
           />
+
+          <input
+            type="text"
+            value={map.mapper || ''}
+            onChange={(e) => {
+              const v = e.target.value
+              updateField('mapper', v.trim() ? v : undefined)
+            }}
+            placeholder={map.creator ? t('mapSlot.mapper.placeholderWithCreator', { creator: map.creator }) : t('mapSlot.mapper.placeholder')}
+            title={t('mapSlot.mapper.tip')}
+            className="w-32 px-1.5 py-1 border border-gray-200 dark:border-neutral-700 rounded text-[11px] bg-white dark:bg-neutral-900 text-gray-900 dark:text-neutral-100 placeholder:text-gray-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-purple-400"
+          />
         </div>
       </div>
 

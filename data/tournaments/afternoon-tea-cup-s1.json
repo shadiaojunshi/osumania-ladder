@@ -179,7 +179,9 @@
           "difficulty": 2.5,
           "beatmapId": 4459862,
           "beatmapsetId": 2122383,
-          "difficultyLn": 3
+          "difficultyLn": 3,
+          "creator": "FelixSpade",
+          "artistUnicode": "いきものがかり"
         },
         {
           "slot": "HB2",
@@ -301,7 +303,8 @@
           "name": "LV.4 - Burning Star [Supernova]",
           "difficulty": 6.8,
           "beatmapId": 4722561,
-          "beatmapsetId": 2226215
+          "beatmapsetId": 2226215,
+          "creator": "Ventilo le vrai"
         },
         {
           "slot": "HB1",
@@ -370,7 +373,8 @@
           "name": "inabakumori - Lagtrain (Redsign Remix) (Cut Ver.) [Stage 1: Delay]",
           "difficulty": 0,
           "beatmapId": 4914479,
-          "beatmapsetId": 2299921
+          "beatmapsetId": 2299921,
+          "creator": "Ainer"
         },
         {
           "slot": "RC1",
@@ -379,7 +383,8 @@
           "name": "S.S.H. - Intersect Thunderbolt [Rapid Thunder]",
           "difficulty": 6.29,
           "beatmapId": 4703735,
-          "beatmapsetId": 2219080
+          "beatmapsetId": 2219080,
+          "creator": "[ Kloc ]"
         },
         {
           "slot": "RC2",
@@ -406,7 +411,9 @@
           "name": "Toromaru - instant emotion [Short Night]",
           "difficulty": 4.66,
           "beatmapId": 3724014,
-          "beatmapsetId": 1815292
+          "beatmapsetId": 1815292,
+          "creator": "RuleBlazing",
+          "artistUnicode": "とろまる"
         },
         {
           "slot": "RC5",
@@ -415,7 +422,8 @@
           "name": "Tim Legend - Soda City funk [CheckY-]",
           "difficulty": 4.7,
           "beatmapId": 4671163,
-          "beatmapsetId": 2206270
+          "beatmapsetId": 2206270,
+          "creator": "Selitation"
         },
         {
           "slot": "LN1",

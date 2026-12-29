@@ -1,23 +1,32 @@
 {
   "points": [
     {
+      "label": "what lies beyond.",
+      "difficulty": 18,
+      "type": "ln"
+    },
+    {
       "label": "about MWC GF+4 LN???",
       "difficulty": 17,
       "type": "ln"
     },
     {
-      "label": "about MWC GF+3 LN",
-      "difficulty": 16.3,
-      "type": "ln"
+      "label": "Someday, we'll see",
+      "difficulty": 16.7
     },
     {
-      "label": "CET2 GF LN",
+      "label": "about MWC GF+3 LN",
       "difficulty": 16,
       "type": "ln"
     },
     {
       "label": "about MWC GF+4 RC???",
-      "difficulty": 16
+      "difficulty": 15.9
+    },
+    {
+      "label": "CET2 GF LN",
+      "difficulty": 15.6,
+      "type": "ln"
     },
     {
       "label": "about MWC GF+3 RC",
@@ -51,8 +60,12 @@
       "type": "ln"
     },
     {
+      "label": "about MWC GF+1 RC",
+      "difficulty": 14
+    },
+    {
       "label": "MCNC 2025 GF RC",
-      "difficulty": 13.8
+      "difficulty": 13.75
     },
     {
       "label": "MWC 2025 GF RC",

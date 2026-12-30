@@ -8,11 +8,27 @@
 
 ## 默认算法
 
-沿用压缩包 `config.js` 中的默认设置。网站使用 Mixed，开启 SunnyWindow，Companella 使用 MinaCalc 0.74.0。Mixed 可根据 4K 谱面融合 XDC1 或 Companella，7K 使用 Polaris 校准。SunnyWindow 按上游规则替换 LN 标签，随后需要 Companella 的分支完成模型预测。
+`runDefaultEstimatorFromText`沿用压缩包`config.js`中的默认设置，开启SunnyWindow，Companella使用MinaCalc 0.74.0。Mixed可根据4K谱面融合XDC1或Companella，7K使用Polaris校准。网站入口`runWebsiteEstimate`单独计算Sunny、SW和SWR，调用Mixed时关闭SunnyWindow替换。返回的`numericDifficulty`始终用于RC，`estDiff`含LN时其右半段采用Sunny。
 
 v3.0.3 的 `estimate.js` 按上游 `js/pipeline/runAnalysisPipeline.js` 和 `js/app/core/analysis.js` 组合估计步骤。4K 谱面首尾判定物件相距超过 300 秒时，先用默认 MinaCalc 0.72.3 计算时长修正所需的技能数据。网页通过同源模块 Worker 执行估计，模型和 WASM 按需加载并在同一 Worker 内复用。
 
 运行时以原生 ESM 提供，通过 `import.meta.url` 从 `3.0.3/` 目录加载模型和 WASM。
+
+## 4K长键高段标定
+
+网站在`estimator/websiteLnScale.js`中将三路星数分别换算为段位。低于各自Yume星数时按原表查标签，从Yume开始分段线性插值，输出如`LN 15.50`，后台直接解析并应用两位小数。
+
+15～17只用原速整段Yume（15.00）和Lnlism版Yeehee（17.00）作线性插值。xfpsb 6th、Final、Hypersovae和Snow两版Yokaze只作对照。原17 high上界9.589★衔接17.50。更高段暂按Kanji和Ketsuron整段分别定19和20，越过最后一个标杆返回`> LN 20`，保留人工录入。全局扩展表开关保持关闭。
+
+核对新标杆时，用原速整段的`.osu`文本调用`runWebsiteEstimate`，依次读取`ln.sunny.star`、`ln.sunnyWindow.star`和`ln.mixedBlocks.star`，按六位小数记录。调整各列时保持星数递增。CET 4K 2026 GF的LN1～3和xfpsb Final作为近似同难度的跨键型对照。部分赛池定数含人工加分，历史录入值只用于观察改动范围。
+
+## SWR按放节奏试验
+
+仅4K的`mixedBlocks`分支调用`rework/swrRhythm.js`。SWR保留混合段中的短键，在原星数汇总后扫描已选物件。返回的`ln.mixedBlocks.star`和段位标签都使用修正后的星数。Sunny、SW及RC沿用各自的计算。
+
+- 将5毫秒内的按放合并为一行，分别统计全局键头和左右手各自动作的间隔变化。单独松开一根长键时，若同手另一指在相邻动作中与它相距不超过110毫秒，计一次错开放手。节奏变化与错开放手同时突出时，最多增加0.20★。
+- 连续快速等间隔的键头中，若长键结束时另一列起新长键，计作换面。规则换面超过长键的60%且单手节奏稳定时，最多降低0.10★。单纯的同列连叠和盾键不计作换面。
+- 全谱和选中段落的长键占比都超过55%、保留长键超过64根时才启用，随占比和样本量逐渐加权。上调从8.20★开始，下调从8.36★开始。两项在8.90★以上逐渐减弱，到Yeehee归零。所有阈值都是试验值。
 
 ## 网站适配
 
@@ -26,4 +42,4 @@ v3.0.3 的 `estimate.js` 按上游 `js/pipeline/runAnalysisPipeline.js` 和 `js/
 
 ## 验证
 
-`node --test --experimental-strip-types scripts/maniaAnalyser.test.mjs scripts/rawBeatmap.test.mjs` 覆盖 RC、HB、LN、7K Polaris、失败重试、下载队列、上传版本变化和 R2 优先读取。
+`node --test --experimental-strip-types scripts/maniaAnalyser.test.mjs scripts/estimator-scale.test.mjs scripts/rawBeatmap.test.mjs`覆盖RC、HB、LN高段标定与越界、7K Polaris、失败重试、下载队列、上传版本变化和R2优先读取。

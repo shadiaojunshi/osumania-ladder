@@ -137,7 +137,7 @@ function EstimateHint({
         return (
           <span key={name} className="inline-flex flex-wrap items-center gap-1">
             <strong>{name}</strong>
-            <span>{label || t('mapSlot.estimate.noResult')}{value != null ? ` (${value.toFixed(2)})` : ''}</span>
+            <span>{label || t('mapSlot.estimate.noResult')}{value != null && label !== `LN ${value.toFixed(2)}` ? ` (${value.toFixed(2)})` : ''}</span>
             {applicable && (
               <button
                 type="button"

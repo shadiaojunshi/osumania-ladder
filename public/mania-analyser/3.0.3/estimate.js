@@ -3,6 +3,7 @@ import { runSunnyEstimatorFromText } from './estimator/sunnyEstimator.js'
 import { runSunnyWindowEstimatorFromText } from './estimator/sunnyWindowEstimator.js'
 import { runMixedEstimatorFromText, applyCompanellaToMixedResult } from './estimator/mixedEstimator.js'
 import { estDiff } from './estimator/reworkEstimatorUtils.js'
+import { websiteLnLabel } from './estimator/websiteLnScale.js'
 import { calculateLN } from './rework/sunnyWindowAlgorithm.js'
 import { APP_CONFIG } from './config.js'
 
@@ -129,5 +130,15 @@ export async function runWebsiteEstimate(osuText) {
   } catch (error) {
     if (!ln.sunny && !ln.sunnyWindow) throw error
   }
-  return { estDiff: mixed?.estDiff, numericDifficulty: mixed?.numericDifficulty, columnCount, lnRatio, ln }
+  let label = mixed?.estDiff
+  if (columnCount === 4 && lnRatio > 0) {
+    for (const [source, estimate] of Object.entries(ln)) {
+      if (estimate) estimate.label = websiteLnLabel(source, estimate.star) ?? estimate.label
+    }
+    // Mixed uses Sunny for the LN half here (forceSunnyWindow: false).
+    if (ln.sunny && label?.includes('||')) {
+      label = `${label.split('||')[0].trim()} || ${ln.sunny.label}`
+    }
+  }
+  return { estDiff: label, numericDifficulty: mixed?.numericDifficulty, columnCount, lnRatio, ln }
 }

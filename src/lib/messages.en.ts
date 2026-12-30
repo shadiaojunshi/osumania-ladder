@@ -422,7 +422,7 @@ export const messagesEn: Record<keyof typeof messagesZh, string> = {
   'mapSlot.estimate.run': 'Estimate',
   'mapSlot.estimate.prefix': 'Est.',
   'mapSlot.estimate.apply': 'Apply',
-  'mapSlot.estimate.source': 'ManiaMapAnalyser v3.0.3. Mixed for RC; Sunny, SW, and SWR for LN.',
+  'mapSlot.estimate.source': 'ManiaMapAnalyser v3.0.3 uses Mixed for RC and Sunny, SW and SWR for LN. On high-level 4K charts, SWR also considers per-hand timing and repeated hold switches.',
   'mapSlot.estimate.noResult': 'No result',
   'mapSlot.estimate.unavailableShort': 'Estimate unavailable',
   'mapSlot.estimate.refresh': 'Recalculate',

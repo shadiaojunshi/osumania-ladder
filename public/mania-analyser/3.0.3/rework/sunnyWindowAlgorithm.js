@@ -1,5 +1,6 @@
 // Copied from sunnyAlgorithm.js
 import { OsuFileParser } from "../parser/osuFileParser.js";
+import { adjustSwrStar } from "./swrRhythm.js";
 import {
     crossMatrix,
     interpSingle,
@@ -960,6 +961,9 @@ export function calculateLN(osuText, speedRate = 1.0, odFlag = null, cvtFlag = n
     sr *= totalNotes / (totalNotes + 60);
     sr = rescaleHigh(sr);
     sr *= 0.975;
+    if (K === 4 && options?.mixedBlocks === true) {
+        sr = adjustSwrStar(sr, noteSeq, tailSeq, lnRatio);
+    }
 
     const ret = {
         star: sr,

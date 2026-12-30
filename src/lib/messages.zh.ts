@@ -422,7 +422,7 @@ export const messagesZh = {
   'mapSlot.estimate.run': '估算',
   'mapSlot.estimate.prefix': '估算',
   'mapSlot.estimate.apply': '应用',
-  'mapSlot.estimate.source': 'ManiaMapAnalyser v3.0.3。RC 采用 Mixed，LN 分别采用 Sunny、SW 与 SWR。',
+  'mapSlot.estimate.source': 'ManiaMapAnalyser v3.0.3。RC采用Mixed，LN采用Sunny、SW和SWR。SWR在4K高段额外考虑单手按放节奏与连续换面。',
   'mapSlot.estimate.noResult': '无结果',
   'mapSlot.estimate.unavailableShort': '估算不可用',
   'mapSlot.estimate.refresh': '重估',
